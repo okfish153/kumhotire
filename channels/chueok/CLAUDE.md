@@ -42,5 +42,7 @@
 3. 대본(11문장 안팎): 훅(오늘 이슈 × 그 시절) / 정체 / 미끼 / 퀴즈+하나둘셋 / 정답 / "그 시절엔 말이죠" / 비교 / 미끼 회수 / 흥미로운 사실 / 끝 문장(쉼표로 첫 문장에 이어짐) → 사용자 확인
 4. 사진(Commons) · 그 시절 풍경은 일러스트(사용자가 제미나이에서 만들어 올림, 초록 배경이면 `tools/green_key.py`)
 5. 음성 `python3 channels/chueok/kkomang_voice.py channels/chueok/docs/m001_…_script.md channels/chueok/assets/voice/m001`
-6. 영상: 차 채널의 `ep04_grandeur_tg.py` 구조를 복사해 `channels/chueok/m001_….py`로 (경로만 이 폴더로)
+5-1. 단어 시각 `python3 channels/chueok/word_timing.py channels/chueok/docs/m001_…_script.md channels/chueok/assets/voice/m001` → `words.json`
+6. 영상: 차 채널의 `ep04_grandeur_tg.py` 구조를 복사해 `channels/chueok/m001_….py`로 (경로만 이 폴더로). 아래 큰 자막은 **단어 강조 자막** `karaoke.py`(`K.caption(words["line_03"], t - 문장시작)`, 예시 `karaoke_test.py`)
+6-1. 소리 크기 맞추기(마지막에 꼭) `python3 channels/chueok/loudness.py channels/chueok/output/m001_…_1min.mp4` → -14 LUFS, 최고점 -1.5 dBTP
 7. 업로드 글 5종 → 드라이브 에피소드 폴더, 콘텐츠 목록에 한 줄 + 시트 교체, 커밋 메시지 `[추억] …`
