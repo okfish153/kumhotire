@@ -8,9 +8,9 @@
 |---|---|---|---|---|
 | 차를 읽는 시간 | `channels/car/CLAUDE.md` | 저장소 루트(`ep*.py`, `long*.py`, `docs/`, `assets/`, `output/`) | 「차를 읽는 시간」 | `docs/content_registry.csv` |
 | 추억을 읽는 시간 | `channels/chueok/CLAUDE.md` | `channels/chueok/` 안에서만 | 「추억을 읽는 시간」 | `channels/chueok/content_registry.csv` |
-| KTSW (금호타이어 송월점 매장 홍보) | `channels/ktsw/CLAUDE.md` | `channels/ktsw/` 안에서만 | 「KTSW 금호타이어 송월점」 | `channels/ktsw/content_registry.csv` |
+| KTNS (금호타이어 나주 송월점 매장 홍보) | `channels/ktns/CLAUDE.md` | `channels/ktns/` 안에서만 | 「KTNS 금호타이어 나주 송월점」 | `channels/ktns/content_registry.csv` |
 
-- 세션의 첫 요청에서 채널을 정한다. 사용자가 "[차]" / "[추억]" / "[매장]"으로 시작하거나, 내용으로 분명하면 그 채널(정비 사진·매장 홍보 = KTSW). 애매하면 "혹시 차를 읽는 시간인가요, 추억을 읽는 시간인가요, 매장(KTSW)인가요?"라고 먼저 묻는다
+- 세션의 첫 요청에서 채널을 정한다. 사용자가 "[차]" / "[추억]" / "[매장]"으로 시작하거나, 내용으로 분명하면 그 채널(정비 사진·매장 홍보 = KTNS). 애매하면 "혹시 차를 읽는 시간인가요, 추억을 읽는 시간인가요, 매장(KTNS)인가요?"라고 먼저 묻는다
 - 정해지면 그 채널의 규칙 파일을 **먼저 읽고** 그 규칙만 따른다. 다른 채널의 파일·폴더·드라이브·목록은 읽거나 고치지 않는다
 - 세션 제목은 `[차] …` / `[추억] …` / `[매장] …`으로 시작한다
 - 두 채널이 함께 쓰는 도구(`tools/`, `video.py`, `audio.py`, `tools/chahyung_motion.py` 등)를 고칠 때는 다른 채널 영상이 깨지지 않는지 미리보기로 확인한다

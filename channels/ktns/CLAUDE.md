@@ -1,19 +1,20 @@
-# KTSW (금호타이어 송월점) 채널 규칙
+# KTNS (금호타이어 나주 송월점) 채널 규칙
 
-> 금호타이어 송월점(공식 대리점)의 정비 기록을 홍보 콘텐츠로 만드는 채널.
-> 이 채널 작업은 `channels/ktsw/` 안에서만 한다. 다른 채널(차를 읽는 시간·추억을 읽는 시간)의 파일·폴더·드라이브·목록은 읽거나 고치지 않는다.
+> 금호타이어 나주 송월점(공식 대리점)의 정비 기록을 홍보 콘텐츠로 만드는 채널.
+> 이 채널 작업은 `channels/ktns/` 안에서만 한다. 다른 채널(차를 읽는 시간·추억을 읽는 시간)의 파일·폴더·드라이브·목록은 읽거나 고치지 않는다.
 > 공통 도구(`tools/`, `video.py`, `audio.py`)는 가져다 쓰기만 한다. 고쳐야 하면 다른 채널 미리보기 확인 후 `[공통]` 커밋.
 
 ## 1. 기본 정보
 
 | 항목 | 값 |
 |---|---|
-| 채널 이름 | KTSW (Kumho Tire SongWol) |
+| 채널 이름 | KTNS (Kumho Tire Naju Songwol) |
+| SNS 표시 이름 | 「금호타이어 나주 송월점」 풀네임 사용(약자 KTNS는 내부 관리용). 대형 타이어 전문점 'KTS'와 혼동 방지 |
 | 세션 제목 | `[매장] …` |
 | 커밋 머리말 | `[매장]` |
-| 작업 폴더 | `channels/ktsw/` |
-| 콘텐츠 목록 | `channels/ktsw/content_registry.csv` = 드라이브 `00_채널 기본/KTSW 콘텐츠 목록` 시트 |
-| 드라이브 최상위 | 「KTSW 금호타이어 송월점」 18gok0N96cTJ3vADxrLtWgFEpud-5gDtk |
+| 작업 폴더 | `channels/ktns/` |
+| 콘텐츠 목록 | `channels/ktns/content_registry.csv` = 드라이브 `00_채널 기본/KTNS 콘텐츠 목록` 시트 |
+| 드라이브 최상위 | 「KTNS 금호타이어 나주 송월점」 18gok0N96cTJ3vADxrLtWgFEpud-5gDtk |
 | 드라이브 하위 | 00_채널 기본 1Lu25M_Y8dZWVqfY-k2cbD0iypvpDIYQB · 01_받은 사진 1dcLN7H2x01N4brd3d2Si7LRq56sfUJuu · 02_작업기록 1yuyau4ym8Jh2Ytz_SR_vozhuYyD3o8aG · 03_완성 영상 모음 1T0iPYxPJDRDTMY-ACP-AoEHu0x5sgS2u · 09_비공개_고객정보 1o7TTZrkvdoxE7DKFylWrwC1uN7OEdc4P |
 | 드라이브 문서 | 콘텐츠 목록 시트 1RhqqBArFaZDv7bMSlfvrtmf9Ku3TX3JmV5ZoBQHHPfQ · 채널 규칙 1_fWLeRAl39AUQkOtQV3qVhHfUBTYemI_iRW9RJYEcuA · 촬영 안내서 109r5O0QD-fiPhmuSRMX1-UHtpbj9hSMPB8H-Uh_4W_8 · 고객 동의 문구 1O4KuhYplbqrnJN1AfIB0VdL7n38RqbkIafhT_YUR284 · 고객 대장(비공개, 09 폴더) 1-Rt74pum8QUg0uHds5WqZ6be7dJD5cSR0n2OjagkdbE |
 | 목소리 | AI 음성(한 명으로 고정, 시범 제작 때 결정). 상업 이용 가능한 요금제인지 확인 후 사용 |
@@ -33,7 +34,7 @@
 | 업로드 글·블로그·플레이스 | 맨 끝 줄 `작업번호 K261203-01` |
 | 콘텐츠 목록 | 첫 칸 = 번호 |
 | 커밋 메시지 | `[매장] K261203-01 <차종> <작업> …` |
-| 제작 코드 | `channels/ktsw/k261203_01.py` 처럼 소문자·밑줄 |
+| 제작 코드 | `channels/ktns/k261203_01.py` 처럼 소문자·밑줄 |
 
 - 작업번호에는 개인정보를 넣지 않는다(차량번호·고객 이름·주행거리 금지). 그래서 공개해도 된다
 - 차량번호↔작업번호 대장과 동의 기록은 드라이브 `09_비공개_고객정보`에만 둔다. **깃허브와 공개용 폴더에는 절대 넣지 않는다**
@@ -74,7 +75,7 @@
 ## 5. 영상 형식
 
 - 저장소 쇼츠 공통 형식을 따른다(1분 이내, 위 2줄 제목, 가운데 영상, 아래 큰 자막, 첫 1~2초 훅, 영상 안 구독·댓글 요청 없음)
-- **KTSW 예외:** 끝 화면에 매장명·위치(작은 글씨)와 작업번호를 넣는다. 끝 문장이 첫 문장으로 이어지는 구조는 가능하면 지킨다
+- **KTNS 예외:** 끝 화면에 매장명·위치(작은 글씨)와 작업번호를 넣는다. 끝 문장이 첫 문장으로 이어지는 구조는 가능하면 지킨다
 - 단골 소재 3가지: ① 얼라인먼트 전·후(빨간 칸 → 초록) ② 엔진오일·필터 교환 기록 ③ 타이어 마모로 보는 차 상태
 - 배경 음악은 저작권 걱정 없는 무료 음악만
 
