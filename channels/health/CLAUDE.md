@@ -77,6 +77,7 @@
 | 콘텐츠 목록(중복 확인) | `channels/health/content_registry.csv` (+ 추억 목록도 확인) |
 | 템플릿 | `channels/health/docs/templates.md` |
 | 교훈·체크리스트 | `channels/health/docs/lessons.md` |
+| 주제 찾기 | `channels/health/docs/topic_pipeline.md` (출처·계절 달력·근거 찾기·바꾸기·후보 점수) |
 | 모션 캡처 | `channels/health/docs/motion_capture.md` (촬영 지시서·제작 과정·캐릭터 조건) |
 | 드라이브 최상위 | 「건강을 읽는 시간」 1W6E-kgWrfFclJkzp69qbNtHteDEJyKoG |
 | 드라이브 하위 | 00_채널 기본 1fGcq4GtkAIEVoQGDH42aPzOs28aeghuO · 01_캐릭터 1714p1B3Tomq8lp6JXbZZ3_eUNWHXjVTh · 03_에피소드 1jnxI2M4ttJG2cMdkRXPayCctgHsxlq9t · 04_완성 영상 모음 1Qs9G6NlOT4leIBvbaiBY-gn1aPvpD5dY · 05_롱폼·블로그 1Yfy9wEgawcJXgQsiobE2jlK8Dpa6J4ds · 99_자료 출처 1abMkabYEKhQwnBvjW6rQ88tCNlWZDKgl |
@@ -91,6 +92,7 @@
 
 ## 9. 만드는 순서
 
+0. 주제 찾기 → 근거 찾기 → 우리 형식으로 바꾸기 (`docs/topic_pipeline.md`). 뉴스·계절은 출발점일 뿐 근거가 아니다. 후보 점수 7/10 이상만 진행
 1. 콘텐츠 목록(건강·추억)으로 중복 확인 → "중복 없음/있음"만 알림
 2. 근거 카드 작성 (S·A 등급 2개 이상) → 확인불가 항목 표시
 3. 8블록 대본 → 사람 목소리 편집 → 사용자 확인
