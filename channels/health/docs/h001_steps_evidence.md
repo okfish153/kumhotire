@@ -61,6 +61,34 @@
 - 자료: Harvard Gazette 2019-06, Quartz, Popular Science 등 언론 (C등급)
 - 대본: "그런 이야기가 널리 알려져 있습니다" 수준으로만. 회사 이름·올림픽 이야기는 넣지 않는다
 
+## 따라하기 운동 근거 (2026-12-08 추가)
+
+| 번호 | 주장 (대본에 쓰는 말) | 근거 | 등급 | 표현 단계 |
+|---|---|---|---|---|
+| E8 | 운동한 어르신들은 넘어지는 횟수가 23% 줄었다. 균형·근력 운동을 섞으면 효과가 더 커 보였다 | Cochrane 계통적 고찰 2019 + WHO 지침 2020 (E6) | S + S | 23%는 확실(근거 확실성 높음), '더 커 보였다'는 가능성 (34%는 중간 확실성이라 숫자는 쓰지 않음) |
+| E9 | 의자 앉았다 일어나기: 익숙해지면 10번 | CSP(영국 물리치료사협회) 가정 운동 6가지 + NHS(처음엔 적게, 차차 늘리기) | B + B | 방법 안내 |
+| E10 | 발뒤꿈치 들기: 의자를 잡고 발끝으로 올라가 3초 버티고 천천히 내려오기, 10번 | CSP + NHS 스코틀랜드 '슈퍼 식스'(셋 세며 올라가고 다섯 세며 내려오기, 10번까지) | B + B | 방법 안내 |
+| E11 | 한 발 서기·일자 서기: 붙잡을 곳을 잡고 10초, 반대쪽도 | CSP + HSE 아일랜드(벽에 손끝 대고 한 발 서기) | B + B | 방법 안내 |
+
+### E8. Sherrington 외, Cochrane (2019)
+- 제목: Exercise for preventing falls in older people living in the community · PubMed 30703272 · https://www.cochrane.org/CD012424/
+- 대상: 무작위 대조 시험 108개, 25개 나라, 23,407명 (지역사회에 사는 어르신)
+- 원문 숫자: 운동은 낙상 빈도를 23% 줄였다 (비율비 0.77, 95% 신뢰구간 0.71–0.83, 59개 연구, 12,981명, 근거 확실성 높음). 균형·기능 운동 + 근력 운동을 섞은 경우 34% (비율비 0.66, 11개 연구, 중간 확실성)
+- 대본: "운동한 어르신들은 넘어지는 횟수가 23% 줄었습니다" + "균형과 근력을 섞었을 때 효과가 더 커 보였습니다"(34%는 말하지 않음)
+
+### E9~E11. 영국·아일랜드 공공 보건 기관 가정 운동
+- CSP 「Helping older people stay active at home」: https://www.csp.org.uk/public-patient/keeping-active-and-healthy/staying-healthy-you-age/staying-strong-you-age/strength
+  - 의자 앉았다 일어나기 10번 / 발뒤꿈치 들기: 붙잡고 발끝으로, 3초 버티고 천천히 내리기, 10번 / 한 발 서기 10초 후 반대쪽 / 일자 서기(한 발을 다른 발 바로 앞에) 10초
+- NHS 스코틀랜드 「The super six」: https://rightdecisions.scot.nhs.uk/exercise-before-and-after-surgery/exercises/the-super-six (발뒤꿈치 들기: 셋 세며 올라가고 다섯 세며 내려오기, 10번까지)
+- NHS 근력·균형 운동: https://www.nhs.uk/live-well/exercise/strength-and-flexibility-exercises/balance-exercises/ (일주일에 2번 이상, 차차 늘리기)
+- HSE 아일랜드 균형 운동: https://www.hse.ie/living-well/exercise/exercise-at-home/balance-exercises/ (벽을 마주 보고 손끝을 대고 한 발 서기)
+- 질병관리청 「노인 낙상 예방을 위한 운동 프로그램」(기초군·일반군 영상): https://www.kdca.go.kr/bbs/kdca/47/218710/artclView.do → 동작별 문서는 미확인, **설명란 참고 링크로만**
+- 횟수가 출처마다 다를 때는 적은 쪽과 "처음엔 할 수 있는 만큼"을 쓴다
+- 일주일 횟수: 대본은 WHO의 "주 3일 이상"(E6)으로 통일 (NHS는 주 2번 이상)
+
+### 화면 안전 문구 (따라하기 내내 화면 아래 고정)
+"바퀴 없는 튼튼한 의자·벽을 꼭 잡고 하세요 · 아프거나 어지러우면 바로 멈추세요"
+
 ## 다루지 않는 것
 - 질환별(당뇨·관절염 등) 걸음 수 권고, 약, 기구·앱 추천
 - "많이 걸으면 해롭다" 같은 주장 (근거 없음)
@@ -71,3 +99,5 @@
 - [ ] E2 PubMed 40713949 초록: 위험비 0.53, 5,000~7,000보 꺾이는 곳
 - [ ] E3 PubMed 31141585 초록: 4,400 / 2,700 / 7,500
 - [ ] E6 WHO 지침: 65세 이상 문장
+- [ ] E8 Cochrane 초록: 23%, 비율비 0.77
+- [ ] E9~E11 CSP 페이지: 동작별 횟수·초
