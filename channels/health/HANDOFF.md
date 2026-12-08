@@ -20,13 +20,15 @@
 
 - 주간 주제 브리핑 예약 작업 설정: 매주 토요일 5:17 (trig_01JJLJd44AHSY94HKMJs5MNy)
 
+- 주간 브리핑을 '기획안' 형식으로 바꿈(장면·속마음·반전·훅·이야기·비유·자녀 각도·실천·따라하기·점수 14점). 2026-12-08 테스트 추천: 겨울 낙상과 균형 13/14, 겨울 실내 온도 12/14
+
 ## 2. 아직 안 한 것 (순서대로)
 
 1. 사용자: H001 대본 v2 확인 / 근거 원문 재확인 (근거 카드 맨 아래 목록)
 1-1. 사용자: 의자 앉았다 일어나기 시험 촬영 → 드라이브 `H001_만보/촬영 원본` → Claude: 관절 추출·막대 인형으로 시험
 2. 목소리: Chirp3-HD 후보 8개 블라인드 선택
 3. 캐릭터: 생김새 정하기(5~6등신, 부위별, 정면·옆면) → 제미나이로 그림 → 이름 KIPRIS 확인 (**사용자 할 일**)
-4. API 키 (2026-12-08 다시 확인): Gemini 키는 Default 환경에 Authorization 헤더로 등록돼 있고, **OpenAI 호환 주소**(https://generativelanguage.googleapis.com/v1beta/openai/…)에서는 키가 맞게 인식됨. 단 선불 크레딧이 바닥나 402로 거절 → 사용자가 AI Studio에서 크레딧 충전 필요. YouTube Data API 키는 없음. 보안 입력 창으로는 X-Goog-Api-Key 헤더를 저장할 수 없어, 사용자가 환경 설정(세션 제목 줄의 클라우드 환경 메뉴 → Edit → Network secrets)에서 호스트 www.googleapis.com, 헤더 X-Goog-Api-Key로 직접 추가해야 함. 새 세션부터 적용
+4. API 키: **2026-12-08 둘 다 작동 확인 완료.** Gemini = Default 환경, OpenAI 호환 주소(https://generativelanguage.googleapis.com/v1beta/openai/chat/completions)로만 호출(크레딧 충전함). YouTube Data API = www.googleapis.com, X-Goog-Api-Key(사용자가 환경 설정에서 추가). 요청에 키를 넣지 않는다(프록시가 넣음)
 6. 4채널 운영 일정표에 건강 채널 넣기 (일요일 쉬는 날과 겹치지 않게)
 8. 구글 Flow 사용을 위한 구글 AI 요금제 확인 (**사용자 할 일**)
 
