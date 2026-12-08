@@ -80,6 +80,7 @@
 | 모션 캡처 | `channels/health/docs/motion_capture.md` (촬영 지시서·제작 과정·캐릭터 조건) |
 | 드라이브 최상위 | 「건강을 읽는 시간」 1W6E-kgWrfFclJkzp69qbNtHteDEJyKoG |
 | 드라이브 하위 | 00_채널 기본 1fGcq4GtkAIEVoQGDH42aPzOs28aeghuO · 01_캐릭터 1714p1B3Tomq8lp6JXbZZ3_eUNWHXjVTh · 03_에피소드 1jnxI2M4ttJG2cMdkRXPayCctgHsxlq9t · 04_완성 영상 모음 1Qs9G6NlOT4leIBvbaiBY-gn1aPvpD5dY · 05_롱폼·블로그 1Yfy9wEgawcJXgQsiobE2jlK8Dpa6J4ds · 99_자료 출처 1abMkabYEKhQwnBvjW6rQ88tCNlWZDKgl |
+| 주제 브리핑 | 예약 작업 「[건강] 건강 주간 주제 브리핑」 trig_01JJLJd44AHSY94HKMJs5MNy (매주 토요일 5:17, 휴대폰 푸시. 건강 소식 5개 + 주제 후보 3개 + 추천 1개. 드라이브 도구 없이 저장소·웹 검색만 씀) |
 | H001 | 03_에피소드/H001_만보 1hDtrC_GSgINyZSHcwtH29o0YL-YCkuO5 · 촬영 원본(나만 보기) 16dTYK1AeiLkQr_ppkAWby8gx4DVFgCQv |
 
 ## 8. 파일 이름
