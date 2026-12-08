@@ -8,7 +8,7 @@
 ## 1. 채널
 
 - **한 줄:** 시니어가 믿고 있던 건강 통념을 연구 근거로 뒤집고, 오늘 바로 해 볼 수 있는 돈 안 드는 실천 3가지를 알려 주는 롱폼 중심 채널
-- **차별점 (2026-12-08):** 설명만 하지 않고 **생활체육 따라하기**를 넣는다. 사용자가 실제로 한 동작을 찍어 캐릭터를 입힌다(모션 캡처, 방식 A). 따라하기는 롱폼 B6에 넣고 동작 하나씩 쇼츠로도 쓴다
+- **차별점 (2026-12-08):** 설명만 하지 않고 **생활체육 따라하기**를 넣는다. 한 편에 **핵심 동작 1~2개만**, 단순하고 쉽게, 놀이처럼(광고 시간·손주 대결·달력 기록). 사용자가 실제로 한 동작을 찍어 캐릭터를 입힌다(모션 캡처, 방식 A). 따라하기는 롱폼 B6에 넣고 동작 하나씩 쇼츠로도 쓴다
 - **참여형 (2026-12-08):** 보고 끝나는 영상이 아니라 **재 보고 → 따라 하고 → 기록하고 → 다시 오는** 영상. 도전 질문, 3단계 해법, 재미 장치, 기록, 댓글 숫자 모아 보여 주기 (`docs/topic_pipeline.md` 4단계)
 - **주 시청자:** 60~70대, 그리고 부모님 건강을 챙기는 40~50대 자녀
 - **기준 채널:** 「어르신 건강밥상」(@neww-j1t). 성공 요인은 그대로 가져오고 표현·디자인·캐릭터는 새로 만든다 (영상 문장·그림 복제 금지)
@@ -83,7 +83,8 @@
 | 드라이브 최상위 | 「건강을 읽는 시간」 1W6E-kgWrfFclJkzp69qbNtHteDEJyKoG |
 | 드라이브 하위 | 00_채널 기본 1fGcq4GtkAIEVoQGDH42aPzOs28aeghuO · 01_캐릭터 1714p1B3Tomq8lp6JXbZZ3_eUNWHXjVTh · 03_에피소드 1jnxI2M4ttJG2cMdkRXPayCctgHsxlq9t · 04_완성 영상 모음 1Qs9G6NlOT4leIBvbaiBY-gn1aPvpD5dY · 05_롱폼·블로그 1Yfy9wEgawcJXgQsiobE2jlK8Dpa6J4ds · 99_자료 출처 1abMkabYEKhQwnBvjW6rQ88tCNlWZDKgl |
 | 주제 브리핑 | 예약 작업 「[건강] 건강 주간 주제 브리핑」 trig_01JJLJd44AHSY94HKMJs5MNy (매주 토요일 5:17, 휴대폰 푸시. 재료(이슈·계절·다른 채널) + 참여 설계까지 넣은 기획안 3개 + 추천 1개(12/16 이상). 드라이브 도구 없이 저장소·웹 검색만 씀) |
-| H001 | 03_에피소드/H001_만보 1hDtrC_GSgINyZSHcwtH29o0YL-YCkuO5 · 촬영 원본(나만 보기) 16dTYK1AeiLkQr_ppkAWby8gx4DVFgCQv |
+| H001 겨울 낙상 | 03_에피소드/H001_겨울낙상 1hDtrC_GSgINyZSHcwtH29o0YL-YCkuO5 · 촬영 원본(나만 보기) 16dTYK1AeiLkQr_ppkAWby8gx4DVFgCQv · 대본 `docs/h001_fall_script.md` |
+| H002 만 보 | 03_에피소드/H002_만보 1f7aIvVPkMw9VDQeyBIFXD_sLaUyZ9_Sg · 촬영 원본 1hWYUBkMynV_AxHBBJZ1U4R2j9cRuIkKm · 대본 `docs/h002_steps_script.md` |
 
 ## 8. 파일 이름
 
