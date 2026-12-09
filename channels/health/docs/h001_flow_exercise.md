@@ -12,72 +12,79 @@
 - 길이: 장면당 8초. 10초가 필요한 동작은 **이어 만들기(extend)** 로 늘리거나, 편집에서 천천히 재생
 - 소리: Flow 소리는 끈다(편집에서 우리 목소리·세는 소리를 넣는다)
 - 배경(모든 장면 같게): 밝은 한국 아파트 거실, 크림색 벽, 나무 바닥, **바퀴 없는 나무 식탁 의자를 벽에 붙여 둠**, 창은 화면 밖
-- 공통 프롬프트 앞부분 (매 장면 맨 앞에 붙임):
+- 재료(ingredients): `assets/character/trainer_sheet_turnaround.png` (드라이브 01_캐릭터) — 네 방향 시트 한 장을 매번 넣는다
+- 프롬프트는 **[공통 앞부분] + [장면] + [피할 것]** 세 덩어리를 이어 붙인다. 초 단위로 움직임을 적어야 Flow가 천천히, 정확히 움직인다
 
+### 공통 앞부분 (매 장면 맨 앞)
 ```
-Same character as the reference image (Korean woman fitness trainer, deep green zip-up track jacket with a thin yellow sleeve stripe, black jogger pants, white sneakers, low ponytail). Soft 3D family animation style. Bright Korean apartment living room with a cream wall and wooden floor. A sturdy wooden dining chair without wheels stands with its back against the wall. Static camera on a tripod at waist height, full body always in frame including feet. Slow, calm, controlled movement. No text, no logos.
-```
-
-## 장면 목록
-
-| 번호 | 대본 | 동작 | 카메라 |
-|---|---|---|---|
-| F0 | 52~53 앞 | 인사: 의자 옆에서 카메라를 보며 30도 고개 숙여 인사 → 의자 등받이 뒤로 가서 섬 | 정면 |
-| F1 | 67~68 | 사다리 1칸: 두 발 나란히 붙여 서기, 손은 등받이 바로 위에 띄움 | 정면 |
-| F2 | 69~70 | 사다리 2칸: 반 일자 — 한 발 안쪽이 다른 발 엄지발가락에 닿게 | 정면에서 약 30도 비스듬히 |
-| F3 | 53~61, 71 | 사다리 3칸: 일자로 서기 — 앞발 뒤꿈치가 뒷발 발끝에 닿게 | 정면에서 약 30도 비스듬히 |
-| F3-발 | 56 | 일자로 서기 발 클로즈업 (발 위치 설명용) | 위에서 비스듬히, 발만 |
-| F4 | 77~82 | 의자 앉았다 일어나기: 두 손으로 의자 앞쪽 양옆을 짚고 | 옆면 |
-| F5 | 83 | 같은 동작, 한 손만 짚고 | 옆면 |
-| F6 | 83 | 같은 동작, 두 팔을 가슴 앞에 엇갈려 모으고(손 안 짚음) | 옆면 |
-
-## 장면별 프롬프트 (공통 앞부분 + 아래)
-
-**F0 인사**
-```
-She stands beside the chair, faces the camera, smiles warmly and gives a polite Korean bow of about 30 degrees with her hands folded in front, then straightens up and steps behind the chair, resting her eyes on the viewer kindly.
+Use the attached character sheet exactly: a Korean woman fitness coach in her late 20s, dark brown hair in a ponytail, slim black headset microphone over one ear, deep forest green stand-collar zip jacket with thin yellow piping on the zipper, pockets and cuffs, white top at the collar, small round blank white badge on the left chest, silver stopwatch on a black lanyard, slim black training pants, white sneakers with green accents. Same face and outfit in every frame.
+Soft 3D family animation style, warm and gentle. Setting: bright Korean apartment living room, plain cream wall, light wooden floor, a sturdy wooden dining chair without wheels standing with its back against the wall. Soft daylight, no harsh shadows.
+Camera: locked-off tripod shot at waist height, no camera movement, no zoom, no cuts. Her whole body including both feet is always fully in frame.
+Movement: slow, calm, controlled, realistic body mechanics; feet stay planted on the floor unless the action says otherwise.
 ```
 
-**F1 두 발 나란히**
+### 피할 것 (매 장면 맨 끝)
 ```
-She stands behind the chair facing the camera, feet together side by side touching each other, standing tall. Her hands hover just above the top of the chair back without touching it, ready to grab it. She holds this still pose calmly, breathing gently, keeping her balance for the whole clip.
-```
-
-**F2 반 일자**
-```
-She stands behind the chair. She places one foot half a step forward so that the inner side of the front foot touches the big toe of the back foot (semi-tandem stance). Her hands hover just above the chair back. She holds the pose steadily for the whole clip with small natural balance adjustments, feet never moving.
+Avoid: camera shake, zooming, scene cuts, extra people, text or captions, logos, changes to her face or clothing colors, extra or missing fingers, feet sliding or floating, the chair moving or having wheels, fast or bouncy movement, the stopwatch swinging wildly.
 ```
 
-**F3 일자로 서기**
+### F0. 인사 → 도전 시작 (16:9, 8초)
 ```
-She stands behind the chair. She places one foot directly in front of the other in a straight line, the heel of the front foot touching the toes of the back foot (tandem stance, like standing on a line). Her hands hover just above the chair back. She holds the pose for the whole clip, arms slightly out for balance if needed, feet never moving.
-```
-
-**F3-발 클로즈업**
-```
-Close-up of her feet in white sneakers on the wooden floor, in a tandem stance: the heel of the front foot touching the toes of the back foot, both feet on one straight line. Feet stay still.
+Front view. 0-2s: she stands beside the chair facing the camera with hands folded in front and a warm smile. 2-4s: she gives a slow, polite Korean bow of about 30 degrees and straightens up. 4-6s: she lifts the stopwatch from her chest with one hand and gently shows it toward the camera with an encouraging smile, as if saying "I'll time you." 6-8s: she lets the stopwatch rest on her chest again and steps calmly behind the chair, facing the camera.
 ```
 
-**F4 두 손 짚고 일어나기**
+### F1. 사다리 1칸: 두 발 나란히 (8초 → 이어 만들기로 10초 이상)
 ```
-Side view. She sits near the front edge of the chair, feet flat on the floor about shoulder-width apart, back straight. She places both hands on the front edge of the seat beside her hips, leans her chest slightly forward, pushes gently with her hands and stands up slowly to full standing, then sits back down slowly and gently, hips first, without dropping. One full slow repetition.
-```
-
-**F5 한 손 짚고**
-```
-Side view. Same movement as before but she supports herself with only one hand on the front edge of the seat; the other hand rests on her thigh. She stands up slowly to full standing and sits back down slowly, hips first. One full slow repetition.
+Front view. She stands behind the chair facing the camera, feet together side by side with the insides of both feet touching, standing tall. Both hands hover about five centimeters above the top of the chair back, palms down, not touching it, ready to grab it. 0-1s: she settles into the pose. 1-8s: she holds the pose still and steady, breathing calmly, with only tiny natural balance adjustments in the ankles; her feet never move. Calm, focused expression.
 ```
 
-**F6 손 없이 (팔 엇갈려 모으기)**
+### F2. 사다리 2칸: 반 일자 (8초 → 10초 이상)
 ```
-Side view. She sits near the front edge of the chair, feet flat, arms crossed over her chest with hands on opposite shoulders. Leaning slightly forward, she stands up slowly to full standing without using her hands, then sits back down slowly and gently, hips first. One full slow repetition.
+Camera about 30 degrees to the side of front so both feet are clearly visible. She stands behind the chair. 0-2s: she slowly slides one foot half a step forward and places it so the inner side of the front foot touches the big toe of the back foot (semi-tandem stance). 2-8s: she holds the pose steadily with tiny natural sways, hands hovering just above the chair back without touching it; her feet never move after placing them.
 ```
+
+### F3. 사다리 3칸: 일자로 서기 (8초 → 10초 이상, 오늘의 도전)
+```
+Camera about 30 degrees to the side of front so both feet are clearly visible. She stands behind the chair. 0-2s: she slowly places one foot directly in front of the other on one straight line, the heel of the front foot touching the toes of the back foot (tandem stance). 2-8s: she holds the pose with small natural balance sways, arms slightly out for balance just above the chair back, not touching it, eyes open looking forward; her feet never move after placing them. Calm, focused, slightly proud expression.
+```
+
+### F3-발. 일자로 서기 발 클로즈업 (8초)
+```
+Close-up from a high front-side angle showing only her lower legs and white sneakers on the light wooden floor. 0-3s: the feet are side by side. 3-5s: one foot moves slowly forward and lands directly in front of the other so the heel of the front foot touches the toes of the back foot, both on one straight line. 5-8s: the feet stay completely still in that tandem stance.
+```
+
+### F4. 의자 앉았다 일어나기: 두 손 짚고 (옆면, 8초)
+```
+Side profile view, the chair seen from the side. 0-1s: she sits near the front edge of the chair, back straight, feet flat on the floor about shoulder-width apart and slightly behind her knees, both hands on the front edge of the seat beside her hips. 1-4s: she leans her chest slightly forward, pushes gently with both hands and rises slowly to a full upright standing position, knees in line with her toes. 4-5s: she pauses standing tall. 5-8s: she bends at the hips and knees and lowers herself back down slowly and gently, hips first, touching the seat softly without dropping.
+```
+
+### F5. 한 손만 짚고 (옆면, 8초)
+```
+Side profile view. Same starting position, but only one hand rests on the front edge of the seat; the other hand rests lightly on her thigh. 1-4s: she leans slightly forward and rises slowly to full standing with light support from one hand, knees in line with her toes. 4-5s: she pauses standing tall. 5-8s: she sits back down slowly and gently, hips first, without dropping.
+```
+
+### F6. 손 없이: 두 팔 엇갈려 모으기 (옆면, 8초)
+```
+Side profile view. 0-1s: she sits near the front edge of the chair, feet flat on the floor shoulder-width apart, arms crossed over her chest with each hand on the opposite shoulder, holding the stopwatch still against her chest. 1-4s: she leans her chest slightly forward and stands up slowly to a full upright position without using her hands, knees in line with her toes. 4-5s: she pauses standing tall. 5-8s: she lowers herself back down slowly and gently, hips first, arms still crossed.
+```
+
+### F7. 마무리 칭찬 (정면, 8초, B8용)
+```
+Front view, she stands beside the chair. 0-3s: she smiles warmly at the camera and gives a small encouraging nod with a gentle thumbs-up held at chest height. 3-6s: she brings her hands together in front of her and gives a slow, polite Korean bow of about 30 degrees. 6-8s: she straightens up and keeps a warm, grateful smile.
+```
+
+### 쇼츠(9:16)로 만들 때
+- 같은 프롬프트에서 `Camera:` 줄 뒤에 `Vertical 9:16 framing, her full body centered with space above her head and below her feet.`를 붙인다
+- 쇼츠는 F3(일자로 서기), F2→F3 사다리, F4→F6(손 줄이기) 세 편
+
+### 이어 만들기(10초 넘기기)
+- F1~F3은 8초 결과에서 마음에 드는 것을 골라 **Extend**로 이어 붙인다. 이어 붙일 때 프롬프트: `She keeps holding exactly the same pose, feet not moving, small natural balance sways, calm breathing.`
 
 ## 자세 점검표 (Claude가 장면마다 확인 → 통과/다시)
 
 | 장면 | 꼭 맞아야 하는 것 (근거) | 흔한 AI 오류 |
 |---|---|---|
-| 공통 | 같은 얼굴·옷(초록 재킷·노란 줄·검정 바지·흰 운동화), 손가락 5개, 발이 바닥에서 미끄러지지 않음, 의자에 바퀴 없음·벽에 붙음 | 얼굴 바뀜, 옷 색 바뀜, 손가락 수, 발이 둥둥 뜸 |
+| 공통 | 같은 얼굴·옷(초록 세운 칼라 재킷·노란 테두리·헤드셋·초시계·흰 배지·검정 바지·흰 운동화), 손가락 5개, 발이 바닥에서 미끄러지지 않음, 의자에 바퀴 없음·벽에 붙음 | 얼굴 바뀜, 옷 색 바뀜, 손가락 수, 발이 둥둥 뜸 |
 | F1 | 두 발이 **붙어** 나란히 (F8) | 발이 벌어짐 |
 | F2 | 앞발 **안쪽**이 뒷발 **엄지**에 닿음, 반 발짝만 (F8) | 일자로 서 버림, 발 간격 벌어짐 |
 | F3 | 앞발 **뒤꿈치**가 뒷발 **발끝**에 닿고 한 줄 위 (F7·F8), 발이 움직이지 않음 | 발 사이 틈, 옆으로 어긋남, 걸어감 |
