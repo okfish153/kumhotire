@@ -12,12 +12,32 @@
 - 길이: 장면당 8초. 10초가 필요한 동작은 **이어 만들기(extend)** 로 늘리거나, 편집에서 천천히 재생
 - 소리: Flow 소리는 끈다(편집에서 우리 목소리·세는 소리를 넣는다)
 - 배경(모든 장면 같게): 밝은 한국 아파트 거실, 크림색 벽, 나무 바닥, **바퀴 없는 나무 식탁 의자를 벽에 붙여 둠**, 창은 화면 밖
-- 재료(ingredients): `assets/character/trainer_sheet_turnaround.png` (드라이브 01_캐릭터) — 네 방향 시트 한 장을 매번 넣는다
+- **주의 (2026-12-09 첫 시험에서 배움):** 네 방향 시트를 넣으면 Flow가 그 그림을 **첫 장면으로 써서 네 명이 한꺼번에 움직인다.** 시트는 넣지 않는다
+- 넣는 그림: **한 사람만 있는 그림** `trainer_ref_front.png`(정면) / 옆면 장면(F4~F6)은 `trainer_ref_side.png`도 함께
+- **추천 방법 (2단계):** ① Gemini로 그 장면의 **첫 장면 그림**(거실·의자·자세 시작 모습, 가로 16:9)을 먼저 만든다 → ② Flow **'프레임 → 동영상(Frames to Video)'** 에 그 그림을 첫 프레임으로 넣고 아래 움직임 프롬프트를 붙인다
+- 다른 방법: Flow **'재료 → 동영상(Ingredients to Video)'** 에 한 사람 그림만 넣는다
+- Flow 화면 비율은 **가로(16:9)** 로 바꾸고 만든다 (첫 시험은 세로로 나왔음)
+
+### ① 첫 장면 그림 프롬프트 (Gemini, 한 사람 그림 첨부)
+- F1~F3 공통:
+```
+Using the attached woman exactly as she is (same face, hair, headset, green jacket with yellow piping, stopwatch, black pants, white sneakers), create ONE single image, wide landscape 16:9. Only one person. She stands behind a sturdy wooden dining chair without wheels whose back is against a plain cream wall, in a bright Korean apartment living room with a light wooden floor. She faces the viewer, standing tall with feet together, hands hovering just above the top of the chair back. Camera at waist height, slightly to the side so both feet are clearly visible, her whole body in frame with space around her. Soft 3D family animation style, soft daylight. No text.
+```
+- F4~F6 공통 (옆면):
+```
+Using the attached woman exactly as she is (same face, hair, headset, green jacket with yellow piping, stopwatch, black pants, white sneakers), create ONE single image, wide landscape 16:9. Only one person. Side profile view: she sits near the front edge of a sturdy wooden dining chair without wheels placed against a plain cream wall, in a bright Korean apartment living room with a light wooden floor, feet flat on the floor shoulder-width apart, back straight, hands resting on the front edge of the seat. Camera at waist height, whole body and chair in frame. Soft 3D family animation style, soft daylight. No text.
+```
+- F0·F7 (정면, 의자 옆에 선 모습):
+```
+Using the attached woman exactly as she is, create ONE single image, wide landscape 16:9. Only one person. She stands beside a sturdy wooden dining chair without wheels against a plain cream wall in a bright Korean apartment living room, facing the viewer with hands folded in front and a warm smile. Camera at waist height, whole body in frame. Soft 3D family animation style, soft daylight. No text.
+```
+
+### ② 움직임 프롬프트 (Flow)
 - 프롬프트는 **[공통 앞부분] + [장면] + [피할 것]** 세 덩어리를 이어 붙인다. 초 단위로 움직임을 적어야 Flow가 천천히, 정확히 움직인다
 
 ### 공통 앞부분 (매 장면 맨 앞)
 ```
-Use the attached character sheet exactly: a Korean woman fitness coach in her late 20s, dark brown hair in a ponytail, slim black headset microphone over one ear, deep forest green stand-collar zip jacket with thin yellow piping on the zipper, pockets and cuffs, white top at the collar, small round blank white badge on the left chest, silver stopwatch on a black lanyard, slim black training pants, white sneakers with green accents. Same face and outfit in every frame.
+Only ONE person appears in the whole video: the woman from the attached reference image, a Korean woman fitness coach in her late 20s, dark brown hair in a ponytail, slim black headset microphone over one ear, deep forest green stand-collar zip jacket with thin yellow piping on the zipper, pockets and cuffs, white top at the collar, small round blank white badge on the left chest, silver stopwatch on a black lanyard, slim black training pants, white sneakers with green accents. Same face and outfit in every frame.
 Soft 3D family animation style, warm and gentle. Setting: bright Korean apartment living room, plain cream wall, light wooden floor, a sturdy wooden dining chair without wheels standing with its back against the wall. Soft daylight, no harsh shadows.
 Camera: locked-off tripod shot at waist height, no camera movement, no zoom, no cuts. Her whole body including both feet is always fully in frame.
 Movement: slow, calm, controlled, realistic body mechanics; feet stay planted on the floor unless the action says otherwise.
@@ -25,7 +45,7 @@ Movement: slow, calm, controlled, realistic body mechanics; feet stay planted on
 
 ### 피할 것 (매 장면 맨 끝)
 ```
-Avoid: camera shake, zooming, scene cuts, extra people, text or captions, logos, changes to her face or clothing colors, extra or missing fingers, feet sliding or floating, the chair moving or having wheels, fast or bouncy movement, the stopwatch swinging wildly.
+Avoid: more than one person, multiple copies of her, character sheet or turnaround layout, split screen, camera shake, zooming, scene cuts, extra people, text or captions, logos, changes to her face or clothing colors, extra or missing fingers, feet sliding or floating, the chair moving or having wheels, fast or bouncy movement, the stopwatch swinging wildly.
 ```
 
 ### F0. 인사 → 도전 시작 (16:9, 8초)
