@@ -64,9 +64,10 @@
 - **썸네일:** 글자가 화면을 꽉 채우게. 노랑 #FFD400 · 검정 #111111 · 빨강 #E60012, 두꺼운 고딕, 2~3줄, 한 줄 8자 안팎. 캐릭터는 한쪽 구석에 보조로
 - 썸네일 문구와 영상 내용이 어긋나면 안 된다 ("20살 젊어진다" 같은 과장 금지, 영상 안에서 그대로 확인되는 말만)
 - **영상 본문 색:** 바탕 크림 #FFF8E7 · 짙은 초록 #1F6B4F · 노랑 강조 #FFD400 · 글자 #222222. 큰 자막(시니어 기준 화면 높이의 7% 이상)
-- **캐릭터:** 미정. 의사 가운·청진기 금지(권위 오해). 생활 친구 같은 모습으로. 따라하기용이라 **5~6등신 사람 비율, 부위별 분리 그림, 정면·옆면 두 벌**(`docs/motion_capture.md` 3번). 기준 그림 한 장을 고정해 그 그림만 움직인다 (추억 채널 방식). 이름은 KIPRIS 확인 후 확정
+- **캐릭터 (2026-12-09):** **어르신을 공경하는 20대 후반 여성 헬스 트레이너**, 부드러운 3D 애니메이션. 짙은 초록 트레이닝 재킷(노란 줄)·검정 조거·흰 운동화. 의사 가운·청진기 금지. 기준 그림 한 장을 Flow 재료로 고정해 모든 장면에 쓴다. 이름은 KIPRIS 확인 후 확정. 자세한 것은 `docs/character.md`
 - **목소리:** 미정. 구글 TTS Chirp3-HD 후보 8개 블라인드 선택 → 확정되면 이 칸에 적는다
-- **사진:** 루트 공통 규칙대로 라이선스 확인된 실사진만. 운동 동작 시연은 AI 영상으로 만들지 않는다(잘못된 자세 위험)
+- **사진:** 루트 공통 규칙대로 라이선스 확인된 실사진만
+- **운동 시연 (2026-12-09 바뀜):** 구글 Flow로 만들되, **장면마다 Claude가 공공 기관 자료의 자세와 맞는지 점검표로 확인**한다. 틀리면 다시 만들고(최대 3번), 안 되면 그 동작만 직접 촬영(방식 A). 직접 촬영은 차차 늘린다. 장면별 점검표는 `docs/h00N_flow_exercise.md`
 - **따라하기 (모션 캡처 방식 A):** 사용자가 갤럭시 S22 울트라로 직접 찍은 동작 → MediaPipe로 관절 추출 → 부위별 2D 캐릭터를 그 각도로 움직임. 원본 영상은 공개하지 않는다. 동작·횟수는 공공 보건 기관 자료로 근거 카드를 만들고, 화면 아래에 안전 문구를 고정한다. 촬영법·캐릭터 조건은 `docs/motion_capture.md`
 - **AI 영상(구글 Flow):** 사람처럼 보이는 AI 장면이 들어가면 유튜브 '변경되거나 합성된 콘텐츠' 표시를 켠다
 
@@ -79,7 +80,9 @@
 | 템플릿 | `channels/health/docs/templates.md` |
 | 교훈·체크리스트 | `channels/health/docs/lessons.md` |
 | 주제 찾기 | `channels/health/docs/topic_pipeline.md` (출처·계절 달력·근거 찾기·바꾸기·후보 점수) |
-| 모션 캡처 | `channels/health/docs/motion_capture.md` (촬영 지시서·제작 과정·캐릭터 조건) |
+| 캐릭터 | `channels/health/docs/character.md` (성격·겉모습·기준 그림 프롬프트·이름 후보) |
+| Flow 운동 지시서 | `channels/health/docs/h001_flow_exercise.md` (장면 F0~F6, 프롬프트, 자세 점검표) |
+| 모션 캡처 | `channels/health/docs/motion_capture.md` (직접 촬영용. 차차 사용) |
 | 드라이브 최상위 | 「건강을 읽는 시간」 1W6E-kgWrfFclJkzp69qbNtHteDEJyKoG |
 | 드라이브 하위 | 00_채널 기본 1fGcq4GtkAIEVoQGDH42aPzOs28aeghuO · 01_캐릭터 1714p1B3Tomq8lp6JXbZZ3_eUNWHXjVTh · 03_에피소드 1jnxI2M4ttJG2cMdkRXPayCctgHsxlq9t · 04_완성 영상 모음 1Qs9G6NlOT4leIBvbaiBY-gn1aPvpD5dY · 05_롱폼·블로그 1Yfy9wEgawcJXgQsiobE2jlK8Dpa6J4ds · 99_자료 출처 1abMkabYEKhQwnBvjW6rQ88tCNlWZDKgl |
 | 주제 브리핑 | 예약 작업 「[건강] 건강 주간 주제 브리핑」 trig_01JJLJd44AHSY94HKMJs5MNy (매주 토요일 5:17, 휴대폰 푸시. 재료(이슈·계절·다른 채널) + 참여 설계까지 넣은 기획안 3개 + 추천 1개(12/16 이상). 드라이브 도구 없이 저장소·웹 검색만 씀) |
