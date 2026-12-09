@@ -63,3 +63,61 @@ Same character as the reference image. Waist-up, facing the viewer, one hand ope
 
 ## 이야기 속 인물 (따로)
 - 순옥 씨(73세, 가상): B2·B7 Flow 장면. 얼굴은 안 보이게(손·뒷모습·소품 위주)로 찍어 일관성 문제를 줄인다
+
+## Gemini 캐릭터 시트 프롬프트 (2026-12-09, 4장 세트)
+
+> 순서대로 같은 대화창에서 넣는다. 1장에서 마음에 드는 그림이 나오면, 2~4장은 그 그림을 첨부한 채로 넣는다. 영어 프롬프트가 더 정확하다. 그림 속 글자는 깨지기 쉬워 모두 "no text"로 둔다.
+
+### 시트 1. 기본 시트 (돌려 보기 + 색)
+```
+Create a professional character model sheet in a soft 3D family animation style (warm, rounded, friendly; an original design, not imitating any studio).
+
+Character: a Korean woman in her late 20s, a kind and cheerful fitness trainer who deeply respects older adults. Oval face, gentle smiling eyes, natural light makeup, healthy skin tone. Black hair in a neat low ponytail with soft side-swept bangs. Slim but athletic build, realistic adult proportions (about 7 heads tall), not exaggerated.
+
+Outfit (must stay identical in every view): long-sleeve zip-up track jacket in deep forest green (#1F6B4F) with ONE thin yellow (#FFD400) stripe running down each sleeve, jacket zipped to mid-chest; plain white crew-neck t-shirt underneath; full-length black jogger pants, slim enough that the knee line is visible; clean white sneakers with white soles. No logos, no jewelry, no watch, no doctor coat, no stethoscope.
+
+Layout: wide landscape sheet on a plain cream background (#FFF8E7). Five full-body views in a row, same scale, standing on the same baseline, neutral A-pose with arms slightly away from the body: front, three-quarter front, side (profile), three-quarter back, back. Under the row, a small strip of four solid color swatches: deep green, yellow, black, white.
+
+Soft even studio lighting, no shadows on the background, high detail, consistent design across all views. No text, no labels, no watermark.
+```
+
+### 시트 2. 표정 (첨부: 시트 1 결과)
+```
+Using the attached character exactly as designed (same face, hair, and outfit), create an expression sheet in the same soft 3D family animation style. Six head-and-shoulders portraits in a 3x2 grid on a plain cream background (#FFF8E7):
+1. warm gentle smile (default),
+2. bright encouraging smile with a small nod, as if saying "well done",
+3. attentive and caring, listening closely to an older person,
+4. focused and calm while demonstrating an exercise,
+5. light concern with a soft expression, as if saying "please don't overdo it",
+6. polite respectful look with eyes slightly lowered during a bow.
+Same lighting in every portrait. No text, no labels.
+```
+
+### 시트 3. 동작 (첨부: 시트 1 결과)
+```
+Using the attached character exactly as designed (same face, hair, and outfit), create a pose sheet in the same soft 3D family animation style on a plain cream background (#FFF8E7). Include a sturdy wooden dining chair without wheels as a prop. Six full-body poses, same scale:
+1. polite Korean bow of about 30 degrees, hands folded in front,
+2. standing behind the chair, feet together side by side, hands hovering just above the chair back,
+3. standing behind the chair in a tandem stance: one foot directly in front of the other, the heel of the front foot touching the toes of the back foot, hands hovering above the chair back (side-angle view so both feet are clearly visible),
+4. sitting near the front edge of the chair, feet flat on the floor shoulder-width apart, arms crossed over the chest with hands on the opposite shoulders (side view),
+5. halfway standing up from the chair with the chest leaning slightly forward, arms still crossed (side view),
+6. waist-up, one open hand gesturing to the side kindly, as if guiding someone.
+Feet must stay flat and grounded, correct anatomy, five fingers on each hand. No text, no labels.
+```
+
+### 시트 4. 썸네일용 (첨부: 시트 1 결과)
+```
+Using the attached character exactly as designed, create a single waist-up image in the same soft 3D family animation style: she faces the viewer with a warm, trustworthy smile and points with one hand toward the left side of the frame, as if introducing something important. Solid bright yellow background (#FFD400), crisp clean edges so she can be cut out easily, character placed on the right third of the frame. No text.
+```
+
+### 고칠 때 쓰는 한 줄 명령 (같은 대화창에서)
+- 옷 색이 바뀌었을 때: `Keep everything the same, but make the jacket deep forest green (#1F6B4F) with only one thin yellow stripe on each sleeve.`
+- 너무 어리거나 만화 같을 때: `Keep the same design, but make her look like a woman in her late 20s with realistic adult proportions, about 7 heads tall.`
+- 일자로 서기 발이 틀렸을 때: `Fix only the feet: the heel of the front foot must touch the toes of the back foot, both feet on one straight line.`
+- 얼굴이 달라졌을 때: `Use exactly the same face as in the first attached image.`
+
+### 고르는 기준
+- 얼굴이 다정하고 단정한가(과한 화장·꾸밈 없음), 20대 후반으로 보이는가
+- 초록 재킷 + 노란 줄 하나 + 검정 조거 + 흰 운동화가 모든 방향에서 같은가
+- 손가락 5개, 발이 바닥에 붙어 있는가
+- 정해지면 시트 1을 `trainer_sheet_turnaround.png`, 정면 한 장을 `trainer_ref_front.png`로 드라이브 `01_캐릭터`에 올린다
