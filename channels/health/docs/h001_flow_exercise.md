@@ -97,8 +97,11 @@ Front view, she stands beside the chair. 0-3s: she smiles warmly at the camera a
 - 같은 프롬프트에서 `Camera:` 줄 뒤에 `Vertical 9:16 framing, her full body centered with space above her head and below her feet.`를 붙인다
 - 쇼츠는 F3(일자로 서기), F2→F3 사다리, F4→F6(손 줄이기) 세 편
 
-### 이어 만들기(10초 넘기기)
-- F1~F3은 8초 결과에서 마음에 드는 것을 골라 **Extend**로 이어 붙인다. 이어 붙일 때 프롬프트: `She keeps holding exactly the same pose, feet not moving, small natural balance sways, calm breathing.`
+### 이어 만들기 (8초 → 15초, 2026-12-09)
+- Flow는 한 번에 8초를 만들고, 이어 만들기로 최대 15초까지 늘릴 수 있다. 8초를 먼저 만들어 점검을 통과한 것만 늘린다
+- 8초 프롬프트: 0-8s 시간표. 동작은 0~3초 안에 끝내고 나머지는 버티기로 채운다
+- 이어 만들기 프롬프트: **새 구간 기준 0-7s 시간표**로 쓴다. 0~4초는 앞 장면의 마지막 자세를 그대로 이어 버티고, 4~7초는 마무리 동작(발 모으기 + 미소). 이렇게 하면 버티는 시간이 합쳐서 약 12초가 되어, 10초 기준을 화면에서 보여 줄 수 있다
+- 첫 문장은 항상 `Continue seamlessly from the last frame`으로 시작한다. 얼굴·옷·방·카메라가 바뀌지 않게 하기 위해서다
 
 ## 자세 점검표 (Claude가 장면마다 확인 → 통과/다시)
 
