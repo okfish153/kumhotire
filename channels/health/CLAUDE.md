@@ -82,7 +82,7 @@
 | 템플릿 | `channels/health/docs/templates.md` |
 | 교훈·체크리스트 | `channels/health/docs/lessons.md` |
 | 주제 찾기 | `channels/health/docs/topic_pipeline.md` (출처·계절 달력·근거 찾기·바꾸기·후보 점수) |
-| 노인운동 지식 베이스 | `channels/health/docs/expert/` — 본문 1부 `kb_part1_aging_muscle.md`(교안 1~7장: 전문·쉬운 말·비유·근거 보강·채널 활용, 용어 사전, 주제 씨앗), 2·3부 예정 / 부록 `senior_exercise_reference.md`(권장량, 바로잡기, 동작 도서관, **검토표 12항목**) |
+| 노인운동 지식 베이스 | `channels/health/docs/expert/` — 본문 1부 `kb_part1_aging_muscle.md`(교안 1~7장: 전문·쉬운 말·비유·근거 보강·채널 활용, 용어 사전, 주제 씨앗), 2·3부 예정 / 부록 `senior_exercise_reference.md`(권장량, 바로잡기, 동작 도서관, **검토표 12항목**) / 그림 `assets/expert/kb1/`(해부도 해설판 `kb1_a*` + 도표·표), 출처 `assets/expert/commons/CREDITS.md`, PDF `output/expert/` · 드라이브: 00_채널 기본 안 「노인운동 지식 베이스 1부 (그림 포함).pdf」 1_n_w3vSIGuuViYElB5odJRx1EXhs9ds5, 「지식 베이스 그림_1부」 폴더 1r6b5N17pOYDeprekOLfXSA4UPXwc3dbp |
 | 캐릭터 | `channels/health/docs/character.md` (성격·겉모습·기준 그림 프롬프트·이름 후보) |
 | Flow 운동 지시서 | `channels/health/docs/h001_flow_exercise.md` (장면 F0~F6, 프롬프트, 자세 점검표) |
 | 모션 캡처 | `channels/health/docs/motion_capture.md` (직접 촬영용. 차차 사용) |
