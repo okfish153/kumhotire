@@ -1,0 +1,23 @@
+# 지식 베이스 전문 그림 출처·라이선스
+
+원칙 (2026-12-10): 근육·해부·신경 그림은 직접 그리지 않고, 아래처럼 라이선스가 확인된 전문 그림을 쓴다.
+원본 그림은 고치지 않는다. 한국어 이름표는 옆에 따로 붙인다(`kb_plates.py`). 쓸 때 저작자·라이선스 줄을 함께 적는다.
+확인 방법: Wikimedia Commons 파일 페이지 직접 확인 (2026-12-10). 받은 파일은 1280px 축소판이거나 원본.
+
+| 파일 | 내용 | 저작자 | 라이선스 | 원본 크기 | 쓰는 곳 |
+|---|---|---|---|---|---|
+| 1105 Anterior and Posterior Views of Muscles.jpg | 온몸 근육 앞·뒤 | OpenStax (Anatomy and Physiology, Rice University, 2016) | CC BY 4.0 | 1304×3033 | kb1_a01, a02 |
+| 1122 Gluteal Muscles that Move the Femur.jpg | 엉덩이·허벅지 근육 | OpenStax | CC BY 4.0 | 1713×2175 | kb1_a03 |
+| 1123 Muscles of the Leg that Move the Foot and Toes.jpg | 종아리·정강이 근육 | OpenStax | CC BY 4.0 | 2279×1358 | kb1_a04 |
+| 1112 Muscles of the Abdomen.jpg | 배 근육, 허리·골반 안쪽 근육 | OpenStax | CC BY 4.0 | 1046×1351 | kb1_a05 |
+| 1115 Muscles of the Pelvic Floor.jpg | 골반 바닥 근육 | OpenStax | CC BY 4.0 | 1917×1396 | kb1_a06 |
+| 1404 The Structures of the Ear.jpg | 귀 구조(속귀 균형 기관 포함) | OpenStax | CC BY 4.0 | 1721×1063 | kb1_a07 |
+| 1022 Muscle Fibers (small).jpg | 근섬유 구조 | OpenStax | CC BY 4.0 | 801×642 | kb1_a08 |
+| 1009 Motor End Plate and Innervation.jpg | 신경근육이음부·운동종판 | OpenStax | CC BY 4.0 | 1531×2575 | kb1_a09 |
+| 715 Vertebral Column.jpg | 척추 굽이 | OpenStax College (Anatomy & Physiology, Connexions, 2013) | CC BY 3.0 | 818×781 | kb1_a10 |
+
+- 링크: `https://commons.wikimedia.org/wiki/File:<파일 이름, 띄어쓰기는 _>`
+- 표기 예 (영상 설명란·화면 아래): "그림: OpenStax, Anatomy and Physiology (CC BY 4.0)"
+- 확인했지만 아직 안 받은 후보: 615 Age and Bone Mass.jpg (나이와 뼈량 그래프, CC BY 3.0), 722 Feature Osteoprosis of Spine.jpg (CC BY 3.0), 1117 Muscles of the Neck and Back.jpg (CC BY 4.0), Anterior compartment of leg - Tibialis anterior.png (BodyParts3D/DBCLS, **CC BY-SA 2.1 JP: 고친 그림도 같은 조건으로 공개해야 함**), 1105 … enko png.svg (Pk0001, **CC BY-SA 4.0**, 한·영 이름)
+- 못 찾은 것: 횡격막 단독 그림, 골격근 운동 단위, 반고리관 확대 그림 → 2부 작업 때 다시 찾기
+- 쓰지 않는 것: 1133 Thigh Muscles … .jpg (그림이 아니라 표), 기업 뉴스룸 사진, 출처 없는 인터넷 그림
