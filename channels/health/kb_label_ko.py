@@ -111,13 +111,37 @@ KO = {
     "lumbar vertebrae l1 l5 form lumbar curve": "허리뼈 5개 (L1~L5) = 허리 굽이",
     "fused vertebrae of sacrum and coccyx form sacrococcygeal curve": "엉치뼈·꼬리뼈 = 골반 굽이",
     "intervertebral disc": "척추사이원반 (디스크)", "coccyx": "꼬리뼈",
+    # 2부: 관절 종류 (909)
+    "ball and socket joint hip joint": "(f) 절구관절 (엉덩관절)",
+    "pivot joint between c1 and c2 vertebrae": "(a) 중쇠관절 (목뼈 1·2번 사이)",
+    "hinge joint elbow": "(b) 경첩관절 (팔꿉관절)",
+    "condyloid joint between radius and carpal bones of wrist": "(e) 타원관절 (손목)",
+    "plane joint between tarsal bones": "(d) 평면관절 (발목뼈 사이)",
+    "saddle joint between trapezium carpal bone and 1st metacarpal bone": "(c) 안장관절 (엄지손가락 뿌리)",
+    # 2부: 몸의 움직임 II (손목·발목)
+    "pronation radius rotates over ulna": "엎침",
+    "supination radius and ulna are parallel": "뒤침",
+    "dorsiflexion": "발등굽힘",
+    "plantar flexion": "발바닥굽힘",
+    "inversion": "안쪽번짐",
+    "eversion": "가쪽번짐",
+    "fig g": "(g) 엎침과 뒤침",
+    "fig h": "(h) 발등굽힘과 발바닥굽힘",
+    "fig i": "(i) 안쪽번짐과 가쪽번짐",
 }
+
 
 
 EN_FIX = {"lliopsoas": "iliopsoas", "lliacus": "iliacus", "lliococcygeus": "iliococcygeus",
           "llia of hip bones": "ilia of hip bones", "light i band": "light I band", "i band": "I band",
           "dark a band": "dark A band", "a band": "A band", "m line": "M line", "z disc": "Z disc", "h zone": "H zone",
-          "ach": "ACh", "ach receptor": "ACh receptor", "thoracic vertbrae t1 t12 form thoracic curve": "thoracic vertebrae T1-T12"}
+          "ach": "ACh", "ach receptor": "ACh receptor", "thoracic vertbrae t1 t12 form thoracic curve": "thoracic vertebrae T1-T12",
+          "ball and socket joint hip joint": "ball-and-socket joint (hip)", "pivot joint between c1 and c2 vertebrae": "pivot joint (C1-C2)",
+          "hinge joint elbow": "hinge joint (elbow)", "condyloid joint between radius and carpal bones of wrist": "condyloid joint (wrist)",
+          "plane joint between tarsal bones": "plane joint (tarsal bones)",
+          "saddle joint between trapezium carpal bone and 1st metacarpal bone": "saddle joint (thumb base)",
+          "pronation radius rotates over ulna": "pronation", "supination radius and ulna are parallel": "supination",
+          "fig g": "pronation and supination", "fig h": "dorsiflexion and plantar flexion", "fig i": "inversion and eversion"}
 
 
 def norm(t):
@@ -238,7 +262,7 @@ def label_image(fname, extra=()):
     for b in blocks:
         x0, y0, x1, y1 = b["box"]
         ko = NKO[b["key"]]
-        caption = ("view" in b["key"] and len(b["key"]) > 25) or "major muscles" in b["key"] or b["key"].endswith("curve")
+        caption = b["key"].startswith("fig ") or ("view" in b["key"] and len(b["key"]) > 25) or "major muscles" in b["key"] or b["key"].endswith("curve")
         align = "C" if caption else side_of_leader(im, b["box"])
         fk = ImageFont.truetype(FONT_KO, int(fpx * 0.92))
         fe = ImageFont.truetype(FONT_EN, max(10, int(fpx * 0.56)))
@@ -345,6 +369,16 @@ EXTRA = {
     "1122_Gluteal_Muscles_that_Move_the_Femur.jpg": [(108, 922, 172, 977, "iliac crest", 2, 22),
                                                      (398, 343, 496, 370, "gracilis")],
     "1105_Anterior_and_Posterior_Views_of_Muscles.jpg": [(951, 357, 1172, 389, "biceps brachii")],
+    "909_Types_of_Synovial_Joints.jpg": [(740, 80, 975, 132, "ball and socket joint hip joint", 2, 22),
+                                         (136, 326, 345, 406, "pivot joint between c1 and c2 vertebrae", 3, 22),
+                                         (20, 807, 166, 860, "hinge joint elbow", 2, 22),
+                                         (1025, 875, 1276, 955, "condyloid joint between radius and carpal bones of wrist", 3, 22),
+                                         (940, 1231, 1206, 1283, "plane joint between tarsal bones", 2, 22),
+                                         (190, 1328, 426, 1435, "saddle joint between trapezium carpal bone and 1st metacarpal bone", 4, 22)],
+    "Body_Movements_II.jpg": [(10, 37, 106, 139, "pronation radius rotates over ulna", 4, 20),
+                              (290, 29, 399, 131, "supination radius and ulna are parallel", 4, 20),
+                              (20, 662, 390, 690, "fig g", 1, 22), (470, 662, 800, 690, "fig h", 1, 22),
+                              (944, 662, 1190, 690, "fig i", 1, 22)],
 }
 
 if __name__ == "__main__":

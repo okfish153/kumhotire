@@ -14,10 +14,13 @@
 | 1404 The Structures of the Ear.jpg | 귀 구조(속귀 균형 기관 포함) | OpenStax | CC BY 4.0 | 1721×1063 | kb1_a07 |
 | 1022 Muscle Fibers (small).jpg | 근섬유 구조 | OpenStax | CC BY 4.0 | 801×642 | kb1_a08 |
 | 1009 Motor End Plate and Innervation.jpg | 신경근육이음부·운동종판 | OpenStax | CC BY 4.0 | 1531×2575 | kb1_a09 |
-| 715 Vertebral Column.jpg | 척추 굽이 | OpenStax College (Anatomy & Physiology, Connexions, 2013) | CC BY 3.0 | 818×781 | kb1_a10 |
+| 715 Vertebral Column.jpg | 척추 굽이 | OpenStax College (Anatomy & Physiology, Connexions, 2013) | CC BY 3.0 | 818×781 | kb1_a10, 2부 12-2 |
+| 909 Types of Synovial Joints.jpg | 윤활관절의 종류 6가지 | OpenStax College (2013) | CC BY 3.0 | 2354×2806 (받은 것 1280px) | 2부 13-1 |
+| Body Movements II.jpg | 몸의 움직임 II (엎침·뒤침, 발등·발바닥굽힘, 안쪽·가쪽번짐 등). 위 줄만 잘라 씀 | Tonye Ogele CNX (OpenStax) | CC BY 4.0 (CC BY-SA 3.0과 이중 라이선스 → CC BY 4.0으로 씀) | 2459×2655 (받은 것 1280px) | 2부 13-1 |
 
 - 링크: `https://commons.wikimedia.org/wiki/File:<파일 이름, 띄어쓰기는 _>`
 - 표기 예 (영상 설명란·화면 아래): "그림: OpenStax, Anatomy and Physiology (CC BY 4.0)"
 - 확인했지만 아직 안 받은 후보: 615 Age and Bone Mass.jpg (나이와 뼈량 그래프, CC BY 3.0), 722 Feature Osteoprosis of Spine.jpg (CC BY 3.0), 1117 Muscles of the Neck and Back.jpg (CC BY 4.0), Anterior compartment of leg - Tibialis anterior.png (BodyParts3D/DBCLS, **CC BY-SA 2.1 JP: 고친 그림도 같은 조건으로 공개해야 함**), 1105 … enko png.svg (Pk0001, **CC BY-SA 4.0**, 한·영 이름)
-- 못 찾은 것: 횡격막 단독 그림, 골격근 운동 단위, 반고리관 확대 그림 → 2부 작업 때 다시 찾기
+- 쓰려면 확인이 필요한 것: Body Movements I.jpg (굽힘·폄·벌림·모음·돌림, Tonye Ogele CNX, **CC BY-SA 3.0만** → 한국어 라벨판도 CC BY-SA 3.0으로 공개해야 함. 사용자 확인 전 쓰지 않음)
+- 못 찾은 것: 횡격막 단독 그림, 골격근 운동 단위, 반고리관 확대 그림, 근방추·골지 힘줄 기관(OpenStax 판), 통증 전달 경로, 측연선 자세 그림 (2부 검색: 2026-12-10)
 - 쓰지 않는 것: 1133 Thigh Muscles … .jpg (그림이 아니라 표), 기업 뉴스룸 사진, 출처 없는 인터넷 그림
