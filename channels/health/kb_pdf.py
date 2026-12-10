@@ -9,7 +9,25 @@ import sys
 import json
 import subprocess
 
+import re
+
 import markdown
+
+
+def figures(body):
+    """그림만 든 문단을 그림마다 따로 떼어 figure로 바꾸고, 바로 앞 제목과 첫 그림을 한 덩어리로 묶는다.
+    (한 문단에 그림 여러 장이 묶이면 한 쪽에 안 들어가 빈 쪽이 생기고 제목이 홀로 남는다)"""
+    def para(m):
+        imgs = re.findall(r"<img [^>]*>", m.group(1))
+        out = []
+        for im in imgs:
+            alt = re.search(r'alt="([^"]*)"', im)
+            cap = f"<figcaption>{alt.group(1)}</figcaption>" if alt else ""
+            out.append(f"<figure>{im}{cap}</figure>")
+        return "\n".join(out)
+    body = re.sub(r"<p>((?:\s*<img [^>]*>\s*)+)</p>", para, body)
+    body = re.sub(r"(<h[23][^>]*>.*?</h[23]>)\s*(<figure>.*?</figure>)", r"<div class='keep'>\1\2</div>", body, flags=re.S)
+    return body
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONTS = os.path.abspath(os.path.join(HERE, "..", "..", "assets", "fonts"))
@@ -27,8 +45,12 @@ th {{ background: #1F6B4F; color: #fff; padding: 4px 6px; text-align: left; }}
 td {{ border: 1px solid #ccc; padding: 4px 6px; vertical-align: top; }}
 tr:nth-child(even) td {{ background: #FFF8E7; }}
 blockquote {{ background: #FFF8E7; border-left: 5px solid #1F6B4F; margin: 8px 0; padding: 6px 12px; }}
-img {{ width: 100%; border: 1px solid #ddd; border-radius: 6px; margin: 6px 0 2px; break-inside: avoid; }}
-p:has(img) {{ break-inside: avoid; }}
+figure {{ margin: 8px 0 12px; text-align: center; break-inside: avoid; page-break-inside: avoid; }}
+figure img {{ display: block; margin: 0 auto; max-width: 100%; max-height: 205mm; width: auto; height: auto;
+  border: 1px solid #ddd; border-radius: 6px; }}
+figcaption {{ font-size: 8.5pt; color: #666; margin-top: 3px; }}
+.keep {{ break-inside: avoid; page-break-inside: avoid; }}
+h2, h3 {{ page-break-after: avoid; }}
 code {{ font-size: 9pt; background: #f2f2f2; padding: 0 3px; }}
 """
 
@@ -36,7 +58,7 @@ code {{ font-size: 9pt; background: #f2f2f2; padding: 0 3px; }}
 def build(md_path):
     md_path = os.path.abspath(md_path)
     text = open(md_path, encoding="utf-8").read()
-    body = markdown.markdown(text, extensions=["tables", "sane_lists"])
+    body = figures(markdown.markdown(text, extensions=["tables", "sane_lists"]))
     html = f"<!DOCTYPE html><html lang='ko'><head><meta charset='utf-8'><style>{CSS}</style></head><body>{body}</body></html>"
     out_dir = os.path.join(HERE, "output", "expert")
     os.makedirs(out_dir, exist_ok=True)
