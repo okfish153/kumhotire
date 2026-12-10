@@ -14,10 +14,10 @@ from PIL import Image, ImageDraw
 from kb_figures import BHS, CREAM, F, GRAY, GREEN, INK, PB, PS, PX, W, H, YELLOW, canvas
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(HERE, "assets", "expert", "commons")
+SRC = os.path.join(HERE, "assets", "expert", "commons_ko")  # 한글 라벨판 (kb_label_ko.py)
 OUT = os.path.join(HERE, "assets", "expert", "kb1")
 
-OX = "그림: OpenStax, Anatomy and Physiology (Rice University) · {lic} · 원본 그림 그대로, 오른쪽 한국어 이름표는 채널 추가"
+OX = "그림: OpenStax, Anatomy and Physiology (Rice University) · {lic} · 그림 안 한국어 라벨과 오른쪽 이름표는 채널이 추가(변경)"
 
 
 def plate(name, title, sub, src, crop, rows, lic="CC BY 4.0", note=None, credit=None):
@@ -61,7 +61,7 @@ def plate(name, title, sub, src, crop, rows, lic="CC BY 4.0", note=None, credit=
 
 def a01():
     return plate("kb1_a01_body_front.png", "온몸 근육 지도 (앞)", "일상 동작 하나 = 근육 하나로 기억하기",
-                 "1105_Anterior_and_Posterior_Views_of_Muscles.jpg", (0, 0, 1304, 1500),
+                 "1105_Anterior_and_Posterior_Views_of_Muscles_ko.png", (0, 0, 1304, 1500),
                  [("Sternocleidomastoid", "목빗근", "목 앞 대각선"),
                   ("Pectoralis major", "큰가슴근", "가슴 근육"),
                   ("Deltoid", "어깨세모근", "어깨 뚜껑"),
@@ -77,7 +77,7 @@ def a01():
 
 def a02():
     return plate("kb1_a02_body_back.png", "온몸 근육 지도 (뒤)", "일어서기·걷기의 주인공은 몸 뒤쪽에 많습니다",
-                 "1105_Anterior_and_Posterior_Views_of_Muscles.jpg", (0, 1500, 1304, 3033),
+                 "1105_Anterior_and_Posterior_Views_of_Muscles_ko.png", (0, 1500, 1304, 3033),
                  [("Trapezius", "등세모근", "어깨·등 마름모"),
                   ("Levator scapulae", "어깨올림근", "어깨 으쓱"),
                   ("Triceps brachii", "위팔세갈래근", "팔 뒤쪽, 밀고 일어나기"),
@@ -92,7 +92,7 @@ def a02():
 
 def a03():
     return plate("kb1_a03_hip_thigh.png", "엉덩이와 허벅지 근육", "의자에서 일어나기·계단 오르기의 엔진",
-                 "1122_Gluteal_Muscles_that_Move_the_Femur.jpg", None,
+                 "1122_Gluteal_Muscles_that_Move_the_Femur_ko.png", None,
                  [("Gluteus maximus", "큰볼기근", "일어서기 담당"),
                   ("Gluteus medius", "중간볼기근", "한 발 설 때 골반 받침"),
                   ("Psoas major · Iliacus", "큰허리근 · 엉덩근", "합쳐서 엉덩허리근"),
@@ -107,7 +107,7 @@ def a03():
 
 def a04():
     return plate("kb1_a04_lower_leg.png", "종아리와 정강이 근육", "문턱 넘기(앞)와 까치발(뒤)",
-                 "1123_Muscles_of_the_Leg_that_Move_the_Foot_and_Toes.jpg", None,
+                 "1123_Muscles_of_the_Leg_that_Move_the_Foot_and_Toes_ko.png", None,
                  [("Tibialis anterior", "앞정강근", "발끝 드는 문지기"),
                   ("Fibularis longus", "긴종아리근", "발목 바깥 받침"),
                   ("Extensor digitorum longus", "긴발가락폄근", "발가락 들기"),
@@ -121,7 +121,7 @@ def a04():
 
 def a05():
     return plate("kb1_a05_abdomen.png", "배를 감싸는 근육 (코어의 벽)", "된장 항아리 비유의 옆벽·앞벽과 뒷벽",
-                 "1112_Muscles_of_the_Abdomen.jpg", None,
+                 "1112_Muscles_of_the_Abdomen_ko.png", None,
                  [("Rectus abdominis", "배곧은근", "배 한가운데"),
                   ("External oblique", "배바깥빗근", "옆구리 겉"),
                   ("Internal oblique", "배속빗근", "옆구리 속"),
@@ -135,7 +135,7 @@ def a05():
 
 def a06():
     return plate("kb1_a06_pelvic_floor.png", "골반 바닥 근육 (코어의 바닥)", "위에서 내려다본 골반",
-                 "1115_Muscles_of_the_Pelvic_Floor.jpg", None,
+                 "1115_Muscles_of_the_Pelvic_Floor_ko.png", None,
                  [("Pelvic diaphragm", "골반가로막", "골반 밑 그물"),
                   ("Levator ani", "항문올림근", "바닥 근육의 큰 몫"),
                   ("Pubococcygeus", "두덩꼬리근", "앞쪽 줄"),
@@ -147,7 +147,7 @@ def a06():
 
 def a07():
     return plate("kb1_a07_ear.png", "귀의 구조: 균형 센서는 속귀에", "바깥귀 · 가운데귀 · 속귀",
-                 "1404_The_Structures_of_the_Ear.jpg", None,
+                 "1404_The_Structures_of_the_Ear_ko.png", None,
                  [("External ear", "바깥귀", "소리 모으기"),
                   ("Tympanic membrane", "고막", ""),
                   ("Middle ear", "가운데귀", "작은 뼈 3개"),
@@ -161,7 +161,7 @@ def a07():
 
 def a08():
     return plate("kb1_a08_muscle_fiber.png", "근육을 확대하면: 근섬유의 구조", "근육 → 근섬유 → 근원섬유 → 마디",
-                 "1022_Muscle_Fibers_(small).jpg", None,
+                 "1022_Muscle_Fibers_(small)_ko.png", None,
                  [("Muscle fiber", "근섬유", "근육 세포 하나"),
                   ("Myofibril", "근원섬유", "섬유 속 가는 줄"),
                   ("Sarcomere", "근육원섬유마디", "줄어드는 단위"),
@@ -175,7 +175,7 @@ def a08():
 
 def a09():
     return plate("kb1_a09_motor_end_plate.png", "신경이 근육에 명령을 전하는 곳", "운동 단위의 끝: 신경근육이음부",
-                 "1009_Motor_End_Plate_and_Innervation.jpg", None,
+                 "1009_Motor_End_Plate_and_Innervation_ko.png", None,
                  [("Axon of motor neuron", "운동신경 축삭", "명령 전선"),
                   ("Myelin sheath", "말이집", "전선 피복"),
                   ("Neuromuscular junction", "신경근육이음부", "전선과 근육의 연결점"),
@@ -188,7 +188,7 @@ def a09():
 
 def a10():
     return plate("kb1_a10_spine.png", "척추: 네 개의 굽이", "옆에서 보면 S자, 이 굽이가 충격을 나눕니다",
-                 "715_Vertebral_Column.jpg", None,
+                 "715_Vertebral_Column_ko.png", None,
                  [("7 Cervical vertebrae (C1–C7)", "목뼈 7개", "목 굽이"),
                   ("12 Thoracic vertebrae (T1–T12)", "등뼈 12개", "등 굽이"),
                   ("5 Lumbar vertebrae (L1–L5)", "허리뼈 5개", "허리 굽이"),

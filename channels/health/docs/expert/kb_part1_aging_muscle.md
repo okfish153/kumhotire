@@ -3,7 +3,7 @@
 > 「건강을 읽는 시간」 내부 자료 · 2026-12-10 · 2부(근감소증·부상·통증·평가·스트레칭), 3부(운동 원리·처방·질환·영양·응급)는 이어서 작성
 > 바탕: 「[교안자료]_노인운동전문가」. 교안의 전문 내용은 **모두 살리고**, 공신력 있는 기관·논문으로 보강했다.
 > 바로잡기 요약표·검토표 12항목은 `senior_exercise_reference.md`(부록)에 있다.
-> **그림 (2026-12-10):** 근육·해부·신경은 직접 그리지 않고 OpenStax 해부생리학 교과서 그림(CC BY)을 원본 그대로 쓰고 한국어 이름표만 붙였다(`kb1_a*`, 출처 `assets/expert/commons/CREDITS.md`). 채널 색 그림(`kb1_0*`·`kb1_1*`)은 숫자 도표·표·글 카드만. 모두 1600×900이라 영상 화면에도 그대로 쓴다.
+> **그림 (2026-12-10):** 근육·해부·신경은 직접 그리지 않고 OpenStax 해부생리학 교과서 그림(CC BY)을 쓴다. 그림 안 영어 라벨마다 우리말 이름을 붙인 판(`assets/expert/commons_ko/`, `kb_label_ko.py`)을 이 문서에 넣었고, 영상용 16:9 해설판은 `kb1_a*`(출처 `assets/expert/commons/CREDITS.md`). 채널 색 그림(`kb1_0*`·`kb1_1*`)은 숫자 도표·표·글 카드만. 모두 1600×900이라 영상 화면에도 그대로 쓴다.
 
 ## 읽는 법
 
@@ -144,7 +144,7 @@
 ### 3-4. 노인 보행의 특징 (gait)
 
 ![손힘·걸음 속도와 건강 (숫자 카드)](../../assets/expert/kb1/kb1_06_grip_gait.png)
-![해부도: 종아리와 정강이 근육 (OpenStax, CC BY 4.0)](../../assets/expert/kb1/kb1_a04_lower_leg.png)
+![해부도: 종아리와 정강이 근육 (OpenStax, CC BY 4.0, 한국어 라벨 추가)](../../assets/expert/commons_ko/1123_Muscles_of_the_Leg_that_Move_the_Foot_and_Toes_ko.png)
 
 - **전문:** 짧은 보폭, 넓은 기저면(발 사이를 넓게 벌림), 느린 속도, 발 끌기, 발목 등쪽 굽힘(발끝 들기) 감소, 안정된 걷기를 위해 '생각하며 걷기' 증가. (교안 본문은 '분당 걸음 수 증가', 예상 문제 해설은 '감소'로 서로 어긋남 → 영상에 쓰지 않음)
 - **쉬운 말:** "걸음이 좁아지고 발을 끌게 되는 건, 몸이 넘어지지 않으려고 스스로 조심하는 모습이에요. 그런데 **발끝이 덜 들리면** 문턱에 걸립니다."
@@ -154,7 +154,7 @@
 
 ### 3-5. 신경계 (nervous system)
 
-![해부도: 신경근육이음부 (OpenStax, CC BY 4.0)](../../assets/expert/kb1/kb1_a09_motor_end_plate.png)
+![해부도: 신경근육이음부 (OpenStax, CC BY 4.0, 한국어 라벨 추가)](../../assets/expert/commons_ko/1009_Motor_End_Plate_and_Innervation_ko.png)
 
 - **전문:** 기억·주의력·정보 처리 속도 감소, 단순·선택 반응 시간 증가(교안 표기는 '감소'지만 반응이 **느려진다**는 뜻), 체성 감각·고유 수용 감각(눈 감고도 내 팔다리 위치를 아는 감각)·전정계(귀 속 평형 기관) 기능 감소, 시각·청각 감소.
 - **쉬운 말:** "발바닥이 바닥을 느끼는 감각, 귀 속 '수평계'가 무뎌져서 균형을 잡는 데 시간이 걸립니다."
@@ -223,9 +223,9 @@
 
 ## 5장. 노인과 근육의 이해
 
-![해부도: 온몸 근육 앞 (OpenStax, CC BY 4.0)](../../assets/expert/kb1/kb1_a01_body_front.png)
-![해부도: 온몸 근육 뒤 (OpenStax, CC BY 4.0)](../../assets/expert/kb1/kb1_a02_body_back.png)
-![해부도: 엉덩이·허벅지 근육 (OpenStax, CC BY 4.0)](../../assets/expert/kb1/kb1_a03_hip_thigh.png)
+![해부도: 온몸 근육 앞 (OpenStax, CC BY 4.0, 한국어 라벨 추가)](../../assets/expert/commons_ko/1105_front_ko.png)
+![해부도: 온몸 근육 뒤 (OpenStax, CC BY 4.0, 한국어 라벨 추가)](../../assets/expert/commons_ko/1105_back_ko.png)
+![해부도: 엉덩이·허벅지 근육 (OpenStax, CC BY 4.0, 한국어 라벨 추가)](../../assets/expert/commons_ko/1122_Gluteal_Muscles_that_Move_the_Femur_ko.png)
 
 **한 줄:** 이름은 어렵지만 하는 일은 단순하다. **일상 동작 하나 = 근육 하나**로 묶어 기억한다.
 
@@ -275,7 +275,7 @@
 ### 6-2. 근섬유 유형 (muscle fiber type)
 
 ![근섬유 두 종류 비교 (비유 카드)](../../assets/expert/kb1/kb1_07_fiber_types.png)
-![해부도: 근섬유 구조 (OpenStax, CC BY 4.0)](../../assets/expert/kb1/kb1_a08_muscle_fiber.png)
+![해부도: 근섬유 구조 (OpenStax, CC BY 4.0, 한국어 라벨 추가)](../../assets/expert/commons_ko/1022_Muscle_Fibers_%28small%29_ko.png)
 
 - **전문:** 연축(twitch) 속도에 따라 **1형(지근·적근)**: 느리게 수축, 유산소, 피로에 강함(예: 가자미근 약 80%) / **2형(속근·백근)**: 빠르게 수축, 무산소, 피로에 약함(예: 대퇴사두근 약 50%). 노화로 **2형 섬유의 수와 크기가 위축**, 1형은 거의 변화 없음. 몸통·하체의 2형 위축은 고강도 활동 부족(안 씀) 때문 → 하체 근력 상실 → 기동성 문제.
 - **쉬운 말:** "다리 근육엔 **오래 버티는 근육**과 **순간에 힘쓰는 근육**이 섞여 있어요. 나이 들수록 순간에 힘쓰는 근육이 먼저 줄어드는데, **안 써서** 그래요."
@@ -300,8 +300,8 @@
 ### 6-5. 코어 (core) = 허리·골반·엉덩이 복합체
 
 ![코어 항아리 비유 표](../../assets/expert/kb1/kb1_09_core_jar.png)
-![해부도: 배 근육 (OpenStax, CC BY 4.0)](../../assets/expert/kb1/kb1_a05_abdomen.png)
-![해부도: 골반 바닥 근육 (OpenStax, CC BY 4.0)](../../assets/expert/kb1/kb1_a06_pelvic_floor.png)
+![해부도: 배 근육 (OpenStax, CC BY 4.0, 한국어 라벨 추가)](../../assets/expert/commons_ko/1112_Muscles_of_the_Abdomen_ko.png)
+![해부도: 골반 바닥 근육 (OpenStax, CC BY 4.0, 한국어 라벨 추가)](../../assets/expert/commons_ko/1115_Muscles_of_the_Pelvic_Floor_ko.png)
 
 - **전문:** 몸의 무게 중심이 있는 곳, 모든 움직임이 시작되는 곳, 29개 근육. **원통 모양**: 위 뚜껑 = 횡격막(숨 쉬는 근육), 바닥 = 골반저근(골반 밑 그물 근육: 미골근·치골직장근·치골미골근·장골미골근·내폐쇄근), 뒤 = 다열근(척추 마디마디 잡는 근육), 앞·옆 = 복횡근. 모든 움직임에서 함께 일해야 몸통이 안정된다.
 - **쉬운 말:** "배와 허리를 둘러싼 **천연 복대**예요. 팔다리를 움직이기 전에 이 복대가 먼저 조여서 몸을 잡아 줍니다."
@@ -330,7 +330,7 @@
 ### 7-2. 뼈 (골밀도, bone mineral density)
 
 ![운동별 뼈 자극 표](../../assets/expert/kb1/kb1_14_bone_loading.png)
-![해부도: 척추 (OpenStax, CC BY 3.0)](../../assets/expert/kb1/kb1_a10_spine.png)
+![해부도: 척추 (OpenStax, CC BY 3.0, 한국어 라벨 추가)](../../assets/expert/commons_ko/715_Vertebral_Column_ko.png)
 
 - **전문:** 남녀 모두 골량 감소. 최대 골밀도 약 25세(교안 '약 25'), 50세까지 유지 후 점진적 감소. 여성은 폐경 후 5년간 칼슘 손실이 특히 빠름. 골다공증 → 척추·골반(고관절)·손목 골절. 여성 평생 골절 가능성 40%. 고관절 골절 후 1/3 미만만 기본 일상 회복(교안). 효과적인 운동은 폐경 전후 여성의 뼈 손실을 예방하거나 연 1% 가까이 회복. **자극의 빈도보다 강도**. 체중 부하 지구력 운동 + 중강도 이상 저항 운동이 근력·골밀도를 높임, 저~중강도는 골밀도 효과 일정치 않음.
 - **수정·보강:**
@@ -365,7 +365,7 @@
 ### 7-5. 감각·신경계와 운동
 
 ![균형 센서 세 개 표](../../assets/expert/kb1/kb1_10_balance_sensors.png)
-![해부도: 귀 구조 (OpenStax, CC BY 4.0)](../../assets/expert/kb1/kb1_a07_ear.png)
+![해부도: 귀 구조 (OpenStax, CC BY 4.0, 한국어 라벨 추가)](../../assets/expert/commons_ko/1404_The_Structures_of_the_Ear_ko.png)
 ![신경 가소성 근거 카드](../../assets/expert/kb1/kb1_16_neuroplasticity.png)
 
 - **전문:** 뇌 질량 감소, 감각 운동 기능·기억·인지 감퇴, 특히 단기 기억·시청각. 정상 노화는 인지·운동·특수 감각을 느리게 하며 특히 기억, 동작 속도, 자세, 평형성, 걸음걸이에서 드러난다. 반응 시간·신경 전도 속도 저하 → 발·발목 고유 감각, 발의 진동 감각, 전정 기능 감소. **상지보다 하지에 더 큰 영향.** 신체 활동과 체력 증가는 기억·인지에 긍정적. 대뇌 겉질 활성 크기는 실제 생활에서의 **상지 사용 증가량**과 의미 있는 상관.
