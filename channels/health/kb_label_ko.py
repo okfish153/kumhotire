@@ -128,6 +128,14 @@ KO = {
     "fig g": "(g) 엎침과 뒤침",
     "fig h": "(h) 발등굽힘과 발바닥굽힘",
     "fig i": "(i) 안쪽번짐과 가쪽번짐",
+    # 2부: 몸의 움직임 I (굽힘·폄·벌림·모음·돌림)
+    "flexion": "굽힘", "extension": "폄", "abduction": "벌림", "adduction": "모음",
+    "circumduction": "휘돌림", "rotation": "돌림", "lateral rotation": "가쪽돌림", "medial rotation": "안쪽돌림",
+    "fig a": "(a)(b) 어깨와 무릎의 굽힘과 폄",
+    "fig c": "(c) 목의 굽힘과 폄",
+    "fig d": "(d) 척주(등뼈 기둥)의 굽힘과 폄",
+    "fig e": "(e) 어깨에서 팔의 벌림·모음·휘돌림",
+    "fig f": "(f) 머리·목·다리의 돌림",
 }
 
 
@@ -141,7 +149,8 @@ EN_FIX = {"lliopsoas": "iliopsoas", "lliacus": "iliacus", "lliococcygeus": "ilio
           "plane joint between tarsal bones": "plane joint (tarsal bones)",
           "saddle joint between trapezium carpal bone and 1st metacarpal bone": "saddle joint (thumb base)",
           "pronation radius rotates over ulna": "pronation", "supination radius and ulna are parallel": "supination",
-          "fig g": "pronation and supination", "fig h": "dorsiflexion and plantar flexion", "fig i": "inversion and eversion"}
+          "fig g": "pronation and supination", "fig h": "dorsiflexion and plantar flexion", "fig i": "inversion and eversion",
+          "fig a": "flexion and extension", "fig c": "neck", "fig d": "vertebral column", "fig e": "upper limb", "fig f": "rotation"}
 
 
 def norm(t):
@@ -379,6 +388,12 @@ EXTRA = {
                               (290, 29, 399, 131, "supination radius and ulna are parallel", 4, 20),
                               (20, 662, 390, 690, "fig g", 1, 22), (470, 662, 800, 690, "fig h", 1, 22),
                               (944, 662, 1190, 690, "fig i", 1, 22)],
+    "Body_Movements_I.jpg": [(860, 800, 938, 822, "rotation"),
+                             (1186, 1093, 1253, 1134, "lateral rotation", 2, 20),
+                             (1186, 1213, 1253, 1254, "medial rotation", 2, 20),
+                             (12, 664, 735, 690, "fig a", 1, 22), (835, 664, 1255, 708, "fig c", 1, 22),
+                             (12, 1446, 312, 1512, "fig d", 1, 22), (362, 1446, 778, 1512, "fig e", 1, 22),
+                             (835, 1446, 1245, 1472, "fig f", 1, 22)],
 }
 
 if __name__ == "__main__":

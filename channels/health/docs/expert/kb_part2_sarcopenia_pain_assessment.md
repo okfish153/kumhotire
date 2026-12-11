@@ -3,7 +3,7 @@
 <!-- 작업 메모 (PDF·화면에 나오지 않음):
 「건강을 읽는 시간」 내부 자료 · 2026-12-10 · 1부(노화·생리·근육) 다음. 3부(운동 원리·처방 실제·영양·응급)는 이어서 작성
 바탕: 「[교안자료]_노인운동전문가」 8~14장(노인과 근감소증 / 부상과 통증 1·2 / 운동 처방과 평가 1·2 / 스트레칭 1·2). 교안 원문은 세션 기록에서 꺼내 씀
-그림: 해부·관절 그림은 OpenStax(909 관절 종류 CC BY 3.0, Body Movements II CC BY 4.0)에 한국어 라벨(kb_label_ko.py). Body Movements I은 CC BY-SA 3.0만이라 사용자 확인 전 쓰지 않음
+그림: 해부·관절 그림은 OpenStax(909 관절 종류 CC BY 3.0, Body Movements II CC BY 4.0)에 한국어 라벨(kb_label_ko.py). Body Movements I은 CC BY-SA 3.0만 → 사용자 승인(2026-12-10)으로 13-1에 넣음. 한국어 라벨판·영상 사용분도 CC BY-SA 3.0 표시
 채널 색 표는 kb_figures2.py → assets/expert/kb2/. 출처 표는 assets/expert/commons/CREDITS.md
 Springer 2007 한 발 서기 정상치 원문은 이 환경에서 열리지 않음(호스트 차단) → 숫자 쓰지 않음
 -->
@@ -288,6 +288,7 @@ Springer 2007 한 발 서기 정상치 원문은 이 환경에서 열리지 않�
 ### 13-1. 관절의 동작 범위
 
 ![관절 동작 범위 표 (교안 값)](../../assets/expert/kb2/kb2_07_rom_table.png)
+![해부도: 몸의 기본 움직임 — 굽힘·폄·벌림·모음·돌림 (OpenStax, CC BY-SA 3.0, 한국어 라벨 추가 — 이 판도 CC BY-SA 3.0)](../../assets/expert/commons_ko/Body_Movements_I_ko.png)
 ![해부도: 관절의 종류 (OpenStax, CC BY 3.0, 한국어 라벨 추가)](../../assets/expert/commons_ko/909_Types_of_Synovial_Joints_ko.png)
 ![해부도: 손목과 발목의 움직임 (OpenStax, CC BY 4.0, 한국어 라벨 추가)](../../assets/expert/commons_ko/Body_Movements_II_top_ko.png)
 
@@ -437,7 +438,7 @@ Springer 2007 한 발 서기 정상치 원문은 이 환경에서 열리지 않�
 - 국민체력100 어르신 측정 항목 — 서울시 미디어허브 안내 https://mediahub.seoul.go.kr/archives/2016917 · 측정 제한 기준 https://bravo.etoday.co.kr/view/atc_view/14272
 - ACSM. Stretching and flexibility guidelines update (2021) — https://www.acsm.org/blog-detail/acsm-certified-blog/2021/03/18/stretching-and-flexibility-guidelines-update · Garber CE 등, ACSM position stand, Med Sci Sports Exerc 2011
 - Gallese V, Fadiga L, Fogassi L, Rizzolatti G. Action recognition in the premotor cortex. Brain 1996 [교과서]
-- 그림: OpenStax, Anatomy and Physiology (Rice University) — 909 Types of Synovial Joints (CC BY 3.0), Body Movements II (CC BY 4.0), 1123·1122 (CC BY 4.0), 715 (CC BY 3.0). 그림 안 한국어 라벨은 채널이 추가(변경). 자세한 표는 `assets/expert/commons/CREDITS.md`
+- 그림: OpenStax, Anatomy and Physiology (Rice University) — 909 Types of Synovial Joints (CC BY 3.0), Body Movements I (Tonye Ogele CNX, CC BY-SA 3.0 — 한국어 라벨판도 같은 CC BY-SA 3.0으로 공개), Body Movements II (CC BY 4.0), 1123·1122 (CC BY 4.0), 715 (CC BY 3.0). 그림 안 한국어 라벨은 채널이 추가(변경). 자세한 표는 `assets/expert/commons/CREDITS.md`
 
 ## 2부 확인할 것 (영상에 쓰기 전)
 
