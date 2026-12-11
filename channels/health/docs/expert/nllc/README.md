@@ -79,5 +79,5 @@ python3 nllc_db.py topic 수면             # 주제 꼬리표로 (A·B 과정�
 | 과정 | 정리 상태 | 결과 |
 |---|---|---|
 | 노인운동전문가 | 끝 (2026-12-11) | `docs/expert/kb_part1~3*.md` |
-| 헬스케어지도사 1급 | 끝 (2026-12-11, 사용자가 올린 교안 PDF 280쪽) | `docs/expert/kb_healthcare_coach.md` · PDF 드라이브 00_채널 기본 1Bgf3755V3GxuQS2X5be8w6s2it9p4t-4 |
+| 헬스케어지도사 1급 | 끝 (2026-12-11, 사용자가 올린 교안 PDF 280쪽) | 상세판 3부 `docs/expert/kb_hc_part1~3_*.md` · PDF 드라이브 00_채널 기본 (1부 1kqsUeg8m6QqaOLupuPgiTV6B9Ml4azLP · 2부 1BG-oizYPLvI66818_944U_sgCNOwKkz2 · 3부 1o2-36FYyT_1JziBInTE6X-oxlH9u2pzD) |
 | (다음 후보) 실버케어지도사 · 운동처방전문가 해부학 3강 | — | — |

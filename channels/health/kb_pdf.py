@@ -284,7 +284,7 @@ def build(md_path):
     html_path = os.path.join(os.path.dirname(md_path), f".{name}.print.html")  # 그림 상대 경로 유지
     open(html_path, "w", encoding="utf-8").write(html)
     pdf_path = os.path.join(out_dir, name + ".pdf")
-    m = re.search(r"^#\s*(노인운동 지식 베이스 \d부|헬스케어지도사 지식 베이스)", text, flags=re.M)
+    m = re.search(r"^#\s*(노인운동 지식 베이스 \d부|헬스케어지도사 지식 베이스(?: \d부)?)", text, flags=re.M)
     running = f"건강을 읽는 시간 · {m.group(1)}" if m else RUNNING
     cfg = {"fillers": FILLERS, "running": running}
     js = ("const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage();"
