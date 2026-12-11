@@ -136,6 +136,11 @@ KO = {
     "fig d": "(d) 척주(등뼈 기둥)의 굽힘과 폄",
     "fig e": "(e) 어깨에서 팔의 벌림·모음·휘돌림",
     "fig f": "(f) 머리·목·다리의 돌림",
+    # 3부: 나이와 뼈량 (615), 골다공증 척추 (722)
+    "peak bone mass": "가장 많은 뼈량", "decreasing bone mass with age": "나이 들며 줄어드는 뼈량",
+    "male": "남성", "female": "여성", "bone loss due to menopause": "폐경 뒤 빨라지는 뼈 손실",
+    "bone growth": "뼈가 자라는 시기", "fig age": "나이 (세)",
+    "normal vertebrae": "정상 척추뼈", "bone loss amplifies curvature": "약해져 굽은 척추",
 }
 
 
@@ -150,7 +155,8 @@ EN_FIX = {"lliopsoas": "iliopsoas", "lliacus": "iliacus", "lliococcygeus": "ilio
           "saddle joint between trapezium carpal bone and 1st metacarpal bone": "saddle joint (thumb base)",
           "pronation radius rotates over ulna": "pronation", "supination radius and ulna are parallel": "supination",
           "fig g": "pronation and supination", "fig h": "dorsiflexion and plantar flexion", "fig i": "inversion and eversion",
-          "fig a": "flexion and extension", "fig c": "neck", "fig d": "vertebral column", "fig e": "upper limb", "fig f": "rotation"}
+          "fig a": "flexion and extension", "fig c": "neck", "fig d": "vertebral column", "fig e": "upper limb", "fig f": "rotation", "fig age": "age (years)",
+          "bone loss amplifies curvature": "bone loss amplifies curvature"}
 
 
 def norm(t):
@@ -243,7 +249,10 @@ def find_blocks(lines):
 
 
 def dark(px, x, y):
-    v = px[x, y]
+    try:
+        v = px[x, y]
+    except IndexError:
+        return False
     return (sum(v[:3]) / 3) < 110
 
 
@@ -288,10 +297,29 @@ def label_image(fname, extra=()):
             ko = "\n".join(rows)
         plans.append(dict(b=b, ko=ko, en=en, align=align, fk=fk, fe=fe))
     # 그리기: 먼저 영어를 모두 지우고, 그다음 새 글자
+    soft = fname in INPAINT
     for p in plans:
         x0, y0, x1, y1 = p["b"]["box"]
         pad = 40 if p["align"] == "C" else 3
-        d.rectangle([x0 - pad, y0 - 3, x1 + pad, y1 + 3], fill="white")
+        if soft:  # 색 바탕: 위아래 바탕색을 이어 메움 (흰 상자 대신)
+            pxl = im.load()
+            ya, yb = max(0, y0 - 6), min(im.height - 1, y1 + 6)
+            xs = range(max(0, x0 - pad), min(im.width, x1 + pad + 1))
+            ring = sorted([pxl[x, ya] for x in xs] + [pxl[x, yb] for x in xs], key=sum)
+            med = ring[len(ring) * 3 // 4]  # 밝은 쪽 (축·선 회색을 피함)
+            for x in xs:
+                ca, cb = pxl[x, ya], pxl[x, yb]
+                # 선·눈금·글자 조각을 집었으면 주변 가운데 색으로
+                if abs(sum(ca) - sum(med)) / 3 > 40:
+                    ca = med
+                if abs(sum(cb) - sum(med)) / 3 > 40:
+                    cb = med
+                for y in range(ya + 1, yb + (1 if yb == im.height - 1 else 0)):  # 그림 끝줄까지
+                    t = (y - ya) / (yb - ya)
+                    pxl[x, y] = tuple(int(ca[i] * (1 - t) + cb[i] * t) for i in range(3))
+        else:
+            d.rectangle([x0 - pad, y0 - 3, x1 + pad, y1 + 3], fill="white")
+    sw = {"stroke_width": 3, "stroke_fill": "white"} if soft else {}
     boxes = []
     for p in plans:
         x0, y0, x1, y1 = p["b"]["box"]
@@ -322,7 +350,7 @@ def label_image(fname, extra=()):
         else:
             bx0, bx1 = (x0 + x1) / 2 - width / 2, (x0 + x1) / 2 + width / 2
         clash = any(not (bx1 < o[0] - 2 or bx0 > o[2] + 2 or bot < o[1] - 2 or top > o[3] + 2) for o in others)
-        show_en = p["align"] != "C" and not clash and top > 0 and bot < im.height
+        show_en = p["align"] != "C" and not clash and p["b"]["key"] not in NO_EN and top > 0 and bot < im.height
         if not show_en:
             top = cy - total_ko / 2
         y = top
@@ -330,7 +358,7 @@ def label_image(fname, extra=()):
             w = d.textlength(t, font=p["fk"])
             x = {"R": x1 - w, "L": x0, "C": (x0 + x1) / 2 - w / 2}[p["align"]]
             x = max(2, min(x, im.width - w - 2))
-            d.text((x, y), t, font=p["fk"], fill=KO_COLOR)
+            d.text((x, y), t, font=p["fk"], fill=KO_COLOR, **sw)
             y += kh
         if show_en:
             en = p["en"][:1].upper() + p["en"][1:]
@@ -349,10 +377,10 @@ def label_image(fname, extra=()):
                 x = max(2, x)
                 region = [int(x), int(y), int(min(im.width - 1, x + w)), int(min(im.height - 1, y + p["fe"].size))]
                 pxl = im.load()
-                hit = any(dark(pxl, xx, yy) for xx in range(region[0], region[2], 2) for yy in range(region[1], region[3], 2))
+                hit = (not soft) and any(dark(pxl, xx, yy) for xx in range(region[0], region[2], 2) for yy in range(region[1], region[3], 2))
                 if hit:
                     break
-                d.text((x, y), t, font=p["fe"], fill=EN_COLOR)
+                d.text((x, y), t, font=p["fe"], fill=EN_COLOR, **({"stroke_width": 2, "stroke_fill": "white"} if soft else {}))
                 y += eh
         boxes.append((p["b"]["key"], p["ko"]))
     os.makedirs(OUT, exist_ok=True)
@@ -394,7 +422,40 @@ EXTRA = {
                              (12, 664, 735, 690, "fig a", 1, 22), (835, 664, 1255, 708, "fig c", 1, 22),
                              (12, 1446, 312, 1512, "fig d", 1, 22), (362, 1446, 778, 1512, "fig e", 1, 22),
                              (835, 1446, 1245, 1472, "fig f", 1, 22)],
+    "615_Age_and_Bone_Mass.jpg": [(270, 83, 434, 103, "peak bone mass"),
+                                  (594, 83, 710, 157, "decreasing bone mass with age", 3, 22),
+                                  (472, 163, 524, 183, "male"), (332, 215, 405, 236, "female"),
+                                  (530, 337, 668, 385, "bone loss due to menopause", 2, 22),
+                                  (160, 417, 232, 471, "bone growth", 2, 24),
+                                  (396, 530, 536, 553, "fig age")],
+    "722_Feature_Osteoprosis_of_Spine.jpg": [(112, 445, 203, 489, "normal vertebrae", 2, 22),
+                                             (390, 445, 567, 494, "bone loss amplifies curvature", 2, 22)],
 }
+
+# 색 바탕 위 라벨: 흰 상자 대신 주변 색으로 메우고 글자에 흰 테두리
+INPAINT = {"615_Age_and_Bone_Mass.jpg"}
+NO_EN = {"female"}  # 작은 영어가 그림 위에 겹치는 라벨
+
+# 세로로 누운 축 이름: (지울 칸 x0, y0, x1, y1, 한국어) → 90도 돌려 붙임
+ROTATED = {
+    "615_Age_and_Bone_Mass.jpg": [(2, 95, 52, 505, "뼈량 (몸 전체 뼈 칼슘 무게, g)")],
+}
+
+
+def put_rotated(path, fname):
+    if fname not in ROTATED:
+        return
+    im = Image.open(path).convert("RGB")
+    d = ImageDraw.Draw(im)
+    for x0, y0, x1, y1, text in ROTATED[fname]:
+        d.rectangle([x0, y0, x1, y1], fill="white")
+        f = ImageFont.truetype(FONT_KO, 18)
+        w = int(d.textlength(text, font=f)) + 4
+        tile = Image.new("RGB", (w, 26), "white")
+        ImageDraw.Draw(tile).text((2, 2), text, font=f, fill=KO_COLOR)
+        tile = tile.rotate(90, expand=True)
+        im.paste(tile, (x0 + (x1 - x0 - tile.width) // 2, y0 + (y1 - y0 - tile.height) // 2))
+    im.save(path)
 
 if __name__ == "__main__":
     names = sorted(f for f in os.listdir(SRC) if f.lower().endswith((".jpg", ".png")))
@@ -403,6 +464,7 @@ if __name__ == "__main__":
         if pick and not any(k in f for k in pick):
             continue
         out, boxes, missed = label_image(f, EXTRA.get(f, ()))
+        put_rotated(out, f)
         print("==", out, f"라벨 {len(boxes)}개")
         for m in missed:
             print("   미번역:", m[0], m[1:])
