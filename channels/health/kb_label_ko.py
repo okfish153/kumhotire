@@ -25,6 +25,15 @@ KO_COLOR, EN_COLOR = (20, 81, 58), (110, 110, 110)
 
 # 영어 라벨 → 우리말 (대한해부학회 우리말 용어 + 괄호에 쉬운 말/한자 이름)
 KO = {
+    # 가로막 (1113)
+    "central tendon of diaphragm": "가로막 중심널힘줄", "sternum": "복장뼈",
+    "vena cava passing through caval opening": "대정맥 (대정맥구멍 통과)",
+    "esophagus passing through esophageal hiatus": "식도 (식도구멍 통과)",
+    "aorta passing through aortic hiatus": "대동맥 (대동맥구멍 통과)",
+    "diaphragm": "가로막 (횡격막)", "12th floating ribs": "열두째 갈비뼈 (뜬갈비뼈)",
+    "left psoas major": "왼쪽 큰허리근", "left quadratus lumborum": "왼쪽 허리네모근",
+    "diaphragm inferior view": "가로막 (아래에서 본 모습)",
+    "vertebrae": "척추뼈",
     # 다리
     "tibialis anterior": "앞정강근", "tibialis posterior": "뒤정강근",
     "fibularis longus": "긴종아리근", "peroneus longus": "긴종아리근", "fibularis brevis": "짧은종아리근",
