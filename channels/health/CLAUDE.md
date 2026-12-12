@@ -89,7 +89,7 @@
 | 기준 채널 분석 | `channels/health/docs/benchmark/benchmark_2026-12-12.md` (「어르신 건강밥상」 4편: YouTube Data API 숫자·댓글 + Gemini 영상 분석, H001 비교와 2차판 할 일). 드라이브 00_채널 기본 문서 12YWROJDBZZzjtPFQsHqzL6wJrIe3I8gfZaUM85UbKow. 원본 답 `raw_*.md`. 다시 분석할 때는 같은 질문지 `prompt_*.txt` |
 | 꾸준한 채널 분석 | `channels/health/docs/benchmark/stable_channels_2026-12-12.md` (시니어 건강 채널 496곳 → 꾸준한 8곳 + 신생 AI 채널 비교. 결론: 꾸준함은 실제 의사 강의형·트레이너 따라하기형에서 나오고, 얼굴 없는 AI 시니어 건강 채널은 대부분 중앙값 천 단위). 드라이브 00_채널 기본 1cghSqzsHwdBIpObbQPXBRvVKO9ho_qDXpXPr7cmkVH4. 코드·원본 답 `stable_raw/` |
 | 대박 영상 분석 | `channels/health/docs/benchmark/hits_2026-12-12.md` (건강 채널 47곳에서 채널 보통의 3배 넘게 나온 793편 vs 보통 800편의 제목 장치·주제 비교 + 댓글 4,562개 분류. 결론: 운동은 전문가 권위 4.2배·경고 2.8배·상식 뒤집기 2.3배, '걷기만 하지 마세요' 틀이 1위, 반감은 시청자 편에서 제3자를 향할 때 튐). 드라이브 00_채널 기본 1-7QN7jCm73cU3096rz3R9jkom5HVvLFN9ollIC8NOW8. 원본 `hits_raw/` |
-| 채널 원칙 | `channels/health/docs/channel_principles.md` (다섯 기둥, 관점 충돌 순서, 자격 표기, 운동 영상 댓글 8,384개·웃음 댓글 958개 분석 근거, **통합 검토표 29항목**) |
+| 채널 원칙 | `channels/health/docs/channel_principles.md` (다섯 기둥, 관점 충돌 순서, 자격 표기, 운동 영상 댓글 8,384개·웃음 댓글 958개 분석 근거, **통합 검토표 29항목**). 드라이브 00_채널 기본 19DhmF1D7Y0P4SVqLvzZ8OgOsceXtWQdsnD5ZM8YtNgY |
 | 캐릭터 | `channels/health/docs/character.md` (성격·겉모습·기준 그림 프롬프트·이름 후보) |
 | Flow 운동 지시서 | `channels/health/docs/h001_flow_exercise.md` (장면 F0~F6, 프롬프트, 자세 점검표) |
 | 모션 캡처 | `channels/health/docs/motion_capture.md` (직접 촬영용. 차차 사용) |
