@@ -91,7 +91,7 @@
 | 드라이브 최상위 | 「건강을 읽는 시간」 1W6E-kgWrfFclJkzp69qbNtHteDEJyKoG |
 | 드라이브 하위 | 00_채널 기본 1fGcq4GtkAIEVoQGDH42aPzOs28aeghuO · 01_캐릭터 1714p1B3Tomq8lp6JXbZZ3_eUNWHXjVTh · 03_에피소드 1jnxI2M4ttJG2cMdkRXPayCctgHsxlq9t · 04_완성 영상 모음 1Qs9G6NlOT4leIBvbaiBY-gn1aPvpD5dY · 05_롱폼·블로그 1Yfy9wEgawcJXgQsiobE2jlK8Dpa6J4ds · 99_자료 출처 1abMkabYEKhQwnBvjW6rQ88tCNlWZDKgl |
 | 주제 브리핑 | 예약 작업 「[건강] 건강 주간 주제 브리핑」 trig_01JJLJd44AHSY94HKMJs5MNy (매주 토요일 5:17, 휴대폰 푸시. 재료(이슈·계절·다른 채널) + 참여 설계까지 넣은 기획안 3개 + 추천 1개(12/16 이상). 드라이브 도구 없이 저장소·웹 검색만 씀) |
-| H001 겨울 낙상 | 03_에피소드/H001_겨울낙상 1hDtrC_GSgINyZSHcwtH29o0YL-YCkuO5 · 촬영 원본(나만 보기) 16dTYK1AeiLkQr_ppkAWby8gx4DVFgCQv · 대본 `docs/h001_fall_script.md` · 1차판 영상 `output/h001_fall_long.mp4`(11:57, `h001_fall.py`, 음성 `h001_tts.py`) · 업로드 글 `docs/h001_fall_upload.md` = 드라이브 문서 1qx00Zayq05sSSRckBpg77vFzkchC9wGRjrK9vcKFXYs · 썸네일 A 1e-iT3aaasyDFm0_Sm11MvTplSKN8rkgP, B 1pkGh1dwQqf9KM_DpN7_a1InKtKGnCb0r. 영상 파일(32MB)은 연결 도구 한도(10MB) 때문에 드라이브에 직접 올려야 함 |
+| H001 겨울 낙상 | 03_에피소드/H001_겨울낙상 1hDtrC_GSgINyZSHcwtH29o0YL-YCkuO5 · 촬영 원본(나만 보기) 16dTYK1AeiLkQr_ppkAWby8gx4DVFgCQv · 대본 `docs/h001_fall_script.md` · 1차판 영상 `output/h001_fall_long.mp4`(11:57, `h001_fall.py`, 음성 `h001_tts.py`) · 업로드 글 `docs/h001_fall_upload.md` = 드라이브 문서 1qx00Zayq05sSSRckBpg77vFzkchC9wGRjrK9vcKFXYs · 썸네일 A 19pQQq5jHFS-2l6jBIl4VLqdfKxD6J8Dq, B 1pkGh1dwQqf9KM_DpN7_a1InKtKGnCb0r. 영상 파일(32MB)은 연결 도구 한도(10MB) 때문에 드라이브에 직접 올려야 함 |
 | H002 만 보 | 03_에피소드/H002_만보 1f7aIvVPkMw9VDQeyBIFXD_sLaUyZ9_Sg · 촬영 원본 1hWYUBkMynV_AxHBBJZ1U4R2j9cRuIkKm · 대본 `docs/h002_steps_script.md` |
 
 ## 8. 파일 이름
