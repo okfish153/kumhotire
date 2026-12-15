@@ -1,4 +1,55 @@
-# 인수인계: 건강을 읽는 시간 (2026-12-08, 채널 시작)
+# 인수인계: 건강을 읽는 시간 (최종 갱신 2026-12-15)
+
+새 세션은 **루트 `CLAUDE.md` → `channels/health/CLAUDE.md` → 이 문서** 순서로 읽고 시작한다. 세션 제목은 `[건강] …`, 커밋은 `[건강] …`, 브랜치 `claude/health-channel-setup`.
+
+## 0. 지금 상태 (2026-12-15) — 여기부터 읽기
+
+### 0-1. 지금 하던 일: H001 2차판 롱폼 만들기
+- 사용자 요구(그대로 지킬 것):
+  - 대본 v1(`docs/h001_fall_script.md`, 107문장)으로 영상을 만든다. 대부분 화면 = **저작권 문제 없는 실사진**(라이선스 확인·기록)
+  - 운동 장면 = **참고 영상·실측 동작을 모션 캡처해 트레이너 캐릭터가 똑같이 움직이게**. 지식 베이스의 인체·근육 원리로 자연스럽게, 필요하면 관절 추가
+  - 참고 영상과 비교해 부자연스러우면 될 때까지 다시. 막히면 해결책을 계속 찾는다. "전문 영상 제작자 수준, 다시 만드는 일이 없게"
+  - **30fps + 적절한 모션 블러** (영화 느낌은 24fps, 일상 실사는 30fps → 우리는 30fps)
+  - 팔짱 낀 손: **손가락이 보이면 안 된다**(손가락이 조여 비틀려 보이던 문제 → 손은 그리지 않음)
+  - 사용자 컴퓨터는 열 수 없음 → 클라우드에서 해결
+  - 참고 영상 화면 자체는 영상에 쓰지 않는다(움직임 숫자만)
+- **마지막 결과:** 의자 앉았다 일어나기 미리보기 `output/h001_sts_mocap_preview.mp4`(10초 = 2회, 30fps, 셔터 180° 모션 블러)를 사용자에게 보냈고 **확인 답을 기다리는 중**. 사용자 답 전에 메시지가 받아쓰기로 끊김("승리가 빈 공연이 되어" — 뜻 확인 필요)
+- 미리보기 검수(Gemini 3.1 Pro, 초당 6장 프레임 띠): 동작 자연스러움 7, 관절 협응 8(가장 좋은 회차). 팔은 그 뒤 고쳐서 아직 재채점 안 함. 채점이 회차마다 크게 흔들리니 눈으로도 같이 본다
+
+### 0-2. 운동 동작 만드는 방법 (이번 세션에 만든 파이프라인)
+| 단계 | 파일 | 내용 |
+|---|---|---|
+| 실측 데이터 | CMU Graphics Lab Motion Capture DB (mocap.cs.cmu.edu) | 120fps 광학 모션 캡처, 상업 포함 무료(원 데이터 판매만 금지). 출처 문구는 `docs/motion_library/mocap/cmu/README.md` |
+| 받기 | (원본은 저장소에 안 넣음) | 사이트가 중간 인증서를 안 보냄 → 프록시 CA(`/root/.ccr/ca-bundle.crt`) + Let's Encrypt YE2(raw.githubusercontent.com/letsencrypt/website/main/static/certs/gen-y/int-ye2.pem)를 합친 파일로 `curl --cacert`. 목록은 `search.php?subjectnumber=%&motion=%`, 파일은 `/subjects/<번호>/<번호>_<시도>.amc`, `.asf`. 환경 Default에 mocap.cs.cmu.edu 허용됨 |
+| 각도로 바꾸기 | `mocap_cmu.py` | ASF/AMC 파서 + 순운동학(고정축 순서, AMC 관례) → 옆모습 각도(pelvis·trunk·spine·head·thigh·shank·uarm·farm). 앞 방향은 프레임마다 골반 좌우축으로 |
+| 우리 리그 각도로 | `mocap_sts_build.py` → `docs/motion_library/mocap/cmu/sts_rise.json`·`sts_lower.json` | 일어서기 114_04(0~2.8초), 앉기 113_15(0.6~2.8초, 상체 숙임 80%). 앉은/선 끝점 보정은 엉덩이 높이 진행률로 잇고, 곡선 모양·타이밍은 실측 그대로. 선 자세 무릎 5° 굽힘, 정강이 뒤로 꺾임 방지 |
+| 움직임 엔진 | `trainer_motion.py` | 5초 한 번: 0.15~2.25 일어서기, 2.55~4.85 앉기(대본 81번 '하나…' 5초 간격과 맞춤). 상체 숙임의 22%는 등, 고개 = 앞 보기 보정 + 실측 고개 절반. 팔짱 = 상체와 함께 회전. 무게중심 검사 통과(`python3 trainer_motion.py`). 예전 손으로 짠 키는 `source="keys"` |
+| 캐릭터 리그 | `trainer_rig.py` (`--build`로 `assets/character/rig/` 다시 만듦) | 기준 그림 `assets/character/trainer_sheet_turnaround.png` 옆모습을 부위별로 잘라 각도대로 돌림. 엉덩이·무릎 이음매 닫기/열기 다듬기(`_smooth_joint`), 재킷 밑단을 몸 실루엣으로 자름, 팔짱 = 위팔 + 둥글게 자른 짧은 소매(`sleeve`) + 접촉 그림자(`_over_with_shadow`). 손은 그리지 않음 |
+| 장면·렌더 | `exercise_scene.py sts 10` | 크림 배경 + 나무 의자(팔걸이 없음). 모션 블러 = 1/60초 동안 5장 평균. 4코어 병렬(10초에 약 3분) |
+| 검수 | `docs/motion_library/mocap/critic_strip.py <mp4>` / `critic_sts.py` | Gemini는 동영상을 초당 1장으로만 봐서 띠 이미지(초당 6장)로 채점. 결과 `critic_*.json` |
+| 참고 영상 분석 | `docs/motion_library/mocap/analyze_refs.py` → `refs/*.json` | 유튜브 6편(의자)·2편(균형)을 Gemini로 분석한 키포즈: 앉음 엉덩이·무릎 90°, 엉덩이 뜰 때 상체 35~40°·정강이 10~15°, 모두 팔걸이 없는 의자·팔짱 |
+
+### 0-3. 막혔던 것과 해결
+- 유튜브 영상 내려받기(yt-dlp): 클라우드에서 봇 확인으로 막힘 → 프레임 단위 직접 캡처 불가. **대신 CMU 실측 데이터** 사용
+- Gemini 동영상 이해 = 약 초당 1장 → 세밀한 비교는 프레임 띠 이미지로
+- 그림 생성: OpenAI 크레딧 없음, Gemini 호환 주소는 이미지 반환 안 됨(원래 주소는 x-goog-api-key 헤더 → 사용자가 환경 설정 '네트워크 비밀'에 추가해야 함, 아직 안 함)
+- 대본 81번 음성: `h001_tts.py`의 `SPACING = {"81": 5.0}`(한 번 5초)로 다시 만듦(26.6초)
+
+### 0-4. 남은 일 (순서대로)
+1. 사용자에게 미리보기 확인 받기(받아쓰기 끊긴 말 뜻 확인)
+2. 일자로 서기(세 칸 사다리, 발 놓기·흔들림) 동작: CMU에서 균형·발 모으기 시도 찾기 → 같은 방식. 옆모습만으로 발 앞뒤 놓기가 안 보이면 3/4 방향 리그 필요
+3. 설명하는 장면용 트레이너 동작(서서 숨·작은 흔들림 `standing_idle`, 손짓)
+4. 실사진: Wikimedia Commons·Openverse(api.openverse.org 허용됨), 저작자·라이선스 `CREDITS`에 기록, 얼굴·번호판 흐림
+5. 새 렌더러 `h001_fall_v2.py`: `h001_fall.py`의 시간표(`build_timeline`)·자막·음성·안전 문구 재사용, 사진 3~5초마다 바뀜, 트레이너 늘 한쪽에, 블록 번호 배지, 낮은 배경음. 1080p 30fps, `-profile:v high -level 4.1 -movflags +faststart`
+6. 검수(통합 검토표 29항목 + 화면) → 드라이브(영상은 10MB 넘으면 사용자가 직접 올림) → 업로드 글 → 콘텐츠 목록 → 커밋
+
+### 0-5. 이번 세션의 다른 결과
+- NotebookLM용 구글 문서판 16개 + 맞춤 지침(`notebook_sources.py`, `docs/notebook_instructions.md`) — 위치는 CLAUDE.md 7번 '노트북' 줄
+- 옛 F01 근거 카드 문서 휴지통(2026-12-15)
+
+---
+
+## (아래는 2026-12-08 채널 시작 때 기록, 참고용)
 
 새 세션은 **루트 `CLAUDE.md` → `channels/health/CLAUDE.md` → 이 문서** 순서로 읽고 시작한다. 세션 제목은 `[건강] …`, 커밋은 `[건강] …`.
 
