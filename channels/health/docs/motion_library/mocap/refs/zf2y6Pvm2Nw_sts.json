@@ -1,0 +1,190 @@
+{
+ "camera_view": "front",
+ "side_view_times": [],
+ "arm_mode": "crossed on chest",
+ "chair": "armless, height slightly above knee",
+ "foot_setup": {
+  "feet_width": "shoulder width",
+  "heel_position_vs_knee_when_seated_cm": null,
+  "feet_flat": true
+ },
+ "reps": [
+  {
+   "start": "02:34.0",
+   "seat_off": "02:34.8",
+   "full_stand": "02:35.5",
+   "start_down": "02:36.5",
+   "seat_touch": "02:37.5"
+  },
+  {
+   "start": "02:43.0",
+   "seat_off": "02:43.8",
+   "full_stand": "02:44.5",
+   "start_down": "02:45.5",
+   "seat_touch": "02:46.5"
+  }
+ ],
+ "keyposes": [
+  {
+   "name": "seated",
+   "t": "02:34.0",
+   "trunk_lean": null,
+   "hip_flex": null,
+   "knee_flex": null,
+   "shank_tilt": null,
+   "head_pitch": null,
+   "elbow_flex": null,
+   "shoulder_flex": null
+  },
+  {
+   "name": "lean_forward",
+   "t": "02:34.5",
+   "trunk_lean": null,
+   "hip_flex": null,
+   "knee_flex": null,
+   "shank_tilt": null,
+   "head_pitch": null,
+   "elbow_flex": null,
+   "shoulder_flex": null
+  },
+  {
+   "name": "seat_off",
+   "t": "02:34.8",
+   "trunk_lean": null,
+   "hip_flex": null,
+   "knee_flex": null,
+   "shank_tilt": null,
+   "head_pitch": null,
+   "elbow_flex": null,
+   "shoulder_flex": null
+  },
+  {
+   "name": "mid_rise",
+   "t": "02:35.2",
+   "trunk_lean": null,
+   "hip_flex": null,
+   "knee_flex": null,
+   "shank_tilt": null,
+   "head_pitch": null,
+   "elbow_flex": null,
+   "shoulder_flex": null
+  },
+  {
+   "name": "standing",
+   "t": "02:35.5",
+   "trunk_lean": null,
+   "hip_flex": null,
+   "knee_flex": null,
+   "shank_tilt": null,
+   "head_pitch": null,
+   "elbow_flex": null,
+   "shoulder_flex": null
+  },
+  {
+   "name": "mid_descent",
+   "t": "02:37.0",
+   "trunk_lean": null,
+   "hip_flex": null,
+   "knee_flex": null,
+   "shank_tilt": null,
+   "head_pitch": null,
+   "elbow_flex": null,
+   "shoulder_flex": null
+  },
+  {
+   "name": "pre_touch",
+   "t": "02:37.4",
+   "trunk_lean": null,
+   "hip_flex": null,
+   "knee_flex": null,
+   "shank_tilt": null,
+   "head_pitch": null,
+   "elbow_flex": null,
+   "shoulder_flex": null
+  },
+  {
+   "name": "seated",
+   "t": "02:43.0",
+   "trunk_lean": null,
+   "hip_flex": null,
+   "knee_flex": null,
+   "shank_tilt": null,
+   "head_pitch": null,
+   "elbow_flex": null,
+   "shoulder_flex": null
+  },
+  {
+   "name": "lean_forward",
+   "t": "02:43.5",
+   "trunk_lean": null,
+   "hip_flex": null,
+   "knee_flex": null,
+   "shank_tilt": null,
+   "head_pitch": null,
+   "elbow_flex": null,
+   "shoulder_flex": null
+  },
+  {
+   "name": "seat_off",
+   "t": "02:43.8",
+   "trunk_lean": null,
+   "hip_flex": null,
+   "knee_flex": null,
+   "shank_tilt": null,
+   "head_pitch": null,
+   "elbow_flex": null,
+   "shoulder_flex": null
+  },
+  {
+   "name": "mid_rise",
+   "t": "02:44.2",
+   "trunk_lean": null,
+   "hip_flex": null,
+   "knee_flex": null,
+   "shank_tilt": null,
+   "head_pitch": null,
+   "elbow_flex": null,
+   "shoulder_flex": null
+  },
+  {
+   "name": "standing",
+   "t": "02:44.5",
+   "trunk_lean": null,
+   "hip_flex": null,
+   "knee_flex": null,
+   "shank_tilt": null,
+   "head_pitch": null,
+   "elbow_flex": null,
+   "shoulder_flex": null
+  },
+  {
+   "name": "mid_descent",
+   "t": "02:46.0",
+   "trunk_lean": null,
+   "hip_flex": null,
+   "knee_flex": null,
+   "shank_tilt": null,
+   "head_pitch": null,
+   "elbow_flex": null,
+   "shoulder_flex": null
+  },
+  {
+   "name": "pre_touch",
+   "t": "02:46.4",
+   "trunk_lean": null,
+   "hip_flex": null,
+   "knee_flex": null,
+   "shank_tilt": null,
+   "head_pitch": null,
+   "elbow_flex": null,
+   "shoulder_flex": null
+  }
+ ],
+ "style_notes": [
+  "counting cues as captions",
+  "coaching cues visible as captions"
+ ],
+ "form_errors_shown": [],
+ "_video": "zf2y6Pvm2Nw",
+ "_segment": "02:30-03:15"
+}

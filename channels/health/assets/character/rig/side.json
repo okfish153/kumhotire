@@ -1,0 +1,131 @@
+{
+ "joints": {
+  "N": [
+   218,
+   318
+  ],
+  "S": [
+   163,
+   362
+  ],
+  "E": [
+   165,
+   575
+  ],
+  "W": [
+   195,
+   792
+  ],
+  "H": [
+   190,
+   830
+  ],
+  "K": [
+   190,
+   1105
+  ],
+  "A": [
+   180,
+   1425
+  ],
+  "L": [
+   175,
+   650
+  ],
+  "T": [
+   112,
+   100
+  ]
+ },
+ "parts": {
+  "tail": {
+   "file": "side_tail.png",
+   "pivot": [
+    107,
+    21
+   ]
+  },
+  "head": {
+   "file": "side_head.png",
+   "pivot": [
+    96,
+    274
+   ]
+  },
+  "chest": {
+   "file": "side_chest.png",
+   "pivot": [
+    63,
+    358
+   ]
+  },
+  "pelvis": {
+   "file": "side_pelvis.png",
+   "pivot": [
+    88,
+    210
+   ]
+  },
+  "jacket": {
+   "file": "side_jacket.png",
+   "pivot": [
+    86,
+    210
+   ]
+  },
+  "thigh": {
+   "file": "side_thigh.png",
+   "pivot": [
+    71,
+    78
+   ]
+  },
+  "shank": {
+   "file": "side_shank.png",
+   "pivot": [
+    94,
+    10
+   ]
+  },
+  "foot": {
+   "file": "side_foot.png",
+   "pivot": [
+    69,
+    30
+   ]
+  },
+  "uarm": {
+   "file": "side_uarm.png",
+   "pivot": [
+    47,
+    26
+   ]
+  },
+  "farm": {
+   "file": "side_farm.png",
+   "pivot": [
+    45,
+    22
+   ]
+  },
+  "hand": {
+   "file": "side_hand.png",
+   "pivot": [
+    33,
+    6
+   ]
+  }
+ },
+ "rest": {
+  "trunk": 3.130244862219096,
+  "head": 0.0,
+  "spine": 0.0,
+  "thigh": 0.0,
+  "shank": 1.7899106082460694,
+  "foot": 0.0,
+  "uarm": 0.5379727301122598,
+  "farm": 7.8711819368310305,
+  "tail": 0.0,
+  "hand": 9.235559093165921
+ }
+}

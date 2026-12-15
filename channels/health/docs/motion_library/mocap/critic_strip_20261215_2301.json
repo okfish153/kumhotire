@@ -1,0 +1,47 @@
+{
+ "scores": {
+  "motion_naturalness": 4,
+  "joint_coordination": 4,
+  "balance_plausibility": 5,
+  "body_shape_integrity": 5,
+  "arm_pose_readability": 2,
+  "overall": 4
+ },
+ "defects": [
+  {
+   "t": "1.166 - 1.500, 3.333 - 3.833",
+   "part": "Neck/Head",
+   "problem": "Head is rigidly locked to the torso's forward pitch, forcing the character's gaze straight down at the floor.",
+   "fix": "Add independent counter-rotation to the neck/head joints to maintain a level, forward-facing gaze during torso lean."
+  },
+  {
+   "t": "0.000 - 4.833",
+   "part": "Arms",
+   "problem": "Pose does not read as 'arms folded'. The visible hand hovers in front of the chest like a floating fist, disconnected from the opposite arm.",
+   "fix": "Repose the arms so the hands rest properly on the opposite biceps/forearms, and fix the 2D Z-depth layering to show both arms intertwining."
+  },
+  {
+   "t": "0.833 - 1.166",
+   "part": "Ankles/Knees",
+   "problem": "Insufficient ankle dorsiflexion during lift-off. The shins remain unnaturally vertical while the torso leans extremely forward, which would mechanically cause a backward fall.",
+   "fix": "Translate the knees further forward over the toes during the maximum forward lean to correctly shift the center of mass over the base of support."
+  },
+  {
+   "t": "1.000, 4.000",
+   "part": "Hips/Pelvis",
+   "problem": "The glute geometry flattens awkwardly and creates a sharp, unappealing intersecting seam with the thigh during deep hip flexion.",
+   "fix": "Implement a deformation mesh or swap to a flexed-hip sprite to preserve a rounded glute shape and smooth joint transition."
+  },
+  {
+   "t": "3.333 - 3.666",
+   "part": "Torso",
+   "problem": "The character hinges at the waist much too early and deeply on the descent before the knees bend sufficiently.",
+   "fix": "Delay the extreme torso pitch and synchronize it with deeper knee flexion so the hips drop backward rather than the chest dropping forward."
+  }
+ ],
+ "top3": [
+  "Unreadable, hovering arm pose that fails to depict 'folded arms' throughout the entire sequence.",
+  "Rigid neck locked to the torso, causing the character to stare at the floor during transitions.",
+  "Lack of ankle dorsiflexion during lift-off, making the biomechanical balance and weight transfer look implausible."
+ ]
+}

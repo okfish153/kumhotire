@@ -81,7 +81,7 @@ def trim(src, dst):
                     "-ar", str(SR), "-ac", "1", dst], check=True)
 
 
-SPACING = {"81": 3.0}  # 의자 앉았다 일어나기는 한 번에 약 3초
+SPACING = {"81": 5.0}  # 의자 앉았다 일어나기 한 번 5초: 올릴 땐 하나(1.3초), 내릴 땐 셋(3초) — 운동처방 KB 1부 6장
 
 
 def build_count(no, pre, n, post):

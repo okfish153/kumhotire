@@ -1,0 +1,59 @@
+{
+ "scores": {
+  "motion_naturalness": 7,
+  "joint_coordination": 8,
+  "balance_plausibility": 7,
+  "body_shape_integrity": 5,
+  "arm_pose_readability": 4,
+  "overall": 6
+ },
+ "defects": [
+  {
+   "t": "0.333333",
+   "part": "left arm",
+   "problem": "Arm completely disappears behind the torso.",
+   "fix": "Adjust layer order so the left arm sits in front of the torso."
+  },
+  {
+   "t": "0.833333",
+   "part": "torso/hips",
+   "problem": "Sharp, unnatural crease where the torso meets the hips.",
+   "fix": "Smooth the transition area and adjust the pivot point/weights for a more natural bend."
+  },
+  {
+   "t": "1.333333",
+   "part": "left arm",
+   "problem": "Arm is detached/floating slightly away from the shoulder joint.",
+   "fix": "Re-anchor the arm graphic to the shoulder pivot point."
+  },
+  {
+   "t": "2.333333",
+   "part": "left arm",
+   "problem": "Arm disappears behind the torso.",
+   "fix": "Ensure the arm layer is consistently positioned in front of the torso layer."
+  },
+  {
+   "t": "3.500000",
+   "part": "left arm",
+   "problem": "Arm becomes disjointed at the shoulder during the downward motion.",
+   "fix": "Fix rigging/pivot points to maintain attachment during the lean forward."
+  },
+  {
+   "t": "3.833333",
+   "part": "torso/hips",
+   "problem": "Noticeable gap/seam appears at the waistline.",
+   "fix": "Overlap torso and hip graphics more or use a deformation mesh to close the gap."
+  },
+  {
+   "t": "4.500000",
+   "part": "left arm",
+   "problem": "Arm layer slips behind the torso again.",
+   "fix": "Lock layer depth so the arm remains in the foreground."
+  }
+ ],
+ "top3": [
+  "Arm layer ordering issues (frequently disappearing behind torso)",
+  "Disjointed shoulder connection during leaning phases",
+  "Unnatural creasing/seams at the waist during bending"
+ ]
+}

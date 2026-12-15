@@ -1,0 +1,33 @@
+{
+ "scores": {
+  "motion_naturalness": 3,
+  "timing_and_tempo": 4,
+  "joint_coordination": 4,
+  "balance_plausibility": 3,
+  "body_shape_integrity": 4,
+  "arm_pose_readability": 5,
+  "overall_professional_quality": 3
+ },
+ "visible_defects": [
+  {
+   "time_in_A": "00:01",
+   "part": "Hips/Trunk",
+   "problem": "No hip hinge, COM not over feet before lift.",
+   "fix": "Pivot at hips, shift weight forward before standing."
+  },
+  {
+   "time_in_A": "00:03",
+   "part": "Hips",
+   "problem": "Lowering lacks backward hip movement.",
+   "fix": "Lead descent by pushing hips back."
+  }
+ ],
+ "timing_compare": "A is linear and robotic. B has clear phases: preparation lean, explosive push, controlled descent.",
+ "top3_fixes": [
+  "Shift center of mass over feet before seat-off.",
+  "Lead the sitting phase with hips moving backward.",
+  "Apply ease-in/out for natural weight transitions."
+ ],
+ "_ours": "_test_sts.mp4",
+ "_ref": "zf2y6Pvm2Nw 02:30-03:15"
+}

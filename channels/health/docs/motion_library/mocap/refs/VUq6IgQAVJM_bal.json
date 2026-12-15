@@ -1,0 +1,71 @@
+{
+ "camera_view": "frontal, slightly offset to patient's right",
+ "stages": [
+  {
+   "name": "side_by_side",
+   "start": "01:04.0",
+   "end": "01:09.9",
+   "foot_offset_forward_footlengths": 0,
+   "foot_offset_lateral_footwidths": 0.5,
+   "which_foot_front": null,
+   "how_feet_moved_into_position": "already in position at start of shot",
+   "arms": "down by sides, hands slightly open and hovering",
+   "support": "helper standing close, none hand contact",
+   "sway": "minimal medial-lateral, slow",
+   "trunk": "upright",
+   "gaze": "forward"
+  },
+  {
+   "name": "semi_tandem",
+   "start": "01:10.0",
+   "end": "01:14.9",
+   "foot_offset_forward_footlengths": 0.5,
+   "foot_offset_lateral_footwidths": 0,
+   "which_foot_front": "left",
+   "how_feet_moved_into_position": "left foot stepped forward and inward to touch right instep, duration ~1s",
+   "arms": "down by sides, hands slightly open and hovering",
+   "support": "helper standing close, none hand contact",
+   "sway": "small medial-lateral, slow",
+   "trunk": "upright",
+   "gaze": "forward"
+  },
+  {
+   "name": "tandem",
+   "start": "01:15.0",
+   "end": "01:20.9",
+   "foot_offset_forward_footlengths": 1,
+   "foot_offset_lateral_footwidths": 0,
+   "which_foot_front": "left",
+   "how_feet_moved_into_position": "left foot stepped directly forward in line with right foot, duration ~1s",
+   "arms": "abducted laterally to roughly 60 degrees for balance",
+   "support": "helper standing close, none hand contact",
+   "sway": "medium medial-lateral, slightly faster",
+   "trunk": "upright",
+   "gaze": "forward"
+  },
+  {
+   "name": "one_leg",
+   "start": "01:21.0",
+   "end": "01:25.9",
+   "foot_offset_forward_footlengths": null,
+   "foot_offset_lateral_footwidths": null,
+   "which_foot_front": null,
+   "how_feet_moved_into_position": "left foot lifted up behind, balancing on right leg, duration ~0.5s",
+   "arms": "maintained laterally abducted for balance",
+   "support": "helper standing close, none hand contact",
+   "sway": "medium multidirectional, faster reactive adjustments",
+   "trunk": "upright, slight shift over right stance leg",
+   "gaze": "forward"
+  }
+ ],
+ "transitions_seconds": 1,
+ "coaching_captions": [
+  "For the first position, the patient should stand with her feet side by side.",
+  "For the second position, she should place one foot so it is touching the instep of the other foot.",
+  "For the third position, she should place the heel of one foot in front of the other foot, touching the big toe.",
+  "For the fourth and last position, have the patient stand on one foot."
+ ],
+ "safety_setup": "Helper standing immediately beside the patient with hands hovering ready to catch; chair positioned behind patient.",
+ "_video": "VUq6IgQAVJM",
+ "_segment": "01:00-01:26"
+}

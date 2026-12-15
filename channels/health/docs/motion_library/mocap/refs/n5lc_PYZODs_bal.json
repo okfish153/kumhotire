@@ -1,0 +1,59 @@
+{
+ "camera_view": "front, side, and close-up views",
+ "stages": [
+  {
+   "name": "side_by_side",
+   "start": "00:08.0",
+   "end": "00:24.0",
+   "foot_offset_forward_footlengths": 0,
+   "foot_offset_lateral_footwidths": 0,
+   "which_foot_front": "null",
+   "how_feet_moved_into_position": "already standing with feet together when the segment begins",
+   "arms": "relaxed at sides",
+   "support": "none",
+   "sway": "none",
+   "trunk": "upright",
+   "gaze": "forward"
+  },
+  {
+   "name": "semi_tandem",
+   "start": "00:25.0",
+   "end": "01:09.0",
+   "foot_offset_forward_footlengths": 0.5,
+   "foot_offset_lateral_footwidths": 0.5,
+   "which_foot_front": "right",
+   "how_feet_moved_into_position": "steps right foot forward in about 1 second",
+   "arms": "relaxed at sides",
+   "support": "none",
+   "sway": "none",
+   "trunk": "upright",
+   "gaze": "forward"
+  },
+  {
+   "name": "tandem",
+   "start": "01:10.0",
+   "end": "01:15.0",
+   "foot_offset_forward_footlengths": 1.0,
+   "foot_offset_lateral_footwidths": 0,
+   "which_foot_front": "right",
+   "how_feet_moved_into_position": "steps right foot forward placing heel directly in front of left toe in about 1 second",
+   "arms": "relaxed at sides",
+   "support": "none",
+   "sway": "none",
+   "trunk": "upright",
+   "gaze": "forward"
+  }
+ ],
+ "transitions_seconds": 1,
+ "coaching_captions": [
+  "양발 나란히 서기 평형성운동",
+  "1 양발을 가지런히 모아 바른 자세로 서서 10~20초간 유지한다",
+  "2 한 발을 다른 발의 절반 정도 앞으로 내밀어 10~20초간 유지한다",
+  "주의 가능한 발의 힘을 이용해 균형을 유지한다",
+  "자신의 체력수준에 따라 자세유지 시간을 정한다",
+  "응용동작 발 교차 일렬 교차서기"
+ ],
+ "safety_setup": "none visible",
+ "_video": "n5lc_PYZODs",
+ "_segment": "00:08-01:16"
+}
