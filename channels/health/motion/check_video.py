@@ -96,7 +96,7 @@ def save_motion(res: anatomy.Result, source: str, out: Path) -> None:
 
 
 def run(out: Path, video: Path | None = None, motion_json: Path | None = None,
-        make_video: bool = True, show_source: bool = True) -> dict:
+        make_video: bool = True, show_source: bool = True, ref: str | None = None) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     if motion_json:
@@ -109,6 +109,15 @@ def run(out: Path, video: Path | None = None, motion_json: Path | None = None,
     res = anatomy.analyze(img, vis, world, m["fps"], m["width"], m["height"])
     rep = write_report(res, m["source"], out)
     save_motion(res, m["source"], out)
+    if ref == "sts":   # 참고 영상 정답지와 비교 (의자 앉았다 일어나기)
+        from . import reference as RF
+        rdata = json.loads(RF.REF_OUT.read_text(encoding="utf-8"))
+        sg, fps = RF.from_motion_clean(out / "motion_clean.json")
+        cmp = RF.compare(sg, fps, rdata)
+        rep["reference"] = cmp
+        with open(out / "report.md", "a", encoding="utf-8") as f:
+            f.write("\n" + RF.report_md(cmp, m["source"]))
+        (out / "report.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1, default=float), encoding="utf-8")
     t2 = time.time()
     if make_video:
         src = video if (video and show_source) else None
@@ -129,10 +138,11 @@ def main() -> None:
     ap.add_argument("--motion", type=Path, help="이미 뽑은 motion_raw.json")
     ap.add_argument("--no-video", action="store_true")
     ap.add_argument("--no-source", action="store_true")
+    ap.add_argument("--ref", choices=["sts"], help="참고 영상 정답지와 비교 (sts = 의자 앉았다 일어나기)")
     a = ap.parse_args()
     if not a.video and not a.motion:
         ap.error("영상 또는 --motion 중 하나는 필요합니다")
-    run(a.out_dir, a.video, a.motion, not a.no_video, not a.no_source)
+    run(a.out_dir, a.video, a.motion, not a.no_video, not a.no_source, a.ref)
 
 
 if __name__ == "__main__":

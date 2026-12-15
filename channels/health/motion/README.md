@@ -67,6 +67,18 @@ python3 -m motion.test_anatomy
 | `check_video.py` | 한 번에 실행 |
 | `synthetic.py`, `test_anatomy.py` | 합성 동작과 시험 |
 
+## 참고 영상과 비교 (`reference.py`)
+
+참고 영상(유튜브)은 내려받지 않는다(유튜브 약관). Gemini가 링크를 직접 보고 적은 키포즈(`docs/motion_library/mocap/refs/*_sts.json`, `analyze_refs.py`)를 **해부학으로 걸러** 정답지를 만든다.
+
+- 거르는 규칙: 옆모습에서는 `엉덩관절 굽힘 = 몸통 숙임 + 허벅지`, `무릎 굽힘 = 허벅지 + 정강이`. 두 식의 허벅지가 20° 넘게 다르면 버림 → 2026-12-15: CDC(qkV0)·30초 자가측정(D7KE) 키포즈 13개가 모순이라 버림, 정면 영상 2편은 각도 없음
+- 정답지 `refs/_consensus_sts.json`: 단계(앉음·엉덩이 뜸·일어서는 중·선 자세·앉는 중·닿기 직전)별 중앙값과 범위
+- 비교: 어떤 동작이든 옆모습 2D 관절 → 단계 자동 찾기(엉덩이 높이 10% 문턱) → 정답지와 각도 차이 + 채널 규칙
+  - '내릴 땐 셋'(운동처방 KB 1부 6장): 엉덩이가 내려가는 시간 1.5초 이상. 참고 영상보다 느린 것은 감점 안 함
+  - '털썩 없이': 닿기 직전 0.15초 엉덩이 속도 ≤ 가장 빠를 때의 절반
+- 실행: `python3 -m motion.reference build`(정답지) · `trainer`(트레이너 엔진 비교) · `compare motion_clean.json` · 검사기에서 `--ref sts`
+- 공공기관 영상 확인: 질병관리청 낙상예방 영상 2편(교안 링크)은 공공누리 **제4유형**(출처표시+상업적이용금지+변경금지), 네이버TV → 받지 않음
+
 ## 다른 모션 도구와의 관계
 
 - `mocap_cmu.py`·`mocap_sts_build.py`·`trainer_motion.py`·`trainer_rig.py` = **CMU 실측 모션캡처 데이터 → 트레이너 리그** 경로 (영상 없이 실측 데이터에서 출발)

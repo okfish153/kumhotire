@@ -1,0 +1,554 @@
+{
+ "movement": "의자 앉았다 일어나기 (팔짱, 팔걸이 없는 의자)",
+ "rule": "옆모습 기하 일관성: |(엉덩관절−몸통) − (무릎−정강이)| ≤ 20.0°",
+ "sources": [
+  {
+   "video": "CZWDbfpoYF4",
+   "view": "mixed",
+   "arms": "crossed on chest",
+   "kept": 11
+  },
+  {
+   "video": "D7KExoUhSA0",
+   "view": "mixed",
+   "arms": "crossed on chest",
+   "kept": 4
+  },
+  {
+   "video": "X_jJDBAkTrM",
+   "view": "front",
+   "arms": "crossed on chest",
+   "kept": 0
+  },
+  {
+   "video": "mz9So3gEgH4",
+   "view": "mixed",
+   "arms": "crossed on chest",
+   "kept": 11
+  },
+  {
+   "video": "qkV0UvjXgcs",
+   "view": "oblique",
+   "arms": "crossed on chest",
+   "kept": 4
+  },
+  {
+   "video": "zf2y6Pvm2Nw",
+   "view": "front",
+   "arms": "crossed on chest",
+   "kept": 0
+  }
+ ],
+ "phases": {
+  "seated": {
+   "n": 7,
+   "videos": [
+    "CZWDbfpoYF4",
+    "D7KExoUhSA0",
+    "mz9So3gEgH4",
+    "qkV0UvjXgcs"
+   ],
+   "trunk_lean": {
+    "median": 0.0,
+    "lo": 0.0,
+    "hi": 5.0
+   },
+   "thigh": {
+    "median": 90.0,
+    "lo": 80.0,
+    "hi": 95.0
+   },
+   "hip_flex": {
+    "median": 90.0,
+    "lo": 85.0,
+    "hi": 95.0
+   },
+   "knee_flex": {
+    "median": 90.0,
+    "lo": 85.0,
+    "hi": 90.0
+   },
+   "shank_tilt": {
+    "median": 0.0,
+    "lo": -5.0,
+    "hi": 5.0
+   }
+  },
+  "seat_off": {
+   "n": 4,
+   "videos": [
+    "CZWDbfpoYF4",
+    "mz9So3gEgH4"
+   ],
+   "trunk_lean": {
+    "median": 40.0,
+    "lo": 40.0,
+    "hi": 40.0
+   },
+   "thigh": {
+    "median": 80.0,
+    "lo": 80.0,
+    "hi": 80.0
+   },
+   "hip_flex": {
+    "median": 120.0,
+    "lo": 120.0,
+    "hi": 120.0
+   },
+   "knee_flex": {
+    "median": 92.5,
+    "lo": 90.0,
+    "hi": 95.0
+   },
+   "shank_tilt": {
+    "median": 12.5,
+    "lo": 10.0,
+    "hi": 15.0
+   }
+  },
+  "mid_rise": {
+   "n": 4,
+   "videos": [
+    "CZWDbfpoYF4",
+    "D7KExoUhSA0",
+    "mz9So3gEgH4"
+   ],
+   "trunk_lean": {
+    "median": 22.5,
+    "lo": 15.0,
+    "hi": 25.0
+   },
+   "thigh": {
+    "median": 36.2,
+    "lo": 27.5,
+    "hi": 45.0
+   },
+   "hip_flex": {
+    "median": 58.8,
+    "lo": 42.5,
+    "hi": 70.0
+   },
+   "knee_flex": {
+    "median": 43.8,
+    "lo": 32.5,
+    "hi": 55.0
+   },
+   "shank_tilt": {
+    "median": 7.5,
+    "lo": 5.0,
+    "hi": 10.0
+   }
+  },
+  "standing": {
+   "n": 7,
+   "videos": [
+    "CZWDbfpoYF4",
+    "D7KExoUhSA0",
+    "mz9So3gEgH4",
+    "qkV0UvjXgcs"
+   ],
+   "trunk_lean": {
+    "median": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   },
+   "thigh": {
+    "median": 0.0,
+    "lo": 0.0,
+    "hi": 5.0
+   },
+   "hip_flex": {
+    "median": 0.0,
+    "lo": 0.0,
+    "hi": 5.0
+   },
+   "knee_flex": {
+    "median": 0.0,
+    "lo": 0.0,
+    "hi": 5.0
+   },
+   "shank_tilt": {
+    "median": 0.0,
+    "lo": 0.0,
+    "hi": 0.0
+   }
+  },
+  "mid_descent": {
+   "n": 3,
+   "videos": [
+    "CZWDbfpoYF4",
+    "D7KExoUhSA0",
+    "mz9So3gEgH4"
+   ],
+   "trunk_lean": {
+    "median": 25.0,
+    "lo": 15.0,
+    "hi": 30.0
+   },
+   "thigh": {
+    "median": 43.5,
+    "lo": 27.5,
+    "hi": 55.0
+   },
+   "hip_flex": {
+    "median": 68.5,
+    "lo": 42.5,
+    "hi": 85.0
+   },
+   "knee_flex": {
+    "median": 51.5,
+    "lo": 32.5,
+    "hi": 65.0
+   },
+   "shank_tilt": {
+    "median": 8.0,
+    "lo": 5.0,
+    "hi": 10.0
+   }
+  },
+  "pre_touch": {
+   "n": 2,
+   "videos": [
+    "CZWDbfpoYF4",
+    "mz9So3gEgH4"
+   ],
+   "trunk_lean": {
+    "median": 37.5,
+    "lo": 35.0,
+    "hi": 40.0
+   },
+   "thigh": {
+    "median": 78.8,
+    "lo": 77.5,
+    "hi": 80.0
+   },
+   "hip_flex": {
+    "median": 116.2,
+    "lo": 112.5,
+    "hi": 120.0
+   },
+   "knee_flex": {
+    "median": 91.2,
+    "lo": 87.5,
+    "hi": 95.0
+   },
+   "shank_tilt": {
+    "median": 12.5,
+    "lo": 10.0,
+    "hi": 15.0
+   }
+  },
+  "lean_forward": {
+   "n": 3,
+   "videos": [
+    "CZWDbfpoYF4",
+    "mz9So3gEgH4"
+   ],
+   "trunk_lean": {
+    "median": 30.0,
+    "lo": 25.0,
+    "hi": 30.0
+   },
+   "thigh": {
+    "median": 90.0,
+    "lo": 77.5,
+    "hi": 90.0
+   },
+   "hip_flex": {
+    "median": 120.0,
+    "lo": 102.5,
+    "hi": 120.0
+   },
+   "knee_flex": {
+    "median": 95.0,
+    "lo": 87.5,
+    "hi": 95.0
+   },
+   "shank_tilt": {
+    "median": 5.0,
+    "lo": 5.0,
+    "hi": 10.0
+   }
+  }
+ },
+ "durations_sec": {
+  "rise": {
+   "median": 1.5,
+   "lo": 1.2,
+   "hi": 3.8,
+   "n": 15
+  },
+  "descent": {
+   "median": 1.3,
+   "lo": 0.6,
+   "hi": 1.7,
+   "n": 13
+  },
+  "seat_off_to_stand": {
+   "median": 0.8,
+   "lo": 0.5,
+   "hi": 1.9,
+   "n": 15
+  }
+ },
+ "dropped": [
+  {
+   "video": "D7KExoUhSA0",
+   "phase": "seated",
+   "t": "00:28.0",
+   "why": "값 없음 (정면 영상 등)"
+  },
+  {
+   "video": "D7KExoUhSA0",
+   "phase": "lean_forward",
+   "t": "00:29.5",
+   "why": "값 없음 (정면 영상 등)"
+  },
+  {
+   "video": "D7KExoUhSA0",
+   "phase": "seat_off",
+   "t": "00:30.2",
+   "why": "값 없음 (정면 영상 등)"
+  },
+  {
+   "video": "D7KExoUhSA0",
+   "phase": "mid_rise",
+   "t": "00:30.8",
+   "why": "값 없음 (정면 영상 등)"
+  },
+  {
+   "video": "D7KExoUhSA0",
+   "phase": "standing",
+   "t": "00:31.3",
+   "why": "값 없음 (정면 영상 등)"
+  },
+  {
+   "video": "D7KExoUhSA0",
+   "phase": "mid_descent",
+   "t": "00:32.3",
+   "why": "값 없음 (정면 영상 등)"
+  },
+  {
+   "video": "D7KExoUhSA0",
+   "phase": "lean_forward",
+   "t": "00:34.7",
+   "why": "모순: 엉덩관절−몸통 = 허벅지 40°, 무릎−정강이 = 허벅지 85°"
+  },
+  {
+   "video": "D7KExoUhSA0",
+   "phase": "seat_off",
+   "t": "00:35.0",
+   "why": "모순: 엉덩관절−몸통 = 허벅지 40°, 무릎−정강이 = 허벅지 65°"
+  },
+  {
+   "video": "D7KExoUhSA0",
+   "phase": "pre_touch",
+   "t": "00:37.0",
+   "why": "모순: 엉덩관절−몸통 = 허벅지 40°, 무릎−정강이 = 허벅지 65°"
+  },
+  {
+   "video": "X_jJDBAkTrM",
+   "phase": "seated",
+   "t": "00:39.9",
+   "why": "값 없음 (정면 영상 등)"
+  },
+  {
+   "video": "X_jJDBAkTrM",
+   "phase": "seat_off",
+   "t": "00:40.8",
+   "why": "값 없음 (정면 영상 등)"
+  },
+  {
+   "video": "X_jJDBAkTrM",
+   "phase": "mid_rise",
+   "t": "00:41.1",
+   "why": "값 없음 (정면 영상 등)"
+  },
+  {
+   "video": "X_jJDBAkTrM",
+   "phase": "standing",
+   "t": "00:41.5",
+   "why": "값 없음 (정면 영상 등)"
+  },
+  {
+   "video": "X_jJDBAkTrM",
+   "phase": "mid_descent",
+   "t": "00:43.1",
+   "why": "값 없음 (정면 영상 등)"
+  },
+  {
+   "video": "X_jJDBAkTrM",
+   "phase": "seated",
+   "t": "00:44.9",
+   "why": "값 없음 (정면 영상 등)"
+  },
+  {
+   "video": "X_jJDBAkTrM",
+   "phase": "seat_off",
+   "t": "00:45.8",
+   "why": "값 없음 (정면 영상 등)"
+  },
+  {
+   "video": "X_jJDBAkTrM",
+   "phase": "mid_rise",
+   "t": "00:46.2",
+   "why": "값 없음 (정면 영상 등)"
+  },
+  {
+   "video": "X_jJDBAkTrM",
+   "phase": "standing",
+   "t": "00:46.6",
+   "why": "값 없음 (정면 영상 등)"
+  },
+  {
+   "video": "X_jJDBAkTrM",
+   "phase": "mid_descent",
+   "t": "00:48.0",
+   "why": "값 없음 (정면 영상 등)"
+  },
+  {
+   "video": "qkV0UvjXgcs",
+   "phase": "lean_forward",
+   "t": "00:49.4",
+   "why": "모순: 엉덩관절−몸통 = 허벅지 20°, 무릎−정강이 = 허벅지 95°"
+  },
+  {
+   "video": "qkV0UvjXgcs",
+   "phase": "seat_off",
+   "t": "00:49.6",
+   "why": "모순: 엉덩관절−몸통 = 허벅지 15°, 무릎−정강이 = 허벅지 80°"
+  },
+  {
+   "video": "qkV0UvjXgcs",
+   "phase": "mid_rise",
+   "t": "00:50.5",
+   "why": "모순: 엉덩관절−몸통 = 허벅지 20°, 무릎−정강이 = 허벅지 45°"
+  },
+  {
+   "video": "qkV0UvjXgcs",
+   "phase": "mid_descent",
+   "t": "00:52.8",
+   "why": "모순: 엉덩관절−몸통 = 허벅지 20°, 무릎−정강이 = 허벅지 48°"
+  },
+  {
+   "video": "qkV0UvjXgcs",
+   "phase": "pre_touch",
+   "t": "00:53.4",
+   "why": "모순: 엉덩관절−몸통 = 허벅지 20°, 무릎−정강이 = 허벅지 80°"
+  },
+  {
+   "video": "qkV0UvjXgcs",
+   "phase": "lean_forward",
+   "t": "00:54.3",
+   "why": "모순: 엉덩관절−몸통 = 허벅지 20°, 무릎−정강이 = 허벅지 95°"
+  },
+  {
+   "video": "qkV0UvjXgcs",
+   "phase": "seat_off",
+   "t": "00:54.6",
+   "why": "모순: 엉덩관절−몸통 = 허벅지 15°, 무릎−정강이 = 허벅지 80°"
+  },
+  {
+   "video": "qkV0UvjXgcs",
+   "phase": "mid_rise",
+   "t": "00:55.5",
+   "why": "모순: 엉덩관절−몸통 = 허벅지 20°, 무릎−정강이 = 허벅지 45°"
+  },
+  {
+   "video": "qkV0UvjXgcs",
+   "phase": "mid_descent",
+   "t": "00:57.8",
+   "why": "모순: 엉덩관절−몸통 = 허벅지 20°, 무릎−정강이 = 허벅지 48°"
+  },
+  {
+   "video": "qkV0UvjXgcs",
+   "phase": "pre_touch",
+   "t": "00:58.5",
+   "why": "모순: 엉덩관절−몸통 = 허벅지 20°, 무릎−정강이 = 허벅지 80°"
+  },
+  {
+   "video": "zf2y6Pvm2Nw",
+   "phase": "seated",
+   "t": "02:34.0",
+   "why": "값 없음 (정면 영상 등)"
+  },
+  {
+   "video": "zf2y6Pvm2Nw",
+   "phase": "lean_forward",
+   "t": "02:34.5",
+   "why": "값 없음 (정면 영상 등)"
+  },
+  {
+   "video": "zf2y6Pvm2Nw",
+   "phase": "seat_off",
+   "t": "02:34.8",
+   "why": "값 없음 (정면 영상 등)"
+  },
+  {
+   "video": "zf2y6Pvm2Nw",
+   "phase": "mid_rise",
+   "t": "02:35.2",
+   "why": "값 없음 (정면 영상 등)"
+  },
+  {
+   "video": "zf2y6Pvm2Nw",
+   "phase": "standing",
+   "t": "02:35.5",
+   "why": "값 없음 (정면 영상 등)"
+  },
+  {
+   "video": "zf2y6Pvm2Nw",
+   "phase": "mid_descent",
+   "t": "02:37.0",
+   "why": "값 없음 (정면 영상 등)"
+  },
+  {
+   "video": "zf2y6Pvm2Nw",
+   "phase": "pre_touch",
+   "t": "02:37.4",
+   "why": "값 없음 (정면 영상 등)"
+  },
+  {
+   "video": "zf2y6Pvm2Nw",
+   "phase": "seated",
+   "t": "02:43.0",
+   "why": "값 없음 (정면 영상 등)"
+  },
+  {
+   "video": "zf2y6Pvm2Nw",
+   "phase": "lean_forward",
+   "t": "02:43.5",
+   "why": "값 없음 (정면 영상 등)"
+  },
+  {
+   "video": "zf2y6Pvm2Nw",
+   "phase": "seat_off",
+   "t": "02:43.8",
+   "why": "값 없음 (정면 영상 등)"
+  },
+  {
+   "video": "zf2y6Pvm2Nw",
+   "phase": "mid_rise",
+   "t": "02:44.2",
+   "why": "값 없음 (정면 영상 등)"
+  },
+  {
+   "video": "zf2y6Pvm2Nw",
+   "phase": "standing",
+   "t": "02:44.5",
+   "why": "값 없음 (정면 영상 등)"
+  },
+  {
+   "video": "zf2y6Pvm2Nw",
+   "phase": "mid_descent",
+   "t": "02:46.0",
+   "why": "값 없음 (정면 영상 등)"
+  },
+  {
+   "video": "zf2y6Pvm2Nw",
+   "phase": "pre_touch",
+   "t": "02:46.4",
+   "why": "값 없음 (정면 영상 등)"
+  }
+ ]
+}

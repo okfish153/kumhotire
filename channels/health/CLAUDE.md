@@ -97,6 +97,7 @@
 | 캐릭터 | `channels/health/docs/character.md` (성격·겉모습·기준 그림 프롬프트·이름 후보) |
 | Flow 운동 지시서 | `channels/health/docs/h001_flow_exercise.md` (장면 F0~F6, 프롬프트, 자세 점검표) |
 | 모션 캡처 | `channels/health/docs/motion_capture.md` (직접 촬영용. 차차 사용) |
+| 해부학 영상검사기 | `channels/health/motion/` (설명 `motion/README.md`): 영상 → MediaPipe 관절 → 해부학 검사·보정(관절 범위 KB 13-1·무릎 방향·뼈 길이·발 미끄러짐·무게중심) → 점수·motion_clean.json·포즈 맵·2D 캐릭터. `reference.py` = 참고 영상 키포즈 정답지(기하 일관성으로 거름)와 비교 + 채널 규칙(내릴 땐 셋·털썩 없이). 실행 `python3 -m motion.check_video 영상.mp4 출력 --ref sts`, 시험 `python3 -m motion.test_anatomy` |
 | 드라이브 최상위 | 「건강을 읽는 시간」 1W6E-kgWrfFclJkzp69qbNtHteDEJyKoG |
 | 드라이브 하위 | 00_채널 기본 1fGcq4GtkAIEVoQGDH42aPzOs28aeghuO · 01_캐릭터 1714p1B3Tomq8lp6JXbZZ3_eUNWHXjVTh · 03_에피소드 1jnxI2M4ttJG2cMdkRXPayCctgHsxlq9t · 04_완성 영상 모음 1Qs9G6NlOT4leIBvbaiBY-gn1aPvpD5dY · 05_롱폼·블로그 1Yfy9wEgawcJXgQsiobE2jlK8Dpa6J4ds · 99_자료 출처 1abMkabYEKhQwnBvjW6rQ88tCNlWZDKgl |
 | 주제 브리핑 | 예약 작업 「[건강] 건강 주간 주제 브리핑」 trig_01JJLJd44AHSY94HKMJs5MNy (매주 토요일 5:17, 휴대폰 푸시. 재료(이슈·계절·다른 채널) + 참여 설계까지 넣은 기획안 3개 + 추천 1개(12/16 이상). 드라이브 도구 없이 저장소·웹 검색만 씀) |

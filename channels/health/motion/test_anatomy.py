@@ -75,6 +75,30 @@ def test_correction_accuracy() -> dict:
     return out
 
 
+def test_reference() -> dict:
+    """정답지: 모순된 키포즈를 버리는지 / 비교: 합성 동작에서 반복 2회와 단계를 찾는지."""
+    import json, tempfile
+    from pathlib import Path
+    from . import reference as RF
+    with tempfile.TemporaryDirectory() as d:
+        good = dict(name="seat_off", t="0:01.0", trunk_lean=40, hip_flex=130, knee_flex=100, shank_tilt=10)  # 허벅지 90 = 90
+        bad = dict(name="seat_off", t="0:02.0", trunk_lean=40, hip_flex=55, knee_flex=85, shank_tilt=5)      # 허벅지 15 vs 80
+        Path(d, "x_sts.json").write_text(json.dumps(dict(_video="x", keyposes=[good, bad], reps=[])), encoding="utf-8")
+        ref = RF.build_reference(Path(d))
+        assert ref["phases"]["seat_off"]["n"] == 1 and len(ref["dropped"]) == 1
+    m = synthetic.make(inject=False)
+    r = anatomy.analyze(*to_arrays(m), m["fps"], m["width"], m["height"])
+    P = r.img_px
+    avg = lambda a, b: (P[:, a] + P[:, b]) / 2
+    sg = RF.sagittal(avg(27, 28), avg(25, 26), avg(23, 24), avg(11, 12), 1.0)
+    reps = RF.find_reps(sg, m["fps"])
+    assert len(reps) == 2, f"반복 {len(reps)}회 (정답 2회)"
+    # 합성 동작의 엉덩이 뜸은 1.5~2.3초(숙이기) 끝 무렵 ~ 3.8초(선 자세) 사이
+    t_off = reps[0]["seat_off"] / m["fps"]
+    assert 1.8 < t_off < 3.2, f"엉덩이 뜸 {t_off:.2f}초"
+    return dict(reps=len(reps), seat_off_sec=round(t_off, 2))
+
+
 if __name__ == "__main__":
     test_clean_no_false_alarm()
     print("1. 깨끗한 동작 오탐 없음: 통과")
@@ -84,4 +108,5 @@ if __name__ == "__main__":
     print("3. 보정 정확도 (RMSE 도, 보정 전 → 후):")
     for k, v in acc.items():
         print(f"   {k}: {v}")
+    print(f"4. 참고 정답지 거르기·단계 찾기: 통과 {test_reference()}")
     print("모두 통과")

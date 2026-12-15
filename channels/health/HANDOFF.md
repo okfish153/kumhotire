@@ -117,3 +117,9 @@
 - 시험 `python3 -m motion.test_anatomy`: 합성 동작 오탐 0건, 심은 오류 7가지 모두 찾음, 무릎 각도 오차 2.0°→1.1°
 - 환경: `pip install mediapipe opencv-python-headless`, 리눅스는 `apt-get install -y libegl1 libgles2`
 - 다음: 실제 사람 영상 1개(의자 앉았다 일어나기, 옆면)로 기준값 맞추기 → Flow F0~F6 자동 점검 → 캐릭터 입히기(포즈 기반 생성 또는 3D BVH)
+
+## 참고 영상 정답지 + 비교 (2026-12-15)
+- 사용자: "교안의 참고 영상을 참고하면 되잖아" → ①Gemini 키포즈 + 비교 검사, ②공공누리 영상 확인 둘 다
+- ② 질병관리청 낙상예방 영상(교안 링크 2편) = 공공누리 제4유형(상업적 이용·변경 금지), 네이버TV → 받지 않음
+- ① `motion/reference.py`: refs/*_sts.json을 옆모습 기하 일관성으로 걸러 정답지 `refs/_consensus_sts.json`(CDC·D7KE 키포즈 13개 모순으로 버림) → 동작 비교 + 채널 규칙(내릴 땐 셋, 털썩 없이)
+- 트레이너 엔진 비교 결과 `docs/motion_library/mocap/compare_trainer_2026-12-15.md` (83점): 엉덩이 뜰 때 정강이 26°(참고 10~15°, 무릎이 너무 앞), 일어서는 중 몸통 38°(참고 15~25°, 늦게 폄), **엉덩이 실제 하강 0.65초 + 닿기 직전 속도 비 0.73 = 털썩 위험**(앉기 설계 2초 중 대부분이 숙이기·자리 잡기). 미리보기 사용자 확인 뒤 trainer_motion.py 앉기 구간 손볼 후보
