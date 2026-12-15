@@ -110,3 +110,10 @@
 - 썸네일 A 확정 `output/h001_thumb_A.png` (드라이브 H001_겨울낙상에도 올림)
 - 다음: 사용자가 기준 그림 만들기(프롬프트 1번) → 01_캐릭터에 올림 → 이름 후보 KIPRIS 확인 → Flow F0~F6 → 드라이브 `H001_겨울낙상/Flow 운동/` → Claude 점검
 - 참고: Gemini API의 이미지 모델은 OpenAI 호환 주소로는 그림을 돌려받지 못함(원래 주소는 x-goog-api-key 헤더 필요). 그래서 그림은 사용자가 Gemini·Flow에서 만든다
+
+## 해부학 영상검사기 (2026-12-15)
+- 목표: 영상(직접 찍은 것·참고·Flow) 속 동작을 캐릭터가 그대로 따라 하게 + 자동화. 원본은 참고만
+- `motion/` 만듦: `check_video.py` 한 번에 실행 → report.md(점수·판정·문제 구간), motion_clean.json, review.mp4(내부용), posemap.mp4(포즈 기반 AI 생성용), character.mp4(2D 미리보기). 설명 `motion/README.md`
+- 시험 `python3 -m motion.test_anatomy`: 합성 동작 오탐 0건, 심은 오류 7가지 모두 찾음, 무릎 각도 오차 2.0°→1.1°
+- 환경: `pip install mediapipe opencv-python-headless`, 리눅스는 `apt-get install -y libegl1 libgles2`
+- 다음: 실제 사람 영상 1개(의자 앉았다 일어나기, 옆면)로 기준값 맞추기 → Flow F0~F6 자동 점검 → 캐릭터 입히기(포즈 기반 생성 또는 3D BVH)
