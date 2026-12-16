@@ -62,7 +62,13 @@ LINES = {
     "s14": "털썩 앉거나, 반동을 주거나, 숨을 참거나, 무릎이 안쪽으로 모이면, 속도를 늦춰서 다시 해 보세요.",
     "s15": "가슴이 아프거나 답답할 때, 어지러울 때, 관절이 콕콕 찌르듯 아플 때는 바로 멈추고 앉아서 쉬세요. 계속되면 꼭 병원에 말씀하시고요.",
     "s16": "횟수는 할 수 있는 만큼부터, 익숙해지면 열 번까지. 일주일에 사흘 이상, 드라마 광고 시간마다 해 보세요.",
-    "s17": "열 번이 사흘 연속 쉬우시면, 그때 다음 단계로 넘어가세요.",
+    "s17": "다음 단계는 이렇게, 네 칸으로 올라갑니다.",
+    "s18": "일 단계. 두 손으로 허벅지를 짚고, 밀면서 일어나기.",
+    "s19": "이 단계. 한 손만 허벅지에 짚고 일어나기.",
+    "s20": "삼 단계. 팔짱을 끼고, 손 없이 일어나기.",
+    "s21": "사 단계. 팔짱을 끼고, 앉을 때 넷까지 세며 더 천천히 내려오기.",
+    "s22": "지금 단계에서 열 번이 사흘 연속 쉬우시면, 그때 한 칸만 올라가세요.",
+    "s23": "올라간 날은, 다시 할 수 있는 만큼부터 시작하시고요.",
 }
 SUBTEXT = {"s05": "하나. 【바닥을 밀어내듯】 일어납니다. 숨은 '후' 내쉬면서요.",
            "s06": "둘. 【앉을 땐 셋】을 세며 천천히. 엉덩이를 뒤로 빼면서 내려옵니다.",
@@ -90,7 +96,7 @@ def make_tts(want=None):
 
 
 def dur_of(k):
-    return json.load(open(os.path.join(VOICE, "durations.json")))[k]
+    return json.load(open(os.path.join(VOICE, "durations.json"))).get(k, 1.0)   # 아직 안 만든 줄은 임시 1초
 
 
 # ───────────────────────── 움직임 ─────────────────────────
@@ -249,9 +255,10 @@ def to_screen(cam, p):
 
 # ───────────────────────── 시간표 ─────────────────────────
 
-def seg(name, dur, voice=(), reps=(), arms="thighs", cam=(WIDE, WIDE), panel=None, step=None, start="seat"):
+def seg(name, dur, voice=(), reps=(), arms="thighs", cam=(WIDE, WIDE), panel=None, step=None, start="seat",
+        ncount=3):
     return dict(name=name, dur=dur, voice=list(voice), reps=list(reps), arms=arms, cam=cam, panel=panel,
-                step=step, start=start)
+                step=step, start=start, ncount=ncount)
 
 
 def build_timeline():
@@ -285,8 +292,17 @@ def build_timeline():
     T.append(seg("praise", 0.3 + d("s13") + 0.6, [("s13", 0.3)], cam=(CLOSE, (1.28, 600, 520)), panel="praise"))
     T.append(seg("faults", 0.3 + d("s14") + 0.6, [("s14", 0.3)], cam=(DEMO, DEMO), panel="faults"))
     T.append(seg("stop", 0.3 + d("s15") + 0.6, [("s15", 0.3)], cam=(DEMO, (1.1, 600, 475)), panel="stop"))
-    T.append(seg("dose", 0.3 + d("s16") + 0.5 + d("s17") + 1.2, [("s16", 0.3), ("s17", 0.3 + d("s16") + 0.5)],
-                 cam=(WIDE, (1.03, 600, 475)), panel="dose"))
+    T.append(seg("dose", 0.3 + d("s16") + 0.8, [("s16", 0.3)], cam=(WIDE, (1.03, 600, 475)), panel="dose"))
+    # 다음 단계: 칸마다 따로 말하고, 트레이너 자세도 그 칸으로 바꿔 보여 준다(4칸은 넷까지 세며 앉기를 실제로)
+    T.append(seg("next0", 0.3 + d("s17") + 0.5, [("s17", 0.3)], cam=(DEMO, DEMO), panel="next", step=None))
+    for k, (line, arms) in enumerate((("s18", "two"), ("s19", "one"), ("s20", "crossed"))):
+        T.append(seg(f"next{k + 1}", 0.3 + d(line) + 0.6, [(line, 0.3)], arms=arms,
+                     cam=((1.12, 600, 500), (1.16, 600, 505)), panel="next", step=k))
+    r4 = Rep(0.3 + d("s21") * 0.35, lower=4.6)
+    T.append(seg("next4", max(0.3 + d("s21") + 0.5, r4.t3 + 0.6), [("s21", 0.3)], reps=[r4], arms="crossed",
+                 cam=(DEMO, DEMO), panel="next", step=3, ncount=4))
+    T.append(seg("next5", 0.3 + d("s22") + 0.4 + d("s23") + 1.2, [("s22", 0.3), ("s23", 0.3 + d("s22") + 0.4)],
+                 cam=(DEMO, (1.05, 600, 472)), panel="next", step=None))
     t = 0.0
     for s in T:
         s["t0"] = t
@@ -589,7 +605,7 @@ def feet_topview(d, cx, cy, a):
     d.text((cx, by - 30), "어깨너비 (위에서 본 발)", font=F(PX, 34), fill=rgba(GREEN, a), anchor="mm")
 
 
-STEPS = ["두 손으로 허벅지 짚기", "한 손만 짚기", "팔짱 끼고 손 없이"]
+STEPS = ["두 손으로 허벅지 짚기", "한 손만 짚기", "팔짱 끼고 손 없이", "팔짱 + 앉을 때 넷까지"]
 FAULTS = [("털썩 앉기", "털썩"), ("반동 주기", "반동"), ("숨 참기", "숨을"), ("무릎이 안으로 모이기", "무릎이")]
 STOPS = [("가슴이 아프거나 답답할 때", "가슴이"), ("어지러울 때", "어지러울"), ("관절이 콕콕 찌르듯 아플 때", "관절이")]
 
@@ -649,19 +665,28 @@ def draw_panel(d, seg, lt, info, pts):
         a = fade(lt, key_time("s07", "몇 번", seg))
         d.text((cx, 620), "몇 번 하면", font=F(PX, 54), fill=rgba((80, 80, 80), a), anchor="mm")
         d.text((cx, 700), "몸이 알아서 해요", font=F(PX, 54), fill=rgba((80, 80, 80), a), anchor="mm")
-    elif p == "ladder":
+    elif p in ("ladder", "next"):
         panel_box(d)
-        panel_title(d, "쉬운 단계부터")
-        for i, s in enumerate(STEPS):
-            y = 270 + i * 170
-            on = i == seg["step"]
-            done = i < seg["step"]
-            d.rounded_rectangle([PANEL[0] + 40, y - 65, PANEL[2] - 40, y + 65], 28,
-                                fill=GREEN if on else (LGREEN if done else (243, 243, 243)))
-            d.text((PANEL[0] + 90, y), f"{i + 1}", font=F(BHS, 76), fill=YELLOW if on else GREEN, anchor="mm")
-            d.text((PANEL[0] + 150, y), s, font=F(BHS, 56), fill=WHITE if on else (INK if done else GRAY), anchor="lm")
-        if seg["step"] == 2:
-            d.text((cx, 755), "손이 줄면 실력이 늘어요", font=F(PX, 46), fill=GREEN, anchor="mm")
+        panel_title(d, "쉬운 단계부터" if p == "ladder" else "다음 단계")
+        act = seg["step"]
+        for i, txt in enumerate(STEPS):
+            y = 228 + i * 122
+            a = 1.0 if p == "ladder" or seg["name"] != "next0" else fade(lt, 0.3 + 0.35 * i)
+            on = act == i
+            done = act is not None and i < act
+            future = p == "ladder" and i > act
+            fill = GREEN if on else (LGREEN if done or (p == "next" and act is None) else (243, 243, 243))
+            d.rounded_rectangle([PANEL[0] + 36, y - 52, PANEL[2] - 36, y + 52], 26, fill=rgba(fill, a))
+            d.text((PANEL[0] + 84, y), f"{i + 1}", font=F(BHS, 66), fill=rgba(YELLOW if on else GREEN, a), anchor="mm")
+            d.text((PANEL[0] + 140, y), txt, font=F(BHS, 50), fill=rgba(WHITE if on else (GRAY if future else INK), a), anchor="lm")
+        if p == "ladder" and act == 2:
+            d.text((cx, 740), "손이 줄면 실력이 늘어요", font=F(PX, 46), fill=GREEN, anchor="mm")
+        if seg["name"] == "next5":
+            a = fade(lt, key_time("s22", "열 번", seg))
+            d.rounded_rectangle([PANEL[0] + 36, 650, PANEL[2] - 36, 790], 26, fill=rgba(YELLOW, a))
+            d.text((cx, 692), "10번이 3일 연속 쉬우면 → 한 칸 위로", font=F(PX, 42), fill=rgba(INK, a), anchor="mm")
+            b2 = fade(lt, key_time("s23", "올라간", seg))
+            d.text((cx, 748), "올라간 날은 할 수 있는 만큼부터", font=F(PX, 38), fill=rgba((90, 70, 0), b2), anchor="mm")
     elif p == "invite":
         panel_box(d)
         d.text((cx, 250), "같이 해요", font=F(BHS, 96), fill=GREEN, anchor="mm")
@@ -739,9 +764,8 @@ def draw_panel(d, seg, lt, info, pts):
             d.rounded_rectangle([PANEL[0] + 36, y, PANEL[0] + 250, y + 165], 26, fill=rgba(GREEN, a))
             d.text((PANEL[0] + 143, y + 83), head, font=F(BHS, 48), fill=rgba(YELLOW, a), anchor="mm")
             d.text((PANEL[0] + 275, y + 83), body, font=F(PX, 38), fill=rgba(INK, a), anchor="lm")
-        a = fade(lt, key_time("s17", "열 번", seg))
-        d.rounded_rectangle([PANEL[0] + 36, 680, PANEL[2] - 36, 780], 26, fill=rgba(YELLOW, a))
-        d.text((cx, 730), "10번이 3일 연속 쉬우면 → 다음 단계", font=F(PX, 42), fill=rgba(INK, a), anchor="mm")
+        a = fade(lt, 1.5)
+        d.text((cx, 730), "다음 단계는 →", font=F(BHS, 54), fill=rgba(GREEN, a), anchor="mm")
 
 
 def draw_scene_marks(d, seg, lt, info, pose, cam):
@@ -769,7 +793,7 @@ def draw_scene_marks(d, seg, lt, info, pose, cam):
         ft = (g["A"][0] + 60 * s, g["floor"] - 6)
         arrow(d, (ft[0], ft[1] - 210), (ft[0], ft[1] - 40), b)
         pill(d, (ft[0] + 60, ft[1] - 170), "발바닥 꾹", F(PX, 44), a=b, anchor="lm")
-    if p in ("demo", "count") and info["rep"] is not None:
+    if p in ("demo", "count", "next") and info["rep"] is not None:
         r, ph, u = info["rep"], info["phase"], info["u"]
         if ph == "rise":
             a = min(smooth01(u / 0.15), 1 - smooth01((u - 0.85) / 0.15))
@@ -788,11 +812,13 @@ def draw_scene_marks(d, seg, lt, info, pose, cam):
             if p == "demo":
                 curved_arrow(d, (hp[0] + 10, hp[1] - 10), 120 * s * 2, 200, 120, a)
                 pill(d, (hp[0] - 120 * s * 2 - 40, hp[1] - 180 * s * 2), "엉덩이 뒤로", F(PX, 44), a=a, anchor="rm")
-            k = min(3, int(u * 3) + 1)
-            words = ["하나", "둘", "셋"]
+            nc = seg.get("ncount", 3)
+            k = min(nc, int(u * nc) + 1)
+            words = ["하나", "둘", "셋", "넷"][:nc]
             x0 = g["A"][0] + 360 * s
             y0 = g["floor"] - 1150 * s
-            for i in range(3):
+            x0 = min(x0, PANEL[0] - 70 - (nc - 1) * 112)
+            for i in range(nc):
                 on = i < k
                 x = x0 + i * 112
                 col = YELLOW if on else (235, 235, 235)
