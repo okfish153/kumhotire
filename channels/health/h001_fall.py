@@ -836,7 +836,7 @@ SCENES = [
     ("1", "4", sc_hook), ("5", "5", sc_cdc), ("6", "8", sc_promise),
     ("9", "22", sc_story), ("23", "31", sc_metaphor), ("32", "36", sc_stats),
     ("37", "41", sc_cycle), ("42", "47", sc_evidence), ("48", "52", sc_check),
-    ("53", "63", sc_challenge), ("64", "73", sc_ladder), ("74", "76", sc_ads),
+    ("53", "63", sc_challenge), ("64", "64", sc_ladder), ("65", "65", sc_video), ("74", "76", sc_ads),
     ("77", "77", sc_video), ("85", "86", sc_chair), ("87", "89", sc_today), ("90", "96", sc_ending),
     ("97", "100", sc_summary), ("101", "101", sc_notice), ("105", "107", sc_close),
 ]
