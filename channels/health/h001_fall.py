@@ -65,24 +65,29 @@ def pop(x):
 # ───────────────────────── 재료 그림 ─────────────────────────
 
 def cutout(src, dst):
-    """크림색 바탕 캐릭터 그림에서 바탕을 지운다(가장자리에서 퍼지는 채우기)."""
+    """크림색 바탕 캐릭터 그림에서 바탕을 지운다.
+    2026-12-16: 가장자리 채우기는 다리 사이(닫힌 틈)와 발밑 그림자를 남겨서,
+    바탕 색 자체(밝고 따뜻한 크림·그 그림자)를 골라 지우는 방식으로 바꿈.
+    몸 안 작은 구멍은 메우고 다리 사이 같은 큰 틈은 비움."""
     if os.path.exists(dst):
         return Image.open(dst).convert("RGBA")
-    im = Image.open(src).convert("RGB")
-    a = np.array(im).astype(int)
-    h, w, _ = a.shape
-    bg = a[5, 5]
-    diff = np.abs(a - bg).sum(axis=2) < 40
-    mask = np.zeros((h, w), bool)
-    stack = [(0, x) for x in range(w)] + [(h - 1, x) for x in range(w)] + [(y, 0) for y in range(h)] + [(y, w - 1) for y in range(h)]
-    while stack:
-        y, x = stack.pop()
-        if 0 <= y < h and 0 <= x < w and diff[y, x] and not mask[y, x]:
-            mask[y, x] = True
-            stack += [(y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)]
-    alpha = Image.fromarray(np.where(mask, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))
-    out = im.convert("RGBA")
-    out.putalpha(alpha)
+    import cv2
+    a = np.array(Image.open(src).convert("RGB")).astype(np.float32)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    bright = (r + g + b) / 3
+    warm = (r + g) / 2 - b
+    bgl = (bright > 150) & (warm > 9) & (warm < 48) & ((r - b) < 50) & (np.abs(r - g) < 22)
+    fg = cv2.morphologyEx((~bgl).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    _, lab, st, _ = cv2.connectedComponentsWithStats(fg)
+    m = (lab == 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))).astype(np.uint8)
+    h, w = m.shape
+    n2, lab2, st2, _ = cv2.connectedComponentsWithStats(1 - m)
+    for i in range(1, n2):
+        x, y, ww, hh, ar = st2[i]
+        if not (x == 0 or y == 0 or x + ww == w or y + hh == h) and ar < 1500:
+            m[lab2 == i] = 1
+    alpha = np.clip((cv2.GaussianBlur(m.astype(np.float32), (0, 0), 0.8) - 0.15) / 0.7, 0, 1)
+    out = Image.fromarray(np.dstack([a.astype(np.uint8), (alpha * 255).astype(np.uint8)]))
     out = out.crop(out.getbbox())
     out.save(dst)
     return out
@@ -764,19 +769,6 @@ def sc_notice(im, d, t, info):
     text_c(d, (960, 540), "지병이 있거나 약을 드시는 분은 꼭 담당 의사와 상의하세요.", F(PX, 48))
 
 
-def sc_comment(im, d, t, info):
-    no = int(info["line"])
-    title_bar(d, "댓글에 숫자 하나")
-    d.rounded_rectangle([260, 220, 1660, 560], 40, fill=WHITE, outline=INK, width=6)
-    d.ellipse([310, 290, 450, 430], fill=(200, 200, 200))
-    text_c(d, (520, 330), "일자로 서기", F(PX, 56), anchor="lm")
-    sample = {102: "10", 103: "7 (2칸)", 104: "10"}.get(no, "10")
-    text_c(d, (520, 440), f"{sample} 초", F(BHS, 110), fill=RED, anchor="lm")
-    if no == 104:
-        d.rounded_rectangle([260, 620, 1660, 760], 30, fill=YELLOW)
-        text_c(d, (960, 690), "모아서 다음 영상 첫머리에 그대로", F(BHS, 64))
-
-
 def sc_close(im, d, t, info):
     no = int(info["line"])
     if no == 105:
@@ -792,7 +784,7 @@ def sc_close(im, d, t, info):
         text_c(d, (640, 530), "손주랑 대결이면 더 좋아요", F(PX, 52))
     else:
         d.rectangle([0, 0, W, H], fill=GREEN)
-        paste_char(im, 1500, 1000, 900)
+        paste_char(im, 1500, 845, 780)   # 발까지 자막 띠 위에 보이게 (2026-12-16)
         d = ImageDraw.Draw(im)
         text_c(d, (700, 420), "건강을 읽는 시간", F(BHS, 120), fill=YELLOW)
         text_c(d, (700, 560), "끝까지 함께해 주셔서 고맙습니다", F(PX, 54), fill=WHITE)
@@ -846,8 +838,7 @@ SCENES = [
     ("37", "41", sc_cycle), ("42", "47", sc_evidence), ("48", "52", sc_check),
     ("53", "63", sc_challenge), ("64", "73", sc_ladder), ("74", "76", sc_ads),
     ("77", "77", sc_video), ("85", "86", sc_chair), ("87", "89", sc_today), ("90", "96", sc_ending),
-    ("97", "100", sc_summary), ("101", "101", sc_notice), ("102", "104", sc_comment),
-    ("105", "107", sc_close),
+    ("97", "100", sc_summary), ("101", "101", sc_notice), ("105", "107", sc_close),
 ]
 SAFETY_FROM, SAFETY_TO = "53", "86"
 BLOCK_ENDS = {"8", "22", "31", "47", "52", "63", "86", "96"}
