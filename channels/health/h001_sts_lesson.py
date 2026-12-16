@@ -100,20 +100,23 @@ def dur_of(k):
 
 
 # ───────────────────────── 움직임 ─────────────────────────
-RISE_D, HOLD_D, LOWER_D = 1.9, 0.7, 3.3      # 일어서기 1.9초(숙임 포함), 서서 끝까지 펴고 멈춤, 앉기 3.3초(내릴 땐 셋)
+RISE_D, HOLD_D, LOWER_D = 1.9, 0.7, 4.3      # 일어서기 1.9초(숙임 포함), 서서 끝까지 펴고 멈춤, 앉기 4.3초(내릴 땐 셋 + 앉은 뒤 천천히 세우기)
+PRE_F, HIP_F = 0.14, 0.50                     # 앉기 시간 나눔: 숙이며 무릎 굽힘 14% · 엉덩이 내려감 50% · 닿은 뒤 상체 세움 36%
+TOUCH_F = PRE_F + HIP_F                       # 엉덩이가 의자에 닿는 진행률(셋 세기는 여기서 끝)
 
 
 def lower_warp(x):
     """앉기 진행률(실측 곡선 위치). 실측 곡선은 0~0.38 숙이며 무릎 굽힘, 0.38~0.77 엉덩이가 내려감, 0.77~1 상체 세움.
-    엉덩이가 내려가는 구간을 앉기 시간의 64%로 늘리고, 의자에 닿을 때 속도가 0에 가깝게(털썩 없이, 내릴 땐 셋)."""
+    엉덩이가 내려가는 구간을 늘리고 의자에 닿을 때 속도가 0에 가깝게(털썩 없이, 내릴 땐 셋).
+    닿은 뒤 상체를 세우는 마지막 동작도 1.5초쯤 천천히(2026-12-16 사용자: "마지막 순간 동작이 너무 빠름")."""
     x = min(1.0, max(0.0, x))
-    if x < 0.18:
-        q = x / 0.18
-        return 0.38 * q * (1.5 - 0.5 * q)          # 끝 속도가 다음 구간 첫 속도와 같게
-    if x < 0.82:
-        y = (x - 0.18) / 0.64
+    if x < PRE_F:
+        q = x / PRE_F
+        return 0.38 * q * (1.5 - 0.5 * q)          # 끝 속도가 다음 구간 첫 속도와 비슷하게
+    if x < TOUCH_F:
+        y = (x - PRE_F) / HIP_F
         return 0.38 + 0.39 * (1 - (1 - y) ** 1.6)
-    y = (x - 0.82) / 0.18
+    y = (x - TOUCH_F) / (1 - TOUCH_F)
     return 0.77 + 0.23 * M.mj(y)
 
 
@@ -271,7 +274,7 @@ def build_timeline():
     # 첫 시연: '바닥을 밀어내듯'에 맞춰 일어서고, '둘. 앉을 땐 셋'에 맞춰 앉기 시작
     s06_at = 0.2 + d("s05") + 0.5
     T.append(seg("demo", s06_at + max(d("s06"), 3.8) + 1.0, [("s05", 0.2), ("s06", s06_at)],
-                 reps=[Rep(1.0, lower_at=s06_at + 0.75, lower=3.8)], arms="crossed", cam=(DEMO, DEMO), panel="demo"))
+                 reps=[Rep(1.0, lower_at=s06_at + 0.75, lower=4.9)], arms="crossed", cam=(DEMO, DEMO), panel="demo"))
     T.append(seg("ok", 0.3 + d("s07") + 0.5, [("s07", 0.3)], arms="crossed", cam=(DEMO, CLOSE), panel="ok"))
     for k, (line, arms) in enumerate((("s08", "two"), ("s09", "one"), ("s10", "crossed"))):
         rep = Rep(0.5 + (0.6 if k == 2 else 0.0))
@@ -298,7 +301,7 @@ def build_timeline():
     for k, (line, arms) in enumerate((("s18", "two"), ("s19", "one"), ("s20", "crossed"))):
         T.append(seg(f"next{k + 1}", 0.3 + d(line) + 0.6, [(line, 0.3)], arms=arms,
                      cam=((1.12, 600, 500), (1.16, 600, 505)), panel="next", step=k))
-    r4 = Rep(0.3 + d("s21") * 0.35, lower=4.6)
+    r4 = Rep(0.3 + d("s21") * 0.35, lower=5.9)
     T.append(seg("next4", max(0.3 + d("s21") + 0.5, r4.t3 + 0.6), [("s21", 0.3)], reps=[r4], arms="crossed",
                  cam=(DEMO, DEMO), panel="next", step=3, ncount=4))
     T.append(seg("next5", 0.3 + d("s22") + 0.4 + d("s23") + 1.2, [("s22", 0.3), ("s23", 0.3 + d("s22") + 0.4)],
@@ -712,7 +715,7 @@ def draw_panel(d, seg, lt, info, pts):
         d.text((cx, 605), "올릴 땐 하나", font=F(BHS, 56), fill=YELLOW if up_on else GRAY, anchor="mm")
         d.rounded_rectangle([PANEL[0] + 40, 670, PANEL[2] - 40, 780], 26, fill=GREEN if down_on else (243, 243, 243))
         d.text((PANEL[0] + 80, 725), "내릴 땐 셋", font=F(BHS, 56), fill=YELLOW if down_on else GRAY, anchor="lm")
-        k = int(info["u"] * 3) + 1 if down_on else 0
+        k = min(3, int(info["u"] / TOUCH_F * 3) + 1) if down_on else 0
         for i in range(3):
             x = PANEL[2] - 220 + i * 66
             on = i < k
@@ -813,7 +816,7 @@ def draw_scene_marks(d, seg, lt, info, pose, cam):
                 curved_arrow(d, (hp[0] + 10, hp[1] - 10), 120 * s * 2, 200, 120, a)
                 pill(d, (hp[0] - 120 * s * 2 - 40, hp[1] - 180 * s * 2), "엉덩이 뒤로", F(PX, 44), a=a, anchor="rm")
             nc = seg.get("ncount", 3)
-            k = min(nc, int(u * nc) + 1)
+            k = min(nc, int(u / TOUCH_F * nc) + 1)
             words = ["하나", "둘", "셋", "넷"][:nc]
             x0 = g["A"][0] + 360 * s
             y0 = g["floor"] - 1150 * s
