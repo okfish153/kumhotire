@@ -310,7 +310,7 @@ def draw_side(canvas, pose, ankle, scale):
     far = pose.get("far", near)
     crossed = pose.get("arms") == "crossed"
     fs = np.add(p["S"], (-6 * scale, -2 * scale))
-    if not crossed:
+    if not crossed and pose.get("far_vis", True):
         _arm(canvas, P, rest, meta, fs, far, scale, dark)
     _blit(canvas, P["foot"], None, p["A"], pose.get("foot", 0.0), scale)
     legs = np.zeros_like(canvas)
@@ -344,6 +344,13 @@ def draw_side(canvas, pose, ankle, scale):
         _over_with_shadow(canvas, arm, scale)
 
     else:
+        if pose.get("stub"):
+            # 한 손 짚기: 건너편 팔은 가슴 앞에 얹고(위팔은 몸 뒤라 안 보임) 아래팔 끝만 가슴 앞에 보인다
+            st = pose["stub"]
+            stub = np.zeros_like(canvas)
+            Es = np.add(p["S"], _vec(st["uarm"], math.dist(J["S"], J["E"]) * scale))
+            _blit(stub, P["sleeve"], None, Es, -(st["farm"] - rest["farm"]), scale)
+            _over_with_shadow(canvas, stub, scale)
         _arm(canvas, P, rest, meta, p["S"], near, scale)
     return p
 
