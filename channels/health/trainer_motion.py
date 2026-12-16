@@ -117,10 +117,12 @@ def sts_pose(t, arms="crossed", source="mocap"):
         # 시선: 실측 고개 움직임의 절반 + 앞을 보려는 보정
         pose["head"] = -0.4 * (total - 4) + 0.45 * m["head_m"]
     if arms == "crossed":
-        # 팔은 가슴에 붙어 상체와 함께 돈다: 위팔은 상체선 + 8°, 아래팔은 상체에 거의 직각(앞으로 수평)
+        # 팔은 가슴에 붙어 상체와 함께 돈다. 옆에서 본 팔짱: 팔꿈치가 몸 앞·명치 높이로 나오고(위팔 = 상체선 + 32°),
+        # 아래팔 묶음이 가슴 앞으로 살짝 올라간다(상체선 + 118°).
+        # 예전 값(+10°, +76°)은 똑바로 앉으면 팔꿈치가 옆구리에 붙고 소매가 허리 높이 몸통에 묻혀 '팔이 잘린' 듯 보였다(2026-12-16 사용자 지적)
         tot = pose["pelvis"] + pose.get("spine", 0)
         b = pose.get("breath", 0)
-        pose.update(arms="crossed", near=dict(uarm=tot + 10 + 0.6 * b, farm=tot + 76))
+        pose.update(arms="crossed", near=dict(uarm=tot + 32 + 0.6 * b, farm=tot + 118))
     return pose
 
 
