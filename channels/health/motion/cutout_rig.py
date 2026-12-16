@@ -1,0 +1,185 @@
+"""정면 2D 부위 분리(cut-out) 리그: 캐릭터 PNG 부위들을 뼈 각도대로 회전·배치.
+
+`cutout.py`가 motion_clean.json의 관절에서 뼈 각도를 구해 이 리그로 그린다.
+옆모습 트레이너 리그(`trainer_rig.py`, `assets/character/rig/side.json`)와는 별개의
+**설정 파일(rig.json) 방식**이라, 캐릭터가 바뀌어도 그림과 rig.json만 바꾸면 된다.
+
+rig.json 구조 (좌표는 각 부위 PNG의 픽셀 기준):
+{
+  "name": "trainer_front",
+  "height_ratio": 0.62,            # 캐릭터 전체 높이 / 캔버스 높이
+  "design_height": 1000,           # 부위 PNG를 그린 기준 전체 키(px)
+  "root_anchor": [0.5, 0.60],      # 캔버스에서 골반이 놓일 위치(비율)
+  "parts": {
+    "torso": {"image": "torso.png", "pivot": [80, 290], "parent": null,
+              "bone": "torso", "rest": -90, "z": 5},
+    "head":  {"image": "head.png", "pivot": [100, 200], "parent": "torso",
+              "attach": [80, 15], "bone": "head", "rest": 0, "z": 10,
+              "face": {"eyes": {"anchor": [100, 95], "open": "eyes_open.png", ...},
+                       "mouth": {"anchor": [100, 150], "closed": "mouth_closed.png", ...}}},
+    ...
+  }
+}
+- pivot: 이 부위가 회전하는 점 (부모에 붙는 관절)
+- attach: 부모 PNG 안에서 이 부위의 pivot이 붙을 위치
+- rest: 부위 PNG가 그려진 방향(pivot→끝)의 화면 각도. 아래로 늘어진 팔 = 90
+- contact_tip: (선택) 발바닥 끝점. rig에 "ground"(캔버스 높이 비율)가 있으면
+  이 점이 바닥선에 닿도록 캐릭터 전체 높이를 매 프레임 보정 (점프는 lift로 표현)
+"""
+import json
+import math
+import os
+
+from PIL import Image
+
+
+def _rot(vx, vy, deg):
+    """y-아래 좌표계에서 시계방향(화면상) deg만큼 회전."""
+    r = math.radians(deg)
+    c, s = math.cos(r), math.sin(r)
+    return vx * c - vy * s, vx * s + vy * c
+
+
+def paste_rgba(canvas, img, x, y):
+    """음수 좌표/캔버스 밖도 안전하게 알파 합성."""
+    x, y = int(round(x)), int(round(y))
+    W, H = canvas.size
+    w, h = img.size
+    sx0, sy0 = max(0, -x), max(0, -y)
+    sx1, sy1 = min(w, W - x), min(h, H - y)
+    if sx1 <= sx0 or sy1 <= sy0:
+        return
+    if (sx0, sy0, sx1, sy1) != (0, 0, w, h):
+        img = img.crop((sx0, sy0, sx1, sy1))
+    canvas.alpha_composite(img, (x + sx0, y + sy0))
+
+
+class Rig:
+    def __init__(self, rig_path, canvas_size=(1080, 1920)):
+        with open(rig_path, encoding="utf-8") as f:
+            self.cfg = json.load(f)
+        self.dir = os.path.dirname(os.path.abspath(rig_path))
+        self.canvas_size = canvas_size
+        W, H = canvas_size
+        design_h = self.cfg.get("design_height", 1000)
+        self.scale = H * self.cfg.get("height_ratio", 0.6) / design_h
+        self.parts = self.cfg["parts"]
+        self.order = sorted(self.parts, key=lambda n: self.parts[n].get("z", 0))
+        self.images = {}
+        for name, p in self.parts.items():
+            self.images[name] = self._load(p["image"])
+        self._face_cache = {}
+        roots = [n for n, p in self.parts.items() if not p.get("parent")]
+        if len(roots) != 1:
+            raise ValueError(f"루트 부위는 정확히 하나여야 합니다: {roots}")
+        self.root = roots[0]
+        # 몸통 길이(px, 스케일 적용) = 루트 pivot → 머리 attach 거리. 루트 이동량 환산용
+        head = next((p for p in self.parts.values() if p.get("bone") == "head"), None)
+        rp = self.parts[self.root]["pivot"]
+        if head:
+            self.torso_px = math.dist(rp, head["attach"]) * self.scale
+        else:
+            self.torso_px = 0.3 * design_h * self.scale
+
+    def _load(self, rel):
+        img = Image.open(os.path.join(self.dir, rel)).convert("RGBA")
+        return img
+
+    def _scaled(self, img):
+        if abs(self.scale - 1) < 1e-3:
+            return img
+        w, h = img.size
+        return img.resize((max(1, round(w * self.scale)), max(1, round(h * self.scale))),
+                          Image.LANCZOS)
+
+    def prepare(self):
+        """스케일 적용된 부위 이미지 캐시."""
+        self.scaled = {n: self._scaled(img) for n, img in self.images.items()}
+        return self
+
+    def _part_image(self, name, face):
+        p = self.parts[name]
+        fcfg = p.get("face")
+        if not fcfg or not face:
+            return self.scaled[name]
+        key = (name, face.get("eyes"), face.get("mouth"))
+        if key in self._face_cache:
+            return self._face_cache[key]
+        base = self.images[name].copy()
+        for slot in ("eyes", "mouth"):
+            sc = fcfg.get(slot)
+            if not sc:
+                continue
+            state = face.get(slot)
+            fname = sc.get(state) or sc.get("open") or sc.get("closed")
+            if not fname:
+                continue
+            spr = self._load(fname)
+            ax, ay = sc["anchor"]
+            paste_rgba(base, spr, ax - spr.width / 2, ay - spr.height / 2)
+        img = self._scaled(base)
+        self._face_cache[key] = img
+        return img
+
+    def render(self, pose, canvas):
+        """pose = {"angles": {bone: deg|None}, "root": (dx, dy), "face": {...}}"""
+        W, H = canvas.size
+        ax, ay = self.cfg.get("root_anchor", [0.5, 0.6])
+        rdx, rdy = pose.get("root", (0, 0))
+        rdx = max(-2.0, min(2.0, rdx))
+        rdy = max(-1.5, min(1.5, rdy))
+        root_xy = (ax * W + rdx * self.torso_px, ay * H + rdy * self.torso_px)
+
+        world = {}  # name -> (pivot_x, pivot_y, rotation_deg)
+
+        def solve(name):
+            if name in world:
+                return world[name]
+            p = self.parts[name]
+            ang = pose["angles"].get(p.get("bone")) if p.get("bone") else None
+            parent = p.get("parent")
+            if parent:
+                px, py, prot = solve(parent)
+                pp = self.parts[parent]
+                vx = (p["attach"][0] - pp["pivot"][0]) * self.scale
+                vy = (p["attach"][1] - pp["pivot"][1]) * self.scale
+                ox, oy = _rot(vx, vy, prot)
+                x, y = px + ox, py + oy
+                # 각도 정보가 없으면 부모 회전을 따라감(기본 자세 유지)
+                rot = prot if ang is None else ang - p.get("rest", 0)
+            else:
+                x, y = root_xy
+                rot = 0.0 if ang is None else ang - p.get("rest", 0)
+            world[name] = (x, y, rot)
+            return world[name]
+
+        for name in self.order:
+            solve(name)
+
+        # 발 접지: contact_tip이 있는 부위의 가장 낮은 끝점을 바닥선에 맞춤
+        ground = self.cfg.get("ground")
+        tips = []
+        for name, p in self.parts.items():
+            if "contact_tip" in p:
+                x, y, rot = world[name]
+                vx = (p["contact_tip"][0] - p["pivot"][0]) * self.scale
+                vy = (p["contact_tip"][1] - p["pivot"][1]) * self.scale
+                tips.append(y + _rot(vx, vy, rot)[1])
+        if ground is not None and tips:
+            target = ground * H - pose.get("lift", 0.0) * self.torso_px
+            dy = target - max(tips)
+            world = {n: (x, y + dy, r) for n, (x, y, r) in world.items()}
+
+        for name in self.order:
+            x, y, rot = world[name]
+            img = self._part_image(name, pose.get("face"))
+            w, h = img.size
+            piv = self.parts[name]["pivot"]
+            vx = piv[0] * self.scale - w / 2
+            vy = piv[1] * self.scale - h / 2
+            rimg = img.rotate(-rot, resample=Image.BICUBIC, expand=True)
+            rvx, rvy = _rot(vx, vy, rot)
+            px = rimg.width / 2 + rvx
+            py = rimg.height / 2 + rvy
+            paste_rgba(canvas, rimg, x - px, y - py)
+        return world

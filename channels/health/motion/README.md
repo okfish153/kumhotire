@@ -91,3 +91,30 @@ python3 -m motion.test_anatomy
 2. Flow 영상 자동 점검: Flow로 만든 F0~F6에 돌려 점검표 항목(무릎 방향·발 미끄러짐·관절 범위)을 숫자로
 3. 캐릭터 입히기: (가) `posemap.mp4` + 트레이너 기준 그림 → 포즈 기반 영상 생성 / (나) `motion_clean.json` 3D → BVH로 내보내 리깅된 3D 트레이너에 리타게팅
 4. 자동화: 판정이 '바로 사용'이면 다음 단계로, 아니면 검토 요청 (report.json의 `verdict`·`score`)
+
+## 표정 + 정면 캐릭터 (`face.py`, `cutout.py`) — 2026-12-16 추가
+
+검사기가 보정한 `motion_clean.json`을 받아 **표정이 바뀌는 정면 2D 캐릭터**로 그린다. 쇼츠(세로)와 롱폼(가로)을 같은 데이터로 따로 그린다. 기존 파일은 고치지 않고 새 파일만 더했다.
+
+```bash
+cd channels/health
+python3 -m motion.check_video 영상.mp4 output/motion/<이름> --no-video   # ① 관절 검사·보정 (기존)
+python3 -m motion.face 영상.mp4 output/motion/<이름>                     # ② 표정 (같은 영상은 다시 안 함)
+python3 -m motion.cutout output/motion/<이름>/motion_clean.json output/motion/<이름>/cutout.mp4 \
+        --face output/motion/<이름>/face.json                            # ③ 쇼츠 1080×1920
+#   롱폼: --size 1920x1080 / 배경 그림: --bg 그림.png / 발이 뜨는 동작: --jump
+python3 -m motion.test_cutout                                            # 시험
+```
+
+| 파일 | 하는 일 |
+|---|---|
+| `face.py` | MediaPipe Face Landmarker blendshape 52종 (로컬·무료). 관절의 코·어깨 위치로 얼굴 주변을 잘라 키워서 몸 전체가 나온 영상에서도 읽는다. 영상 sha256으로 재분석 방지 |
+| `cutout.py` | 뼈마다 화면 각도 → 캐릭터 부위 회전 (뼈 길이는 캐릭터 비율). 골반 이동은 몸통 길이 단위, 발은 바닥선 고정. 표정 수치 → 눈(뜸·반·감음)·입(다묾·벌림·크게·미소) 그림 교체. 얼굴을 못 읽은 프레임은 직전 표정 유지 |
+| `cutout_rig.py` | 설정 파일(rig.json) 방식 리그: 부위 PNG·회전점(pivot)·붙는 자리(attach)·그린 방향(rest)·발바닥 끝(contact_tip)·얼굴 그림 |
+| `cutout_placeholder.py` | 정면 임시 캐릭터 → `assets/character/rig/front_placeholder/` (채널 색: 짙은 초록 재킷·노란 테두리·검정 바지·흰 운동화) |
+| `test_cutout.py` | 합성 동작으로 뼈 각도 옮김(오차 0°)·발 바닥 고정(0px)·점프 옵션·표정 상태 확인 |
+
+- **점프는 기본으로 끔:** 노인 운동에는 발이 뜨는 동작이 없고, 카메라가 조금만 움직여도 발목이 올라간 것을 점프로 오해하기 때문이다 (시험 영상에서 실제로 발이 뜸 → 고침)
+- **트레이너 정면 그림이 나오면:** 같은 부위(몸통·머리·위팔·아래팔·허벅지·정강이 좌우, 눈 3종·입 4종)로 나눠 `assets/character/rig/trainer_front/`에 두고 `rig.json`의 좌표만 맞추면 `--rig`로 바로 쓴다
+- 옆모습 동작(의자 앉았다 일어나기)은 지금처럼 `trainer_rig.py`(옆모습 트레이너)가 맞다. 이 정면 리그는 균형 사다리·한 발 서기처럼 **정면으로 보여 줄 동작**용이다
+- 시험 (2026-12-16, 실제 사진으로 만든 영상 2개): 정면 상반신 사진 → 표정 90/90프레임 읽음, 미소(0.75) → 미소 입 그림, 팔짱 자세 옮김. 전신 사진(전사 자세) → 팔다리 각도 옮김. **실제로 움직이는 사람 영상으로는 아직 시험하지 않았다**

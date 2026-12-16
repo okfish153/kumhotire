@@ -1,0 +1,222 @@
+"""motion_clean.json (+ face.json) → 정면 2D 부위 캐릭터 영상 (쇼츠 1080×1920 / 롱폼 1920×1080).
+
+검사기(check_video)가 보정한 관절을 그대로 받아:
+  1. 뼈마다 화면 각도를 구해 캐릭터 부위를 그 각도로 돌린다 (뼈 길이는 캐릭터 고유 비율)
+  2. 골반 이동은 몸통 길이 단위로 옮기고, 발은 바닥선에 붙인다 (--jump일 때만 뜸)
+  3. face.json이 있으면 눈(뜸·반·감음)·입(다묾·벌림·크게·미소) 그림을 바꿔 끼운다
+
+캐릭터는 rig.json으로 정한다 (`cutout_rig.py` 설명, 예시 `assets/character/rig/front_placeholder/`).
+
+사용:
+  python3 -m motion.cutout 출력폴더/motion_clean.json output/motion/<이름>/cutout.mp4 \
+      [--face 출력폴더/face.json] [--rig rig.json] [--size 1080x1920] [--bg 배경.png]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import statistics
+import subprocess
+import time
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+from . import skeleton as S
+from .cutout_rig import Rig
+
+HERE = Path(__file__).resolve().parent
+DEFAULT_RIG = HERE.parent / "assets/character/rig/front_placeholder/rig.json"
+CREAM = (0xFF, 0xF8, 0xE7)
+
+# 뼈 이름 → (시작, 끝). "_l" = 인물(캐릭터) 왼쪽 = 정면에서 화면 오른쪽
+BONES = {
+    "torso": ("mid_hip", "mid_shoulder"),
+    "head": (S.R_EAR, S.L_EAR),
+    "upper_arm_l": (S.L_SHOULDER, S.L_ELBOW), "forearm_l": (S.L_ELBOW, S.L_WRIST),
+    "upper_arm_r": (S.R_SHOULDER, S.R_ELBOW), "forearm_r": (S.R_ELBOW, S.R_WRIST),
+    "thigh_l": (S.L_HIP, S.L_KNEE), "shin_l": (S.L_KNEE, S.L_ANKLE),
+    "thigh_r": (S.R_HIP, S.R_KNEE), "shin_r": (S.R_KNEE, S.R_ANKLE),
+}
+HEAD_TILT_LIMIT = 35.0
+
+
+def _wrap(a: float) -> float:
+    return (a + 180.0) % 360.0 - 180.0
+
+
+def _pt(p, key):
+    if key == "mid_hip":
+        a, b = p[S.L_HIP], p[S.R_HIP]
+    elif key == "mid_shoulder":
+        a, b = p[S.L_SHOULDER], p[S.R_SHOULDER]
+    else:
+        return p[key]
+    if a is None or b is None:
+        return None
+    return ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+
+
+def _ok(q) -> bool:
+    return q is not None and q[0] is not None and q[1] is not None
+
+
+def face_state(face: dict | None, prev: dict | None = None) -> dict:
+    """blendshape → 그림 상태. 얼굴을 못 읽은 프레임은 직전 상태 유지."""
+    if not face:
+        return prev or {"eyes": "open", "mouth": "closed"}
+    blink = (face.get("eyeBlinkLeft", 0) + face.get("eyeBlinkRight", 0)) / 2
+    jaw = face.get("jawOpen", 0)
+    smile = (face.get("mouthSmileLeft", 0) + face.get("mouthSmileRight", 0)) / 2
+    eyes = "closed" if blink > 0.55 else "half" if blink > 0.35 else "open"
+    mouth = ("wide" if jaw > 0.45 else "open" if jaw > 0.15
+             else "smile" if smile > 0.4 else "closed")
+    return {"eyes": eyes, "mouth": mouth}
+
+
+def track_from_clean(clean: dict, faces: dict | None = None, allow_jump: bool = False) -> list[dict]:
+    """motion_clean.json → 프레임마다 {angles, root, lift, face}.
+
+    angles: 뼈의 화면 각도(도, 0=오른쪽 90=아래). root: 골반 이동(몸통 길이 단위).
+    lift: 발이 바닥에서 뜬 높이(몸통 길이 단위). 검사기가 발 닿음으로 본 프레임은 0.
+    """
+    frames = clean["image_px"]
+    torso_lens, hips, lows = [], [], []
+    for p in frames:
+        if not p:
+            continue
+        h, s = _pt(p, "mid_hip"), _pt(p, "mid_shoulder")
+        if _ok(h) and _ok(s):
+            torso_lens.append(math.dist(h, s))
+            hips.append(h)
+        ys = [p[j][1] for j in (S.L_ANKLE, S.R_ANKLE) if _ok(p[j])]
+        if ys:
+            lows.append(max(ys))
+    torso = statistics.median(torso_lens) if torso_lens else clean["height"] * 0.25
+    base = ((statistics.median(x for x, _ in hips), statistics.median(y for _, y in hips))
+            if hips else (clean["width"] / 2, clean["height"] / 2))
+    lows.sort()
+    floor_y = lows[int(len(lows) * 0.8)] if lows else None
+
+    # 검사기의 발 닿음(뒤꿈치·발끝): 한 발이라도 닿아 있으면 뜬 게 아니다 (카메라 흔들림·줌을 점프로 오해하지 않게)
+    contacts = list((clean.get("contacts") or {}).values())
+
+    fl = (faces or {}).get("face") or []
+    out, last, prev_ang, fstate = [], {b: None for b in BONES}, {}, None
+    root, lift = (0.0, 0.0), 0.0
+    for i, p in enumerate(frames):
+        cur = dict(last)
+        if p:
+            for b, (s, e) in BONES.items():
+                a0, a1 = _pt(p, s), _pt(p, e)
+                if not (_ok(a0) and _ok(a1)) or (a0[0] == a1[0] and a0[1] == a1[1]):
+                    continue
+                a = math.degrees(math.atan2(a1[1] - a0[1], a1[0] - a0[0]))
+                if b == "head":
+                    a = max(-HEAD_TILT_LIMIT, min(HEAD_TILT_LIMIT, _wrap(a)))
+                if b in prev_ang:   # -179 → 181 점프 방지
+                    a = prev_ang[b] + _wrap(a - prev_ang[b])
+                prev_ang[b] = a
+                cur[b] = a
+            h = _pt(p, "mid_hip")
+            if _ok(h):
+                root = ((h[0] - base[0]) / torso, (h[1] - base[1]) / torso)
+            ys = [p[j][1] for j in (S.L_ANKLE, S.R_ANKLE) if _ok(p[j])]
+            grounded = any(c[i] for c in contacts if i < len(c))
+            if not allow_jump or grounded:   # 노인 운동에는 점프가 없어 기본은 항상 바닥에
+                lift = 0.0
+            elif ys and floor_y is not None:
+                lift = max(0.0, (floor_y - max(ys)) / torso)
+        last = cur
+        fstate = face_state(fl[i] if i < len(fl) else None, fstate)
+        out.append({"t": i / clean["fps"], "angles": cur, "root": root, "lift": lift, "face": fstate})
+    return out
+
+
+def sample(track: list[dict], t: float) -> dict:
+    """출력 fps가 원본과 다를 때 시각 t로 보간."""
+    if t <= track[0]["t"]:
+        return track[0]
+    if t >= track[-1]["t"]:
+        return track[-1]
+    lo, hi = 0, len(track) - 1
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        lo, hi = (mid, hi) if track[mid]["t"] <= t else (lo, mid)
+    a, b = track[lo], track[hi]
+    u = (t - a["t"]) / max(b["t"] - a["t"], 1e-9)
+    ang = {}
+    for k, va in a["angles"].items():
+        vb = b["angles"].get(k)
+        ang[k] = (vb if va is None else va) if (va is None or vb is None) else va + _wrap(vb - va) * u
+    lerp = lambda x, y: x + (y - x) * u
+    return {"t": t, "angles": ang, "root": (lerp(a["root"][0], b["root"][0]), lerp(a["root"][1], b["root"][1])),
+            "lift": lerp(a["lift"], b["lift"]), "face": a["face"] if u < 0.5 else b["face"]}
+
+
+def background(spec: str | None, size: tuple[int, int]) -> Image.Image:
+    W, H = size
+    if spec and Path(spec).exists():
+        bg = Image.open(spec).convert("RGB")
+        s = max(W / bg.width, H / bg.height)
+        bg = bg.resize((round(bg.width * s), round(bg.height * s)), Image.LANCZOS)
+        x, y = (bg.width - W) // 2, (bg.height - H) // 2
+        return bg.crop((x, y, x + W, y + H)).convert("RGBA")
+    bg = Image.new("RGBA", size, CREAM + (255,))   # 채널 바탕 크림
+    d = ImageDraw.Draw(bg)
+    d.line([(0, int(H * 0.875)), (W, int(H * 0.875))], fill=(200, 186, 160), width=max(2, H // 400))
+    return bg
+
+
+def render(clean_path: Path, out: Path, face_path: Path | None = None, rig_path: Path = DEFAULT_RIG,
+           size=(1080, 1920), fps: int = 30, bg: str | None = None, crf: int = 18,
+           allow_jump: bool = False) -> Path:
+    clean = json.loads(Path(clean_path).read_text(encoding="utf-8"))
+    faces = json.loads(Path(face_path).read_text(encoding="utf-8")) if face_path else None
+    track = track_from_clean(clean, faces, allow_jump)
+    if not track:
+        raise SystemExit("동작 프레임이 없습니다")
+    if not Path(rig_path).exists() and Path(rig_path) == DEFAULT_RIG:
+        from .cutout_placeholder import make
+        make(DEFAULT_RIG.parent)
+    rig = Rig(str(rig_path), size).prepare()
+    base = background(bg, size)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    W, H = size
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
+           "-s", f"{W}x{H}", "-r", str(fps), "-i", "-",
+           "-c:v", "libx264", "-preset", "veryfast", "-crf", str(crf),
+           "-profile:v", "high", "-level", "4.1", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out)]
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    n = max(1, round(len(track) / clean["fps"] * fps))
+    t0 = time.time()
+    for i in range(n):
+        canvas = base.copy()
+        rig.render(sample(track, i / fps), canvas)
+        proc.stdin.write(canvas.convert("RGB").tobytes())
+    proc.stdin.close()
+    if proc.wait() != 0:
+        raise SystemExit("ffmpeg 인코딩 실패")
+    print(f"{n}프레임 ({n / fps:.1f}초) {time.time() - t0:.1f}초 걸림 → {out}")
+    return out
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="motion_clean.json → 정면 2D 캐릭터 영상")
+    ap.add_argument("clean", type=Path)
+    ap.add_argument("out", type=Path)
+    ap.add_argument("--face", type=Path, help="motion.face 결과 face.json")
+    ap.add_argument("--rig", type=Path, default=DEFAULT_RIG)
+    ap.add_argument("--size", default="1080x1920", help="쇼츠 1080x1920 / 롱폼 1920x1080")
+    ap.add_argument("--fps", type=int, default=30)
+    ap.add_argument("--bg", help="배경 그림 (없으면 채널 크림 바탕)")
+    ap.add_argument("--jump", action="store_true", help="발이 뜨는 동작 표현 (기본: 항상 바닥에 붙임)")
+    a = ap.parse_args()
+    w, h = (int(v) for v in a.size.lower().split("x"))
+    render(a.clean, a.out, a.face, a.rig, (w, h), a.fps, a.bg, allow_jump=a.jump)
+
+
+if __name__ == "__main__":
+    main()
