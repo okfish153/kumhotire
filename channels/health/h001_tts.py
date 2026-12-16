@@ -126,6 +126,8 @@ def main():
     for no, text in lines():
         if want and no not in want:
             continue
+        if text.startswith("〔"):      # 영상 자리표시(예: 77 따라하기 수업판) — 목소리는 그 영상에서
+            continue
         sp = speak_text(text)
         cs = count_seq(sp)
         if cs and cs[1] >= 5:

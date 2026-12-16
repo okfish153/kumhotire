@@ -798,18 +798,59 @@ def sc_close(im, d, t, info):
         text_c(d, (700, 560), "끝까지 함께해 주셔서 고맙습니다", F(PX, 54), fill=WHITE)
 
 
+_VLEN = {}
+
+
+class _VideoReader:
+    """미리 만든 영상(따라하기 수업판)을 프레임 순서대로 읽는다. 조각 렌더마다 따로 열리고, 건너뛰면 그 자리부터 다시 연다."""
+
+    def __init__(self):
+        self.path, self.proc, self.next, self.last = None, None, -1, None
+
+    def get(self, path, idx):
+        if path not in _VLEN:
+            _VLEN[path] = int(subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_packets",
+                                                       "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0",
+                                                       path]).decode().strip())
+        idx = min(idx, _VLEN[path] - 1)          # 영상 끝을 넘으면 마지막 장면
+        if idx == self.next - 1 and self.last is not None and path == self.path:
+            return self.last
+        if path != self.path or self.proc is None or idx != self.next:
+            if self.proc:
+                self.proc.kill()
+            self.path = path
+            self.proc = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", f"{idx / FPS:.4f}", "-i", path,
+                                          "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-"],
+                                         stdout=subprocess.PIPE)
+            self.next = idx
+        raw = self.proc.stdout.read(W * H * 3)
+        if len(raw) == W * H * 3:
+            self.last = Image.frombytes("RGB", (W, H), raw)
+            self.next += 1
+        return self.last if self.last is not None else canvas()
+
+
+_VR = _VideoReader()
+
+
+def sc_video(im, d, t, info):
+    """대본의 〔…영상〕 자리: 그 영상의 화면을 그대로(자막·안전 띠도 영상 안에 있음)."""
+    path = os.path.join(HERE, info["meta"]["video"])
+    im.paste(_VR.get(path, max(0, int(round(info["lt"] * FPS)))))
+
+
 # (첫 문장, 마지막 문장, 장면 함수, 장면 이름) — 문장 번호는 대본 순서
 SCENES = [
     ("1", "4", sc_hook), ("5", "5", sc_cdc), ("6", "8", sc_promise),
     ("9", "22", sc_story), ("23", "31", sc_metaphor), ("32", "36", sc_stats),
     ("37", "41", sc_cycle), ("42", "47", sc_evidence), ("48", "52", sc_check),
     ("53", "63", sc_challenge), ("64", "73", sc_ladder), ("74", "76", sc_ads),
-    ("77", "86-1", sc_chair), ("87", "89", sc_today), ("90", "96", sc_ending),
+    ("77", "77", sc_video), ("85", "86", sc_chair), ("87", "89", sc_today), ("90", "96", sc_ending),
     ("97", "100", sc_summary), ("101", "101", sc_notice), ("102", "104", sc_comment),
     ("105", "107", sc_close),
 ]
-SAFETY_FROM, SAFETY_TO = "53", "86-1"
-BLOCK_ENDS = {"8", "22", "31", "47", "52", "63", "86-1", "96"}
+SAFETY_FROM, SAFETY_TO = "53", "86"
+BLOCK_ENDS = {"8", "22", "31", "47", "52", "63", "86", "96"}
 
 
 # ───────────────────────── 시간표 ─────────────────────────
@@ -942,6 +983,8 @@ def frame_at(t):
                    {"line": p["no"], "lt": t - p["start"], "meta": p["meta"]})
         im = Image.blend(prev, im, lt / 0.18)
     d = ImageDraw.Draw(im)
+    if "video" in x["meta"]:          # 영상 자리는 영상 안에 자막·안전 띠가 이미 있음
+        return im
     if x["safety"]:
         draw_safety(d)
     if lt <= x["dur"] + 0.25:

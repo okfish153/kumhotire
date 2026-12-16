@@ -975,6 +975,23 @@ def render(out=None, t0=0.0, t1=None):
     print(f"{out}  {TOTAL:.1f}초  렌더 {time.time() - t_start:.0f}초")
 
 
+def export_long():
+    """H001 롱폼(h001_fall.py)의 77번 자리에 넣기: 영상 소리를 line_77.wav로, 길이·영상 경로를 timing.json에."""
+    vid = os.path.join(OUT, "h001_sts_lesson.mp4")
+    vdir = os.path.join(HERE, "assets", "voice", "h001")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", vid, "-vn", "-ac", "1", "-ar", str(TTS.SR),
+                    os.path.join(vdir, "line_77.wav")], check=True)
+    mp = os.path.join(vdir, "timing.json")
+    meta = json.load(open(mp, encoding="utf-8"))
+    for k in ("78", "79", "79-1", "80", "81", "82", "83", "84", "86-1"):
+        meta.pop(k, None)
+    d = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                       "-of", "csv=p=0", vid]).decode())
+    meta["77"] = {"dur": round(d, 3), "text": "〔따라하기 수업판 영상〕 [F6][F11]", "video": "output/h001_sts_lesson.mp4"}
+    json.dump(meta, open(mp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("77", meta["77"])
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "render"
     if cmd == "tts":
@@ -986,3 +1003,5 @@ if __name__ == "__main__":
             print(r)
     elif cmd == "render":
         render()
+    elif cmd == "export_long":
+        export_long()
