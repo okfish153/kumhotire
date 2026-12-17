@@ -103,6 +103,8 @@ def track_from_clean(clean: dict, faces: dict | None = None, allow_jump: bool = 
     # 검사기의 발 닿음(뒤꿈치·발끝): 한 발이라도 닿아 있으면 뜬 게 아니다 (카메라 흔들림·줌을 점프로 오해하지 않게)
     contacts = list((clean.get("contacts") or {}).values())
 
+    stretch_all = clean.get("bone_stretch") or {}   # motion_engine.project가 넣는 원근 줄임 비율
+
     fl = (faces or {}).get("face") or []
     out, last, prev_ang, fstate = [], {b: None for b in BONES}, {}, None
     root, lift = (0.0, 0.0), 0.0
@@ -114,6 +116,17 @@ def track_from_clean(clean: dict, faces: dict | None = None, allow_jump: bool = 
                 if not (_ok(a0) and _ok(a1)) or (a0[0] == a1[0] and a0[1] == a1[1]):
                     continue
                 a = math.degrees(math.atan2(a1[1] - a0[1], a1[0] - a0[0]))
+                if b == "head":
+                    # 옆모습처럼 두 귀가 겹쳐 보이면 귀 선은 의미가 없다 → 목에서 코 방향(위 = -90°)으로
+                    sh_l, sh_r, nose = p[S.L_SHOULDER], p[S.R_SHOULDER], p[S.NOSE]
+                    if all(_ok(q) for q in (sh_l, sh_r, nose)):
+                        neck = ((sh_l[0] + sh_r[0]) / 2, (sh_l[1] + sh_r[1]) / 2)
+                        ear_span = math.dist(a0, a1)
+                        if ear_span < 0.25 * max(math.dist(neck, nose), 1e-6):
+                            a = math.degrees(math.atan2(nose[1] - neck[1], nose[0] - neck[0])) + 90.0
+                            a = _wrap(a)
+                            if abs(a) > 90:      # 코가 목보다 아래로 보이면(숙임) 반대쪽 해석
+                                a = _wrap(a + 180)
                 if b == "head":
                     a = max(-HEAD_TILT_LIMIT, min(HEAD_TILT_LIMIT, _wrap(a)))
                 if b in prev_ang:   # -179 → 181 점프 방지
@@ -131,7 +144,9 @@ def track_from_clean(clean: dict, faces: dict | None = None, allow_jump: bool = 
                 lift = max(0.0, (floor_y - max(ys)) / torso)
         last = cur
         fstate = face_state(fl[i] if i < len(fl) else None, fstate)
-        out.append({"t": i / clean["fps"], "angles": cur, "root": root, "lift": lift, "face": fstate})
+        st = {b: v[i] for b, v in stretch_all.items() if i < len(v)}
+        out.append({"t": i / clean["fps"], "angles": cur, "root": root, "lift": lift, "face": fstate,
+                    "stretch": st})
     return out
 
 
@@ -152,8 +167,9 @@ def sample(track: list[dict], t: float) -> dict:
         vb = b["angles"].get(k)
         ang[k] = (vb if va is None else va) if (va is None or vb is None) else va + _wrap(vb - va) * u
     lerp = lambda x, y: x + (y - x) * u
+    st = {k: lerp(v, b.get("stretch", {}).get(k, v)) for k, v in a.get("stretch", {}).items()}
     return {"t": t, "angles": ang, "root": (lerp(a["root"][0], b["root"][0]), lerp(a["root"][1], b["root"][1])),
-            "lift": lerp(a["lift"], b["lift"]), "face": a["face"] if u < 0.5 else b["face"]}
+            "lift": lerp(a["lift"], b["lift"]), "face": a["face"] if u < 0.5 else b["face"], "stretch": st}
 
 
 def background(spec: str | None, size: tuple[int, int]) -> Image.Image:

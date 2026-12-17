@@ -131,6 +131,17 @@ class Rig:
         root_xy = (ax * W + rdx * self.torso_px, ay * H + rdy * self.torso_px)
 
         world = {}  # name -> (pivot_x, pivot_y, rotation_deg)
+        stretch = pose.get("stretch") or {}
+
+        def sy_of(name):
+            """원근 줄임 비율 (세로로 그린 팔다리·몸통만). 0.3~1.0으로 묶고 0.05 단위로 맞춤(그림 캐시용)."""
+            p = self.parts[name]
+            if abs(abs(p.get("rest", 0)) - 90) > 1e-6:
+                return 1.0
+            s_ = stretch.get(p.get("bone"))
+            if s_ is None:
+                return 1.0
+            return round(max(0.3, min(1.0, s_)) * 20) / 20
 
         def solve(name):
             if name in world:
@@ -142,7 +153,7 @@ class Rig:
                 px, py, prot = solve(parent)
                 pp = self.parts[parent]
                 vx = (p["attach"][0] - pp["pivot"][0]) * self.scale
-                vy = (p["attach"][1] - pp["pivot"][1]) * self.scale
+                vy = (p["attach"][1] - pp["pivot"][1]) * self.scale * sy_of(parent)
                 ox, oy = _rot(vx, vy, prot)
                 x, y = px + ox, py + oy
                 # 각도 정보가 없으면 부모 회전을 따라감(기본 자세 유지)
@@ -163,7 +174,7 @@ class Rig:
             if "contact_tip" in p:
                 x, y, rot = world[name]
                 vx = (p["contact_tip"][0] - p["pivot"][0]) * self.scale
-                vy = (p["contact_tip"][1] - p["pivot"][1]) * self.scale
+                vy = (p["contact_tip"][1] - p["pivot"][1]) * self.scale * sy_of(name)
                 tips.append(y + _rot(vx, vy, rot)[1])
         if ground is not None and tips:
             target = ground * H - pose.get("lift", 0.0) * self.torso_px
@@ -173,10 +184,17 @@ class Rig:
         for name in self.order:
             x, y, rot = world[name]
             img = self._part_image(name, pose.get("face"))
+            sy = sy_of(name)
+            if sy != 1.0:
+                key = (name, id(img), sy)
+                if key not in self._face_cache:
+                    self._face_cache[key] = img.resize((img.width, max(1, round(img.height * sy))),
+                                                       Image.LANCZOS)
+                img = self._face_cache[key]
             w, h = img.size
             piv = self.parts[name]["pivot"]
             vx = piv[0] * self.scale - w / 2
-            vy = piv[1] * self.scale - h / 2
+            vy = piv[1] * self.scale * sy - h / 2
             rimg = img.rotate(-rot, resample=Image.BICUBIC, expand=True)
             rvx, rvy = _rot(vx, vy, rot)
             px = rimg.width / 2 + rvx
