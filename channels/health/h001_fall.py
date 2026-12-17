@@ -769,6 +769,17 @@ def sc_notice(im, d, t, info):
     text_c(d, (960, 540), "지병이 있거나 약을 드시는 분은 꼭 담당 의사와 상의하세요.", F(PX, 48))
 
 
+def sc_comment(im, d, t, info):
+    """숫자 댓글 요청(102~103). '모아서 다음 영상 첫머리에' 약속(옛 104)은 2026-12-16 사용자 요청으로 뺌."""
+    no = int(info["line"])
+    title_bar(d, "댓글에 숫자 하나")
+    d.rounded_rectangle([260, 220, 1660, 560], 40, fill=WHITE, outline=INK, width=6)
+    d.ellipse([310, 290, 450, 430], fill=(200, 200, 200))
+    text_c(d, (520, 330), "일자로 서기", F(PX, 56), anchor="lm")
+    sample = {102: "10", 103: "7 (2칸)"}.get(no, "10")
+    text_c(d, (520, 440), f"{sample} 초", F(BHS, 110), fill=RED, anchor="lm")
+
+
 def sc_close(im, d, t, info):
     no = int(info["line"])
     if no == 105:
@@ -838,7 +849,8 @@ SCENES = [
     ("37", "41", sc_cycle), ("42", "47", sc_evidence), ("48", "52", sc_check),
     ("53", "63", sc_challenge), ("64", "64", sc_ladder), ("65", "65", sc_video), ("74", "76", sc_ads),
     ("77", "77", sc_video), ("85", "86", sc_chair), ("87", "89", sc_today), ("90", "96", sc_ending),
-    ("97", "100", sc_summary), ("101", "101", sc_notice), ("105", "107", sc_close),
+    ("97", "100", sc_summary), ("101", "101", sc_notice), ("102", "103", sc_comment),
+    ("105", "107", sc_close),
 ]
 SAFETY_FROM, SAFETY_TO = "53", "86"
 BLOCK_ENDS = {"8", "22", "31", "47", "52", "63", "86", "96"}

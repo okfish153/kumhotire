@@ -9,7 +9,7 @@
 
 - **한 줄:** 시니어가 믿고 있던 건강 통념을 연구 근거로 뒤집고, 오늘 바로 해 볼 수 있는 돈 안 드는 실천 3가지를 알려 주는 롱폼 중심 채널
 - **차별점 (2026-12-08):** 설명만 하지 않고 **생활체육 따라하기**를 넣는다. 한 편에 **핵심 동작 1~2개만**, 단순하고 쉽게, 놀이처럼(광고 시간·손주 대결·달력 기록). 사용자가 실제로 한 동작을 찍어 캐릭터를 입힌다(모션 캡처, 방식 A). 따라하기는 롱폼 B6에 넣고 동작 하나씩 쇼츠로도 쓴다
-- **참여형 (2026-12-08):** 보고 끝나는 영상이 아니라 **재 보고 → 따라 하고 → 기록하고 → 다시 오는** 영상. 도전 질문, 3단계 해법, 재미 장치, 기록, 댓글 숫자 모아 보여 주기 (`docs/topic_pipeline.md` 4단계)
+- **참여형 (2026-12-08):** 보고 끝나는 영상이 아니라 **재 보고 → 따라 하고 → 기록하고 → 다시 오는** 영상. 도전 질문, 3단계 해법, 재미 장치, 기록, 숫자 댓글 남기기 (`docs/topic_pipeline.md` 4단계). **댓글 숫자를 모아 다음 편 첫머리에 보여 드린다는 약속은 하지 않는다** (2026-12-17 사용자)
 - **채널 원칙 (2026-12-12):** 다섯 기둥 = ① 세 전문 관점(노인운동·운동처방·헬스케어)이 뼈대 ② 의학·연구·기관·기사로 근거 ③ 시청자 중심(잘 보고·잘 이해하고·실천하게, 댓글 분석 근거) ④ 재미(2~3분마다 웃음 하나) ⑤ 화면 형식(따라하기마다 '안전하게·얼마나·습관으로' 세 칸). 기획·대본은 `docs/channel_principles.md`를 따르고 **통합 검토표 29항목**으로 점검한다
 - **주 시청자:** 60~70대, 그리고 부모님 건강을 챙기는 40~50대 자녀
 - **기준 채널:** 「어르신 건강밥상」(@neww-j1t). 성공 요인은 그대로 가져오고 표현·디자인·캐릭터는 새로 만든다 (영상 문장·그림 복제 금지)
@@ -101,7 +101,7 @@
 | 드라이브 최상위 | 「건강을 읽는 시간」 1W6E-kgWrfFclJkzp69qbNtHteDEJyKoG |
 | 드라이브 하위 | 00_채널 기본 1fGcq4GtkAIEVoQGDH42aPzOs28aeghuO · 01_캐릭터 1714p1B3Tomq8lp6JXbZZ3_eUNWHXjVTh · 03_에피소드 1jnxI2M4ttJG2cMdkRXPayCctgHsxlq9t · 04_완성 영상 모음 1Qs9G6NlOT4leIBvbaiBY-gn1aPvpD5dY · 05_롱폼·블로그 1Yfy9wEgawcJXgQsiobE2jlK8Dpa6J4ds · 99_자료 출처 1abMkabYEKhQwnBvjW6rQ88tCNlWZDKgl |
 | 주제 브리핑 | 예약 작업 「[건강] 건강 주간 주제 브리핑」 trig_01JJLJd44AHSY94HKMJs5MNy (매주 토요일 5:17, 휴대폰 푸시. 재료(이슈·계절·다른 채널) + 참여 설계까지 넣은 기획안 3개 + 추천 1개(12/16 이상). 드라이브 도구 없이 저장소·웹 검색만 씀) |
-| H001 겨울 낙상 | 03_에피소드/H001_겨울낙상 1hDtrC_GSgINyZSHcwtH29o0YL-YCkuO5 · 촬영 원본(나만 보기) 16dTYK1AeiLkQr_ppkAWby8gx4DVFgCQv · 대본 `docs/h001_fall_script.md` · 1차판 영상 `output/h001_fall_long.mp4`(15:10 = 1차판 + 65번 자리에 일자로 서기 수업판·77번 자리에 의자 수업판 영상, `h001_fall.py`, 음성 `h001_tts.py`. 대본의 〔…영상〕 줄은 `sc_video`가 그 영상을 그대로 넣음) · 업로드 글 `docs/h001_fall_upload.md` = 드라이브 문서 1qx00Zayq05sSSRckBpg77vFzkchC9wGRjrK9vcKFXYs · 썸네일 A 19pQQq5jHFS-2l6jBIl4VLqdfKxD6J8Dq, B 1pkGh1dwQqf9KM_DpN7_a1InKtKGnCb0r. 영상 파일(55MB)은 연결 도구 한도(10MB) 때문에 드라이브에 직접 올려야 함 |
+| H001 겨울 낙상 | 03_에피소드/H001_겨울낙상 1hDtrC_GSgINyZSHcwtH29o0YL-YCkuO5 · 촬영 원본(나만 보기) 16dTYK1AeiLkQr_ppkAWby8gx4DVFgCQv · 대본 `docs/h001_fall_script.md` · 1차판 영상 `output/h001_fall_long.mp4`(15:26 = 1차판 + 65번 자리에 일자로 서기 수업판·77번 자리에 의자 수업판 영상, `h001_fall.py`, 음성 `h001_tts.py`. 대본의 〔…영상〕 줄은 `sc_video`가 그 영상을 그대로 넣음) · 업로드 글 `docs/h001_fall_upload.md` = 드라이브 문서 1qx00Zayq05sSSRckBpg77vFzkchC9wGRjrK9vcKFXYs · 썸네일 A 19pQQq5jHFS-2l6jBIl4VLqdfKxD6J8Dq, B 1pkGh1dwQqf9KM_DpN7_a1InKtKGnCb0r. 영상 파일(55MB)은 연결 도구 한도(10MB) 때문에 드라이브에 직접 올려야 함 |
 | H001 2차판 운동 동작 | 실측 모션 캡처(CMU mocap.cs.cmu.edu) → `mocap_cmu.py` → `mocap_sts_build.py` → `docs/motion_library/mocap/cmu/sts_*.json` → `trainer_motion.py`(움직임) + `trainer_rig.py`(부위별 2D 리그) → `exercise_scene.py`(30fps·모션 블러). 검수 `docs/motion_library/mocap/critic_strip.py`. 미리보기 `output/h001_sts_mocap_preview.mp4`. **따라하기 수업판** `h001_sts_lesson.py` → `output/h001_sts_lesson.mp4`(준비·첫 시연·단계·같이 5번·주의·세 칸, 정리 `docs/h001_sts_lesson.md`) · 일자로 서기 `h001_tandem_lesson.py` → `output/h001_tandem_lesson.mp4`(건너편 다리·발 돋보기·같이 10초 두 번, 정리 `docs/h001_tandem_lesson.md`). 진행 상태·남은 일은 `HANDOFF.md` 0번 |
 | H002 만 보 | 03_에피소드/H002_만보 1f7aIvVPkMw9VDQeyBIFXD_sLaUyZ9_Sg · 촬영 원본 1hWYUBkMynV_AxHBBJZ1U4R2j9cRuIkKm · 대본 `docs/h002_steps_script.md` |
 
