@@ -128,7 +128,7 @@ def main():
         print(f"2. BVH 왕복: 통과 (평균 {err:.2f}cm)")
     # 3. 잡음 없는 영상 관절 → 3D 복원 (화면 좌표 + 3D 모양 → 이동 경로·중력·바닥)
     for yaw in (0, 30, 80):
-        est = from_mediapipe(fake_mediapipe(gt, yaw))
+        est = from_mediapipe(fake_mediapipe(gt, yaw), lifter=False)
         r = compare(gt, est)
         assert r["mpjpe_global_cm"] < 3.0 and r["flex_rmse_mean_deg"] < 3.0, (yaw, r)
         print(f"3. 3D 복원 (카메라 {yaw}°): 통과 (전체 {r['mpjpe_global_cm']:.2f}cm, "
@@ -142,6 +142,16 @@ def main():
         st = np.concatenate([np.asarray(v) for v in c["bone_stretch"].values()])
         assert st.min() >= 0 and st.max() <= 1.2
     print("4. 다른 방향 투영 (0·35·90·180°): 통과")
+    # 5. 학습 모델(2D만 보고 3D): 잡음 없는 2D에서 몸 모양·경로가 맞는지
+    from . import lift as LF
+    if LF.available():
+        for yaw in (0, 30, 80, 150):
+            r = compare(gt, from_mediapipe(fake_mediapipe(gt, yaw)))
+            assert r["mpjpe_global_cm"] < 12.0 and r["flex_rmse_mean_deg"] < 20.0, (yaw, r)  # 합성 걷기는 실제 동작이 아니라 느슨하게 (정확도는 bench)
+            print(f"5. 학습 모델 (카메라 {yaw}°): 통과 (전체 {r['mpjpe_global_cm']:.2f}cm, 자세 {r['pa_mpjpe_cm']:.2f}cm, "
+                  f"경로 {r['root_cm']:.2f}cm, 굽힘 {r['flex_rmse_mean_deg']:.2f}°)")
+    else:
+        print("5. 학습 모델: 건너뜀 (torch 또는 lift/lifter.pt 없음)")
     print("모두 통과")
 
 

@@ -52,11 +52,17 @@ def run(video: str, gt_path: str, models=("full",), out: str | None = None) -> d
         px = np.array([[q[:2] for q in fr] if fr else [[np.nan, np.nan]] * 33 for fr in raw["image"]],
                       dtype=float) * [raw["width"], raw["height"]]
         cam = track_camera(video, px)
-        results[f"{mdl} 기본"] = compare(gt, from_mediapipe(raw, None))
-        results[f"{mdl} +카메라보정"] = compare(gt, from_mediapipe(raw, camera_track=cam))
+        results[f"{mdl} 기본"] = compare(gt, from_mediapipe(raw, None, lifter=False))
+        results[f"{mdl} +카메라보정"] = compare(gt, from_mediapipe(raw, camera_track=cam, lifter=False))
         clean = anatomy_clean(raw)
         if clean is not None:
-            results[f"{mdl} +검사기+카메라보정"] = compare(gt, from_mediapipe(clean, camera_track=cam))
+            results[f"{mdl} +검사기+카메라보정"] = compare(gt, from_mediapipe(clean, camera_track=cam, lifter=False))
+        from .. import lift as LF
+        if LF.available():
+            results[f"{mdl} 학습"] = compare(gt, from_mediapipe(raw, None))
+            results[f"{mdl} 학습+카메라보정"] = compare(gt, from_mediapipe(raw, camera_track=cam))
+            if clean is not None:
+                results[f"{mdl} 학습+검사기+카메라보정"] = compare(gt, from_mediapipe(clean, camera_track=cam))
     print(table(results))
     if out:
         Path(out).write_text(json.dumps(results, ensure_ascii=False, indent=1))

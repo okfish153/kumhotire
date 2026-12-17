@@ -107,11 +107,15 @@ def _fk(bones, hier, frame):
     return pos
 
 
-def from_cmu(asf: str, amc: str, fps: float = 120.0, start: float = 0.0, end: float | None = None) -> Motion3D:
+def from_cmu(asf: str, amc: str, fps: float = 120.0, start: float = 0.0, end: float | None = None,
+             stride: int = 1) -> Motion3D:
+    """stride: n프레임마다 하나 (120fps에서 4 → 30fps, 학습 자료 만들 때 빠름)"""
     bones, hier, unit = _parse_asf(asf)
     frames = _parse_amc(amc)
     a = int(start * fps)
     b = len(frames) if end is None else int(end * fps)
+    frames = frames[:b][a::stride]
+    a, b, fps = 0, len(frames), fps / stride
     scale = (1.0 / unit) * 0.0254          # CMU 길이 단위 → 미터
     P = np.zeros((b - a, len(JOINTS), 3))
     for k, fr in enumerate(frames[a:b]):
@@ -238,8 +242,12 @@ def _rot_between(a: np.ndarray, b: np.ndarray) -> np.ndarray:
 
 
 def from_mediapipe(m: dict, video: str | None = None, hfov_deg: float = 66.0,
-                   depth_smooth_sec: float = 0.5, camera_track: dict | None = None) -> Motion3D:
+                   depth_smooth_sec: float = 0.5, camera_track: dict | None = None,
+                   refine: bool = False, lifter: str | bool = "auto") -> Motion3D:
     """MediaPipe 결과(dict) → Motion3D.
+
+    lifter: "auto" = 학습 모델(lift/lifter.pt)이 있으면 그걸로 3D 모양을 정함(깊이가 훨씬 정확), False = MediaPipe 3D
+    refine: MediaPipe 3D를 뼈 길이로 다듬기 (실험, 벤치마크에서 효과 없음)
 
     m: 검사기 motion_clean.json (image_px 픽셀, world_m 미터 y아래) 또는 motion_raw.json (image 0~1, world)
     """
@@ -262,16 +270,39 @@ def from_mediapipe(m: dict, video: str | None = None, hfov_deg: float = 66.0,
     cam = camera_track
     if cam is None and video:
         cam = C.track_camera(video, px, hfov_deg, max_frames=n)
+    fs = np.full(n, K[0, 0])
+    if cam is not None:
+        m_ = min(n, len(cam["f"]))
+        fs[:m_] = cam["f"][:m_]
+    use_lift = False
+    if lifter:
+        from . import lift as LF
+        use_lift = LF.available() if lifter == "auto" else True
+    if use_lift:                                     # 학습 모델: 2D 시퀀스 → 3D 모양 (표준 25관절)
+        px_j, vis_j = mp33_to_joints(px), mp33_to_joints(vis[..., None])[..., 0]
+        for k in ("spine", "chest", "head", "head_top", "nose", "l_hand", "r_hand"):  # 정의가 다른 점은 이동량 계산에서 뺌
+            vis_j[:, J[k]] = 0
+        wj = mp33_to_joints(world)
+        torso = float(np.nanmedian(np.linalg.norm(wj[:, J["neck"]] - (wj[:, J["l_hip"]] + wj[:, J["r_hip"]]) / 2, axis=-1)))
+        shape, root = LF.lift(px_j, fs, (K[0, 2], K[1, 2]), torso_m=torso if 0.3 < torso < 0.8 else 0.5)
+    else:
+        px_j, vis_j, shape, root = px, vis, world, None
     T = np.zeros((n, 3))
-    for i in range(n):
+    for i in range(n if root is None else 0):        # 모델이 엉덩이 깊이를 주면 그대로 씀
         Ki = K.copy()
-        if cam is not None and i < len(cam["f"]):
-            Ki[0, 0] = Ki[1, 1] = cam["f"][i]
-        T[i] = solve_translation(world[i], px[i], Ki, np.clip(vis[i], 0.05, 1))
+        Ki[0, 0] = Ki[1, 1] = fs[i]
+        T[i] = solve_translation(shape[i], px_j[i], Ki, np.clip(vis_j[i], 0.0 if use_lift else 0.05, 1))
+    if root is not None:
+        T = root
     T = _fill_nan(T)
     T[:, 2] = _smooth(T[:, 2], max(1, int(depth_smooth_sec * fps)) | 1)  # 깊이는 흔들림이 커서 더 다듬음
     T[:, :2] = _smooth(T[:, :2], 3)
-    Pc = world + T[:, None, :]                       # 카메라 t 좌표 (OpenCV)
+    if root is not None:                             # 화면 위치는 정확하므로 다듬은 깊이로 다시 계산
+        T[:, :2] = _smooth(root[:, :2] / root[:, 2:3], 3) * T[:, 2:3]
+    Pc = shape + T[:, None, :]                       # 카메라 t 좌표 (OpenCV)
+    if refine and not use_lift:                      # 화면 위치 + 뼈 길이로 깊이 다듬기
+        from .refine import bone_lengths, refine_depth
+        Pc = refine_depth(Pc, px, fs, (K[0, 2], K[1, 2]), vis, bone_lengths(world))
     moving_cam = False
     if cam is not None:
         R = cam["R"][:n]
@@ -279,7 +310,7 @@ def from_mediapipe(m: dict, video: str | None = None, hfov_deg: float = 66.0,
         ang = np.array([C.rotation_angles(r) for r in R])
         moving_cam = bool(np.abs(ang).max() > 1.0 or np.ptp(cam["f"][:n]) / cam["f"][0] > 0.02)
 
-    P = mp33_to_joints(Pc)
+    P = Pc if use_lift else mp33_to_joints(Pc)
     P = P * np.array([1, -1, -1])                    # OpenCV → 표준(Y 위, z 카메라 쪽)
 
     # 중력: 무릎을 편 프레임에서 발목 가운데 → 목 방향을 위로
@@ -298,6 +329,7 @@ def from_mediapipe(m: dict, video: str | None = None, hfov_deg: float = 66.0,
         "camera": {"K": K.round(3).tolist(), "R_up": R_up.round(6).tolist(), "floor": float(floor),
                    "size": [w, h], "hfov_deg": hfov_deg,
                    "tracked": cam is not None, "moving": moving_cam},
+        "lifter": "learned" if use_lift else "mediapipe",
     })
     mo.contacts = foot_contacts(P, fps)
     if "contacts" in m and m["contacts"]:   # 검사기의 발 닿음이 있으면 그걸 우선
