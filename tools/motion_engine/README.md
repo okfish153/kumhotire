@@ -88,3 +88,4 @@ python3 -m motion_engine.rigbuild ../channels/health/assets/character/trainer_sh
 - 손은 살색 캡슐, 발목 아래는 자기 발 캡슐 안 + 다리에서 이어진 덩어리만(반대쪽 신발 조각 방지)
 - 렌더(`channels/health/motion/cutout.py`의 `RigSet`): `facing_deg`로 가장 가까운 방향 그림을 고르고(8° 여유로 깜빡임 방지) 반대쪽은 좌우 뒤집기. `bone_depth`로 먼 팔다리는 몸통 뒤에 0.8 어둡게
 - 남은 작은 흠: 3/4의 가슴 배지 조각, 무릎 이음새, 카메라 쪽으로 앉을 때 짧아진 허벅지, 손가락 끝 점
+- 2026-12-17 추가: 방향마다 `mesh.json` + `mesh_body.png`(몸 전체 한 장)·`mesh_arm_*.png`와 부위 라벨 지도를 함께 만든다 → 건강 채널 `motion/mesh_rig.py`가 이어진 메시로 휜다. 원래 그림에 보이던 픽셀은 원래 색 그대로, 팔에 가려졌던 몸통은 몸통 색으로만 채움, 3/4 먼 어깨에 걸친 흰 배지는 재킷 색으로

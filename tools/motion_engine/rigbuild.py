@@ -360,11 +360,29 @@ def build_view(rgb: np.ndarray, fg: np.ndarray, Jm: np.ndarray, view: str, out_d
         cm = np.zeros_like(t_m)
         cv2.fillPoly(cm, [cv2.convexHull(clip)], 1)
         full &= cm
+        for j_, nm in ((L_SH, "upper_arm_l"), (R_SH, "upper_arm_r")):     # 어깨 둥근 곳까지 (3/4 먼 어깨 틈 방지)
+            cv2.circle(full, (int(P[j_][0]), int(P[j_][1])), int(rad[nm] * 1.2), 1, -1)
+        cv2.fillPoly(full, [np.array([neck, P[L_SH], P[R_SH]]).astype(np.int32)], 1)
     full &= (yy >= neck[1] - 2).astype(np.uint8)
     full &= (yy <= max(P[L_HIP][1], P[R_HIP][1]) + rad["thigh_l"]).astype(np.uint8) | t_m
     hole = (full > 0) & (t_m == 0) & (fg > 0) & ~masks["head"]   # 팔이 덮던 자리만 (바탕은 채우지 않음)
+    repaint = np.zeros_like(hole)
+    if view != "side":                                   # 위팔 자리에 걸친 흰 배지·흰 번짐은 재킷 색으로 (팔이 움직이면 늘어나 보임)
+        cw = rgb.astype(int)
+        wh = (cw.mean(2) > 150) & ((cw.max(2) - cw.min(2)) < 45)
+        near_arm = (sdf["upper_arm_l"] < 0.3 * rad["upper_arm_l"]) | (sdf["upper_arm_r"] < 0.3 * rad["upper_arm_r"])
+        inside_arm = (sdf["upper_arm_l"] < 0) | (sdf["upper_arm_r"] < 0)
+        n_w, lab_w = cv2.connectedComponents((wh & (t_m > 0)).astype(np.uint8))
+        pick = np.zeros_like(hole)
+        for i in range(1, n_w):                          # 대부분 팔 자리 안에 있는 흰 덩어리만 (초시계는 그대로)
+            cm_ = lab_w == i
+            if cm_.sum() > 30 and (cm_ & inside_arm).sum() > 0.5 * cm_.sum():
+                pick |= cm_
+        repaint = cv2.dilate((pick & near_arm).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+        repaint &= (t_m > 0)
+        hole = hole | repaint
     # 바탕(크림)색이 번지지 않게: 몸통 픽셀 색만으로 채운 뒤 부드럽게
-    t_in = cv2.erode(t_m, np.ones((5, 5), np.uint8)) > 0
+    t_in = (cv2.erode(t_m, np.ones((5, 5), np.uint8)) > 0) & ~repaint
     cc_ = rgb.astype(int)
     t_in &= ~(((cc_.mean(2) > 175) & ((cc_.max(2) - cc_.min(2)) < 40)) | ((cc_[..., 0] - cc_[..., 2]) > 40))  # 흰 배지·살색으로 채우지 않음
     base = _fill_from(np.ascontiguousarray(rgb), t_in)
@@ -412,6 +430,7 @@ def build_view(rgb: np.ndarray, fg: np.ndarray, Jm: np.ndarray, view: str, out_d
     bone_ends.update({n: (P[a], P[b]) for n, (a, b) in LIMBS.items()})
     rest_target = {"torso": -90.0, "head": None}
     parts = {}
+    sheet_px = {}
     for name in list(masks):                             # 떨어진 작은 조각 버림 (손 옆 가는 줄, 무릎 옆 점)
         n_c, lab_c, st_c, _ = cv2.connectedComponentsWithStats(masks[name].astype(np.uint8))
         if n_c > 2:
@@ -443,6 +462,21 @@ def build_view(rgb: np.ndarray, fg: np.ndarray, Jm: np.ndarray, view: str, out_d
         tgt = rest_target.get(name, 90.0)
         rot = 0.0 if tgt is None else tgt - ang        # 화면 시계방향 회전량
         img = np.dstack([src, (alpha * 255).astype(np.uint8)])
+        vis = ((t_m > 0) & ~repaint) if name == "torso" else own
+        a_mesh = alpha
+        if name.startswith(("upper_arm", "forearm")):   # 메시용 팔: 팔 둘레만, 바지(무채색 검정)·가슴 안쪽은 뺌
+            cc = rgb.astype(int)
+            pants = ((cc.max(2) - cc.min(2)) < 22) & (cc.mean(2) < 75)
+            keep = (sdf[name] < 0.15 * rad[name]) & ~pants
+            if view != "side":
+                keep &= ~(sdf["torso"] < -0.5 * rad[name])
+            keep = cv2.morphologyEx(keep.astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+            n_k, lab_k, st_k, _ = cv2.connectedComponentsWithStats(keep)
+            if n_k > 1:
+                keep = lab_k == 1 + int(np.argmax(st_k[1:, cv2.CC_STAT_AREA]))
+            a_mesh = alpha * cv2.GaussianBlur(keep.astype(np.float32), (3, 3), 0)
+            m = m & keep
+        sheet_px[name] = (src, a_mesh, m, vis & (a_mesh > 0.5))                 # 이어진 메시 리그용 (돌리기 전, 시트 좌표)
         img, pivot, M = _rotate_about(img, a, rot)
         if name == "head":
             pivot_tip = None
@@ -492,9 +526,71 @@ def build_view(rgb: np.ndarray, fg: np.ndarray, Jm: np.ndarray, view: str, out_d
         for s_ in "lr":
             rig["_rad"][f"forearm_{s_}"] = fw / 2 * 1.08 / height
             rig["_rad"][f"upper_arm_{s_}"] = fw / 2 * 1.25 / height
+    _write_mesh(out_dir, view, near, sheet_px, rgb, P, sh_mid, hip_mid, neck, ear_mid, top, sole, rad)
     dbg = _debug(rgb, masks, P, poly)
     Image.fromarray(dbg).save(out_dir / "_parts_debug.png")
     return rig
+
+
+def _write_mesh(out_dir, view, near, sheet_px, rgb0, P, sh_mid, hip_mid, neck, ear_mid, top, sole, rad):
+    """이어진 메시 리그(mesh.json): 몸 전체(몸통·머리·다리)를 한 장, 팔은 한 장씩.
+    부위 경계에서 갈라지지 않게 렌더러가 한 장 위의 삼각형 그물을 뼈 무게대로 부드럽게 휜다."""
+    far = "l" if near == "r" else "r"
+    H, W = rgb0.shape[:2]
+
+    def compose(names):
+        rgbf = np.zeros((H, W, 3), np.float32)
+        a_ = np.zeros((H, W), np.float32)
+        lab = np.full((H, W), 255, np.uint8)
+        vis_all = np.zeros((H, W), bool)
+        for k, n in enumerate(names):
+            src, al, m, vis = sheet_px[n]
+            rgbf = src.astype(np.float32) * al[..., None] + rgbf * (1 - al[..., None])
+            a_ = al + a_ * (1 - al)
+            lab[m] = k
+            vis_all |= vis
+        # 원래 그림에 그대로 보이던 픽셀은 원래 색 (부위 경계에 채움 색 줄이 생기지 않게)
+        vis_all = cv2.erode(vis_all.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+        rgbf = np.where(vis_all[..., None], rgb0.astype(np.float32) * np.maximum(a_, 1e-3)[..., None], rgbf)
+        out = np.dstack([np.clip(rgbf / np.maximum(a_, 1e-3)[..., None], 0, 255), a_ * 255]).astype(np.uint8)
+        return out, lab
+
+    if view == "side":
+        legs = [f"shin_{near}", f"thigh_{near}"]
+    else:
+        legs = ["shin_l", "shin_r", "thigh_l", "thigh_r"]
+    body_names = legs + ["torso", "head"]
+    layers = []
+    img, lab = compose(body_names)
+    Image.fromarray(img).save(out_dir / "mesh_body.png")
+    Image.fromarray(lab).save(out_dir / "mesh_body_lab.png")
+    layers.append({"name": "body", "image": "mesh_body.png", "labels": "mesh_body_lab.png", "bones": body_names})
+    arm_sides = [near] if view == "side" else ["l", "r"]
+    for s_ in arm_sides:
+        names = [f"upper_arm_{s_}", f"forearm_{s_}"]
+        img, lab = compose(names)
+        Image.fromarray(img).save(out_dir / f"mesh_arm_{s_}.png")
+        Image.fromarray(lab).save(out_dir / f"mesh_arm_{s_}_lab.png")
+        layers.append({"name": f"arm_{s_}", "image": f"mesh_arm_{s_}.png", "labels": f"mesh_arm_{s_}_lab.png", "bones": names})
+    if view == "side":                                   # 먼 쪽 팔다리 = 가까운 쪽 그림을 먼 쪽 뼈로 (조금 어둡게)
+        img, lab = compose(legs)
+        Image.fromarray(img).save(out_dir / "mesh_leg_near.png")
+        Image.fromarray(lab).save(out_dir / "mesh_leg_near_lab.png")
+        layers.append({"name": "leg_far", "image": "mesh_leg_near.png", "labels": "mesh_leg_near_lab.png",
+                       "bones": [f"shin_{far}", f"thigh_{far}"], "shade": 0.74})
+        layers.append({"name": "arm_far", "image": f"mesh_arm_{near}.png", "labels": f"mesh_arm_{near}_lab.png",
+                       "bones": [f"upper_arm_{far}", f"forearm_{far}"], "shade": 0.74})
+    f2 = lambda v: [round(float(v[0]), 1), round(float(v[1]), 1)]
+    J = {"pelvis": f2(hip_mid), "chest": f2(sh_mid), "neck": f2(neck), "head": f2(ear_mid)}
+    for s_, (sh, el, wr, hp, kn, an, toe, heel) in {"l": (L_SH, L_EL, L_WR, L_HIP, L_KN, L_AN, L_TOE, L_HEEL),
+                                                      "r": (R_SH, R_EL, R_WR, R_HIP, R_KN, R_AN, R_TOE, R_HEEL)}.items():
+        J.update({f"shoulder_{s_}": f2(P[sh]), f"elbow_{s_}": f2(P[el]), f"wrist_{s_}": f2(P[wr]),
+                  f"hip_{s_}": f2(P[hp]), f"knee_{s_}": f2(P[kn]), f"ankle_{s_}": f2(P[an]),
+                  f"toe_{s_}": f2(P[toe]), f"heel_{s_}": f2(P[heel])})
+    cfg = {"view": view, "near": near, "size": [W, H], "design_height": round(float(sole - top)),
+           "top": int(top), "sole": int(sole), "height_ratio": 0.62, "root_anchor": [0.5, 0.62], "ground": 0.875,
+           "joint_radius": {k: round(float(v), 1) for k, v in rad.items()}, "joints": J, "layers": layers}
+    (out_dir / "mesh.json").write_text(json.dumps(cfg, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 def _fill_from(rgb, own):
