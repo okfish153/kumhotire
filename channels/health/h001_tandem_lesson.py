@@ -239,7 +239,7 @@ def build_timeline():
 
     def count_seg(name, voice, c_start, foot_label):
         go = c_start + d("c0") + 0.15            # 이때부터 10초(숫자는 1초마다, 대사 규칙: 세는 동안 숫자만)
-        voice = list(voice) + [("c0", c_start)] + [(f"c{i}", go + i - 0.45) for i in range(1, 11)]
+        voice = list(voice) + [("c0", c_start)] + [(f"c{i}", go + i - 0.08) for i in range(1, 11)]   # 소리 시작이 숫자판과 같이
         sg = seg(name, go + 10.9, voice, cam=(WIDE, (1.04, 640, 475)), panel="count", foot=foot_label)
         sg["go"] = go
         return sg

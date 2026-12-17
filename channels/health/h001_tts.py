@@ -11,6 +11,7 @@ import re
 import subprocess
 import sys
 import urllib.request
+import wave
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCRIPT = os.path.join(HERE, "docs", "h001_fall_script.md")
@@ -81,6 +82,26 @@ def trim(src, dst):
                     "-ar", str(SR), "-ac", "1", dst], check=True)
 
 
+def tight_trim(src, dst, pre=0.03, rel_db=-24.0):
+    """숫자 세기용: 앞의 숨소리·작은 소리까지 잘라 '소리가 실제로 시작하는 곳'이 파일 첫머리(pre초 뒤)에 오게 한다.
+    (2026-12-17 사용자: 세는 간격이 빨라졌다 느려졌다 함 → 원인은 숫자 파일마다 앞 숨소리 길이가 0~0.67초로 달랐던 것)"""
+    import numpy as np
+    with wave.open(src) as w:
+        sr = w.getframerate()
+        x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32)
+    hop = int(sr * 0.005)
+    n = len(x) // hop
+    db = 20 * np.log10(np.sqrt((x[:n * hop].reshape(n, hop) ** 2).mean(1)) / 32768 + 1e-9)
+    on = int(np.argmax(db > db.max() + rel_db)) * hop
+    a = max(0, on - int(pre * sr))
+    y = x[a:].copy()
+    f = min(len(y), int(0.01 * sr))
+    y[:f] *= np.linspace(0, 1, f)
+    with wave.open(dst, "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
+        w.writeframes(np.clip(y, -32768, 32767).astype(np.int16).tobytes())
+
+
 SPACING = {"81": 5.0}  # 의자 앉았다 일어나기 한 번 5초: 올릴 땐 하나(1.3초), 내릴 땐 셋(3초) — 운동처방 KB 1부 6장
 
 
@@ -96,8 +117,10 @@ def build_count(no, pre, n, post):
     gap = SPACING.get(no, 1.0)
     for i in range(n):
         p = f"{tmp}/n{i}.wav"
-        if not os.path.exists(p):
-            tts(NUMS[i] + ".", f"{tmp}/n{i}_raw.wav"); trim(f"{tmp}/n{i}_raw.wav", p)
+        if not os.path.exists(f"{tmp}/n{i}_raw.wav"):
+            tts(NUMS[i] + ".", f"{tmp}/n{i}_raw.wav")
+        trim(f"{tmp}/n{i}_raw.wav", p)
+        tight_trim(p, p)
         parts.append((p, start + i * gap))
     marks = {"count_start": start, "count_n": n, "gap": gap}
     t = start + n * gap

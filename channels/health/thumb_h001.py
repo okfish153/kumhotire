@@ -59,20 +59,20 @@ def make(out):
     d = ImageDraw.Draw(img)
 
     # 오른쪽 위: 집 아이콘 + 빨간 느낌표 (집 안에서도 넘어진다). 캐릭터 정해지면 바꿈
-    hx, hy, hw, hh = 925, 110, 290, 230
-    house = [(hx, hy + 110), (hx + hw / 2, hy), (hx + hw, hy + 110), (hx + hw - 30, hy + 110),
-             (hx + hw - 30, hy + hh), (hx + 30, hy + hh), (hx + 30, hy + 110)]
+    hx, hy, hw, hh = 1000, 120, 230, 190
+    house = [(hx, hy + 90), (hx + hw / 2, hy), (hx + hw, hy + 90), (hx + hw - 25, hy + 90),
+             (hx + hw - 25, hy + hh), (hx + 25, hy + hh), (hx + 25, hy + 90)]
     sh = Image.new('L', img.size, 0)
     ImageDraw.Draw(sh).polygon([(x + 6, y + 12) for x, y in house], fill=130)
     img.paste((0, 0, 0), (0, 0), sh.filter(ImageFilter.GaussianBlur(12)))
     d = ImageDraw.Draw(img)
     d.polygon(house, fill=BLK)
-    d.rounded_rectangle([hx + hw / 2 - 38, hy + 140, hx + hw / 2 + 38, hy + hh], radius=12, fill=YEL)
-    cx, cy, r = hx + hw - 30, hy + hh - 20, 60
+    d.rounded_rectangle([hx + hw / 2 - 30, hy + 115, hx + hw / 2 + 30, hy + hh], radius=10, fill=YEL)
+    cx, cy, r = hx + hw - 20, hy + hh - 45, 48
     d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=RED, outline=WHT, width=8)
-    f_ex = font(F_HEAD, 100)
+    f_ex = font(F_HEAD, 84)
     ew = text_w(d, "!", f_ex)
-    d.text((cx - ew / 2, cy - 58), "!", font=f_ex, fill=WHT)
+    d.text((cx - ew / 2, cy - 49), "!", font=f_ex, fill=WHT)
 
     # 1줄: 작은 꼬리표
     f_tag = font(F_SUB, 54)
@@ -81,12 +81,23 @@ def make(out):
     d.rounded_rectangle([56, 48, 56 + tw + 56, 48 + 86], radius=43, fill=BLK)
     d.text((56 + 28, 48 + 10), tag, font=f_tag, fill=YEL)
 
-    # 2줄: 집에만 있으면
-    f2 = font(F_HEAD, 160)
-    shadow_text(img, (52, 162), "집에만 있으면", f2, BLK)
+    # 2줄: 집에만 (그냥) 있으면 — '그냥'은 작게 끼워 넣음 (2026-12-17 사용자)
+    f2 = font(F_HEAD, 152)
+    f_mid = font(F_HEAD, 74)
+    d = ImageDraw.Draw(img)
+    y2 = 166
+    w1 = text_w(d, "집에만", f2)
+    shadow_text(img, (52, y2), "집에만", f2, BLK)
+    d = ImageDraw.Draw(img)
+    b2 = d.textbbox((0, 0), "집에만", font=f2)          # 큰 글자 아래끝
+    bm = d.textbbox((0, 0), "그냥", font=f_mid)
+    xm = 52 + w1 + 22
+    shadow_text(img, (xm, y2 + b2[3] - bm[3]), "그냥", f_mid, RED, blur=6, off=(0, 5))
+    d = ImageDraw.Draw(img)
+    shadow_text(img, (xm + text_w(d, "그냥", f_mid) + 22, y2), "있으면", f2, BLK)
 
     # 3줄: [더] 넘어집니다 — '더'만 빨강 박스
-    f3 = font(F_HEAD, 212)
+    f3 = font(F_HEAD, 200)
     d = ImageDraw.Draw(img)
     y3 = 380
     gb = d.textbbox((0, 0), "더", font=f3)          # 글자 실제 크기
@@ -100,6 +111,12 @@ def make(out):
     d.rounded_rectangle(box, radius=26, fill=RED)
     d.text((gx, y3), "더", font=f3, fill=WHT)
     shadow_text(img, (box[2] + 30, y3), "넘어집니다", f3, BLK)
+
+    # 오른쪽 아래 구석: 트레이너 작게 (보조, 발은 아래 띠 뒤로)
+    tr = Image.open(f"{HERE}/assets/character/trainer_front_cut.png").convert('RGBA')
+    th = 315
+    tr = tr.resize((int(tr.width * th / tr.height), th), Image.LANCZOS)
+    img.paste(tr, (W - tr.width - 22, H - 78 - th + 40), tr)
 
     # 아래 띠: 출처 (영상 B4에서 그대로 나옴)
     d = ImageDraw.Draw(img)
