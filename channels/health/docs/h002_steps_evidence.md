@@ -94,10 +94,15 @@
 - "많이 걸으면 해롭다" 같은 주장 (근거 없음)
 - 연구 결과를 '원인'으로 단정하는 말 (모두 관찰 연구 → "관련이 있었다")
 
-## 원문 재확인 목록 (사용자)
-- [ ] E1 Lancet 원문: 60세 이상 6,000~8,000보 문장
-- [ ] E2 PubMed 40713949 초록: 위험비 0.53, 5,000~7,000보 꺾이는 곳
-- [ ] E3 PubMed 31141585 초록: 4,400 / 2,700 / 7,500
-- [ ] E6 WHO 지침: 65세 이상 문장
-- [ ] E8 Cochrane 초록: 23%, 비율비 0.77
-- [ ] E9~E11 CSP 페이지: 동작별 횟수·초
+## 원문 재확인 목록 (2026-12-17 Claude 확인)
+- [x] E1 Paluch 2022: PubMed 초록 + PMC9289978 전문(NCBI 공식 API). 15개 코호트·47,471명·사망 3,013명, 추적 중앙값 7.1년(**이제 확인됨**), 사분위 위험비 0.60·0.55·0.47, "60세 이상 6,000–8,000보 / 60세 미만 8,000–10,000보까지 위험이 점점 줄어듦", 60세 이상 중앙값 5,649보(60세 미만 7,803보). 정정·철회 없음(PubMed·Crossref)
+- [x] E2 Ding 2025: PubMed 초록. 57개 연구(35개 코호트), 메타분석 31개 연구. 2,000보 대비 7,000보 사망 위험비 0.53(0.46–0.60, 14개 연구, 47% 낮음). 전체 사망·심혈관 질환·치매·낙상에서 꺾이는 곳 약 5,000–7,000보. 치매 38%(두 연구)·낙상 28%(네 연구, 근거 확실성 '매우 낮음')는 초록에 있음 → 확인됨, 그래도 대본에 쓰지 않음. 저자 한계: 나이대별 분석 없음. **정정 공지 있음**(Lancet Public Health 2025;10(9):e731, PMID 40883040) — 무엇을 고쳤는지는 랜싯 사이트가 자동 접속을 막아 **확인불가**. 사용자가 한 번 열어 볼 것
+- [x] E3 Lee 2019: PubMed 초록. 16,741명, 평균 72.0세, 평균 4.3년, 사망 504명, 사분위 중앙값 2,718·4,363·5,905·8,442보, "약 4,400보는 약 2,700보보다 사망률 유의하게 낮음", "약 7,500보에서 평평", "걸음 수를 고려하면 걷는 강도는 뚜렷한 관련 없음". 철회 없음
+- [x] E5 걷는 속도: **엇갈림.** Lee 2019는 걸음 수를 고려하면 강도와 뚜렷한 관련이 없었지만, Paluch 2022는 걸음 수를 고려해도 '가장 빠른 30분 걸음 속도'는 관련이 남았다(위험비 0.67). 시간당 분속 40·100보 이상 걸은 시간은 관련 없음 → 근거 규칙(엇갈리면 쓰지 않음)에 따라 대본 49번 고쳐야 함
+- [x] E6 WHO 2020 지침 PDF(iris.who.int): 65세 이상 "varied multicomponent physical activity that emphasizes functional balance and strength training at moderate or greater intensity, on 3 or more days a week, to enhance functional capacity and to prevent falls"(강한 권고, 중간 확실성). 근력 운동 주 2일 이상. 좋은 실천 문장: "Doing some physical activity is better than doing none", "start by doing small amounts ... and gradually increase" → 실천 2 '지금보다 조금 더'의 근거로 추가 가능
+- [x] E7 만 보 숫자: 연구 근거가 부족하다는 말은 **A·S 원문으로 확인** — Lee 2019 "this number has limited scientific basis", Paluch 2022 "there is little evidence to support this recommendation". 1965년 일본 만보계 이야기는 여전히 언론(C)만 → 해의 숫자를 빼거나 '알려져 있다'로만
+- [x] E8 Cochrane 2019: PubMed 초록. 108개 시험, 23,407명, 25개 나라, 평균 76세. 운동 전체 낙상 횟수 23% 감소(비율비 0.77, 0.71–0.83, 59개 연구, 12,981명, 확실성 높음). 균형·기능 운동만 24%(높음), 여러 종류(대개 균형·기능 + 근력) 34%(0.66, 0.50–0.88, 11개 연구, 중간). 근력 운동만은 효과 불확실. 새 판(2019, CD012424.pub2)이 최신
+- [x] E10 발뒤꿈치 들기: NHS Strength exercises(원문 확인) "Rest your hands on the back of a chair ... Lift both heels ... slow and controlled. Repeat 5 times. To make this more difficult, perform the exercise without support." CSP(자동 접속 막힘)·NHS 스코틀랜드(접속 안 됨)는 **확인불가** → '셋 세며 올라가 다섯 세며 내려오기'·'3초 버티기'·'10번'은 지금은 근거 없음. 채널 동작 도서관 M004는 '내릴 때 셋'
+- [x] E11 한 발 서기: NHS Balance exercises·HSE 아일랜드(둘 다 원문 확인) — 벽을 보고 서서 팔을 뻗어 손끝을 벽에 대고, 한 발을 들어 골반은 수평·반대 무릎은 살짝 굽힘, 5~10초, 양쪽 3번씩. NHS는 주 2회 이상. '다음 계단'은 CDC STEADI 4단계(4번째 = 한 발 서기, H001 F8에서 확인)
+- [ ] 사용자: Ding 2025 정정 공지(e731) 내용 한 번 열어 보기
+- 2025-06 이후 걸음 수·사망 메타분석 새 논문: PubMed 검색에서 Ding 2025 말고 없음(2026-12-17)
