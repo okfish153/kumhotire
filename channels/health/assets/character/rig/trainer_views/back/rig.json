@@ -58,7 +58,7 @@
   "forearm_r": {
    "image": "forearm_r.png",
    "pivot": [
-    72.4,
+    67.4,
     48.6
    ],
    "parent": "upper_arm_r",

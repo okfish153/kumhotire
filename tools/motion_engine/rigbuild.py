@@ -280,6 +280,12 @@ def build_view(rgb: np.ndarray, fg: np.ndarray, Jm: np.ndarray, view: str, out_d
     head_m = (fg > 0) & ((yy < neck[1]) | (np.isin(lab_, list(top_lab)) & hair_reach))   # 포니테일 끝까지 머리
     masks = {n: (fg > 0) & (label == i) & ~head_m for i, n in enumerate(names)}
     masks["head"] = head_m
+    paint_over = {}                                      # 부위 안에 두되 색은 자기 둘레 색으로 칠할 픽셀
+    if view != "side":                                   # 위팔에 걸린 흰 배지·셔츠는 몸통 것 (팔을 움직이면 배지가 둘이 되던 문제)
+        whiteish = (c_.mean(2) > 175) & ((c_.max(2) - c_.min(2)) < 40)
+        for s_ in "lr":
+            paint_over[f"upper_arm_{s_}"] = masks[f"upper_arm_{s_}"] & whiteish
+            masks["torso"] |= paint_over[f"upper_arm_{s_}"]
     if view == "side":
         # 옆: 팔 = 팔 캡슐 안, 엉덩이 선 아래 = 다리(무릎 위 넓적다리/아래 정강이), 나머지 = 몸통
         arm_u = (sdf[f"upper_arm_{near}"] < 0)
@@ -330,16 +336,40 @@ def build_view(rgb: np.ndarray, fg: np.ndarray, Jm: np.ndarray, view: str, out_d
     for name, j in joint_of.items():
         r = rad[name] * 1.05
         disc = (xx - P[j][0]) ** 2 + (yy - P[j][1]) ** 2 <= r * r
-        masks[name] = masks[name] | (disc & (fg > 0) & ~masks["head"])
+        add = disc & (fg > 0) & ~masks["head"]
+        if name.startswith(("thigh", "shin")):           # 다리 관절 원에 걸린 팔·손은 다리 색으로 칠함 (옆모습 손이 허벅지에 붙던 문제)
+            arm_px = add & (masks["upper_arm_l"] | masks["upper_arm_r"] | masks["forearm_l"] | masks["forearm_r"])
+            paint_over[name] = paint_over.get(name, np.zeros_like(add)) | arm_px
+        masks[name] = masks[name] | add
     # 몸통: 팔이 덮고 있던 자리를 주변 색으로 채움 (팔을 들어도 구멍이 안 보이게)
     t_m = masks["torso"].astype(np.uint8)
-    hull = cv2.convexHull(np.column_stack(np.where(t_m))[:, ::-1].astype(np.int32))
+    core_t = cv2.morphologyEx(t_m, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (21, 21)))
+    n_t, lab_t, st_t, _ = cv2.connectedComponentsWithStats(core_t)
+    if n_t > 1:                                          # 팔 사이 가는 조각은 빼고 몸통 본체만으로 껍질을 잰다
+        big_t = st_t[1:, cv2.CC_STAT_AREA].max()       # (옆모습은 팔이 몸통을 앞뒤로 갈라 놓으니 큰 덩어리는 다)
+        core_t = np.isin(lab_t, [i for i in range(1, n_t) if st_t[i, cv2.CC_STAT_AREA] >= 0.15 * big_t])
+    hull = cv2.convexHull(np.column_stack(np.where(core_t))[:, ::-1].astype(np.int32))
     full = np.zeros_like(t_m)
     cv2.fillPoly(full, [hull], 1)
+    if view != "side":                                   # 겨드랑이 → 엉덩이 바깥 선 밖은 몸통이 아님 (팔 모양 날개 방지)
+        hip_y_ = max(P[L_HIP][1], P[R_HIP][1])
+        side_l = P[L_HIP] + (P[L_HIP] - P[R_HIP]) / (np.linalg.norm(P[L_HIP] - P[R_HIP]) + 1e-9) * rad["thigh_l"] * 0.9
+        side_r = P[R_HIP] + (P[R_HIP] - P[L_HIP]) / (np.linalg.norm(P[L_HIP] - P[R_HIP]) + 1e-9) * rad["thigh_r"] * 0.9
+        clip = np.array([P[L_SH], neck + [0, -50], P[R_SH], side_r, side_r + [0, rad["thigh_r"]],
+                         side_l + [0, rad["thigh_l"]], side_l]).astype(np.int32)
+        cm = np.zeros_like(t_m)
+        cv2.fillPoly(cm, [cv2.convexHull(clip)], 1)
+        full &= cm
     full &= (yy >= neck[1] - 2).astype(np.uint8)
     full &= (yy <= max(P[L_HIP][1], P[R_HIP][1]) + rad["thigh_l"]).astype(np.uint8) | t_m
     hole = (full > 0) & (t_m == 0) & (fg > 0) & ~masks["head"]   # 팔이 덮던 자리만 (바탕은 채우지 않음)
-    torso_rgb = cv2.inpaint(np.ascontiguousarray(rgb), hole.astype(np.uint8), 7, cv2.INPAINT_TELEA)
+    # 바탕(크림)색이 번지지 않게: 몸통 픽셀 색만으로 채운 뒤 부드럽게
+    t_in = cv2.erode(t_m, np.ones((5, 5), np.uint8)) > 0
+    cc_ = rgb.astype(int)
+    t_in &= ~(((cc_.mean(2) > 175) & ((cc_.max(2) - cc_.min(2)) < 40)) | ((cc_[..., 0] - cc_[..., 2]) > 40))  # 흰 배지·살색으로 채우지 않음
+    base = _fill_from(np.ascontiguousarray(rgb), t_in)
+    soft = cv2.GaussianBlur(base, (0, 0), 6)
+    torso_rgb = np.where(hole[..., None], soft, rgb).astype(np.uint8)
     masks["torso"] = (t_m > 0) | hole
     if view != "side":                                   # 어깨 둥근 부분도 몸통에 (팔을 내려도 어깨가 파이지 않게, 팔 아래에 그려짐)
         for j_, nm in ((L_SH, "upper_arm_l"), (R_SH, "upper_arm_r")):
@@ -382,13 +412,26 @@ def build_view(rgb: np.ndarray, fg: np.ndarray, Jm: np.ndarray, view: str, out_d
     bone_ends.update({n: (P[a], P[b]) for n, (a, b) in LIMBS.items()})
     rest_target = {"torso": -90.0, "head": None}
     parts = {}
+    for name in list(masks):                             # 떨어진 작은 조각 버림 (손 옆 가는 줄, 무릎 옆 점)
+        n_c, lab_c, st_c, _ = cv2.connectedComponentsWithStats(masks[name].astype(np.uint8))
+        if n_c > 2:
+            big = st_c[1:, cv2.CC_STAT_AREA].max()
+            keep_ids = [i for i in range(1, n_c) if st_c[i, cv2.CC_STAT_AREA] >= 0.03 * big]
+            masks[name] = np.isin(lab_c, keep_ids)
+            if name in fill_src:
+                fill_src[name] &= masks[name]
     for name, m in masks.items():
         src = torso_rgb if name == "torso" else rgb
         own = fill_src.get(name, m)
         if name == "torso":
             own = m
-        inner = cv2.erode(own.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0   # 가장자리 2px은 바탕색이 섞여 있음
-        src = _fill_from(np.ascontiguousarray(src), inner if inner.sum() > 50 else own)
+        if name in paint_over:
+            own = own & ~paint_over[name]
+        inner = cv2.erode(own.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0   # 가장자리 4px은 바탕·이웃 색이 섞여 있음
+        filled = _fill_from(np.ascontiguousarray(src), inner if inner.sum() > 50 else own)
+        out_in = ~(inner if inner.sum() > 50 else own)
+        soft = cv2.GaussianBlur(filled, (0, 0), 2.5)               # 채운 자리의 줄무늬를 부드럽게
+        src = np.where(out_in[..., None], soft, filled).astype(np.uint8)
         # 다른 부위와 닿는 쪽은 3px 겹치게 넓히고(돌릴 때 틈 방지), 바탕과 닿는 쪽만 1px 깎는다(바탕색 테두리 방지)
         fg_in = cv2.erode((fg > 0).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
         m_e = (cv2.dilate(m.astype(np.uint8), np.ones((7, 7), np.uint8)) > 0) & fg_in

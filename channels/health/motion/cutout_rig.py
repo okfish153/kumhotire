@@ -30,7 +30,10 @@ import json
 import math
 import os
 
+import numpy as np
 from PIL import Image
+
+LIMB_BONES = ("upper_arm", "forearm", "thigh", "shin")
 
 
 def _rot(vx, vy, deg):
@@ -61,6 +64,57 @@ def paste_rgba(canvas, img, x, y):
     canvas.alpha_composite(img, (x + sx0, y + sy0))
 
 
+def _smooth(t):
+    """-1 → 0, +1 → 1 사이를 부드럽게 (smoothstep)."""
+    t = min(1.0, max(0.0, (t + 1) / 2))
+    return t * t * (3 - 2 * t)
+
+
+def _angdiff(a, b):
+    return (a - b + 180) % 360 - 180
+
+
+def _draw_strips(canvas, src, verts_src, verts_dst):
+    """띠(사각형 줄) 메시를 삼각형별 아핀 변환으로 그린다. verts_*: [(행마다 (왼, 오른)점)]."""
+    import cv2
+    pts = np.array([q for row in verts_dst for q in row], np.float32)
+    W, H = canvas.size
+    x0, y0 = np.floor(pts.min(0)).astype(int) - 2
+    x1, y1 = np.ceil(pts.max(0)).astype(int) + 2
+    x0, y0 = max(x0, 0), max(y0, 0)
+    x1, y1 = min(x1, W), min(y1, H)
+    if x1 <= x0 or y1 <= y0:
+        return
+    buf = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
+    off = np.array([x0, y0], np.float32)
+    for i in range(len(verts_src) - 1):
+        a, b = verts_src[i], verts_src[i + 1]
+        A, B = verts_dst[i], verts_dst[i + 1]
+        for ts, td in (((a[0], a[1], b[0]), (A[0], A[1], B[0])), ((a[1], b[1], b[0]), (A[1], B[1], B[0]))):
+            ts = np.float32(ts)
+            td = np.float32(td) - off
+            a_s = (ts[1, 0] - ts[0, 0]) * (ts[2, 1] - ts[0, 1]) - (ts[1, 1] - ts[0, 1]) * (ts[2, 0] - ts[0, 0])
+            a_d = (td[1, 0] - td[0, 0]) * (td[2, 1] - td[0, 1]) - (td[1, 1] - td[0, 1]) * (td[2, 0] - td[0, 0])
+            if a_s * a_d <= 0 or abs(a_d) < 0.15 * abs(a_s):   # 관절 안쪽에서 접혀 뒤집힌 띠는 그리지 않음 (가는 줄 방지)
+                continue
+            bx0, by0 = np.floor(td.min(0)).astype(int) - 1
+            bx1, by1 = np.ceil(td.max(0)).astype(int) + 2
+            bx0, by0 = max(bx0, 0), max(by0, 0)
+            bx1, by1 = min(bx1, buf.shape[1]), min(by1, buf.shape[0])
+            if bx1 <= bx0 or by1 <= by0:
+                continue
+            M = cv2.getAffineTransform(ts, td - np.float32([bx0, by0]))
+            patch = cv2.warpAffine(src, M, (bx1 - bx0, by1 - by0), flags=cv2.INTER_LINEAR,
+                                   borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
+            m = np.zeros((by1 - by0, bx1 - bx0), np.uint8)
+            poly = (td - np.float32([bx0, by0])).round().astype(np.int32)
+            cv2.fillConvexPoly(m, poly, 1)
+            cv2.polylines(m, [poly], True, 1, 2)        # 삼각형 사이 1px 틈 방지
+            sel = (m > 0) & (patch[..., 3] > buf[by0:by1, bx0:bx1, 3])
+            buf[by0:by1, bx0:bx1][sel] = patch[sel]
+    paste_rgba(canvas, Image.fromarray(buf), x0, y0)
+
+
 def _swap_lr(name):
     if name is None:
         return None
@@ -78,6 +132,7 @@ class Rig:
             self.cfg = json.load(f)
         self.dir = os.path.dirname(os.path.abspath(rig_path))
         self.mirror = mirror
+        self.bend = True          # 관절을 피부처럼 휘게 (False = 예전 뻣뻣한 부위 회전)
         self.canvas_size = canvas_size
         W, H = canvas_size
         design_h = self.cfg.get("design_height", 1000)
@@ -145,7 +200,80 @@ class Rig:
         """스케일 적용된 부위 이미지 캐시."""
         self.scaled = {n: self._scaled(img) for n, img in self.images.items()}
         self.scaled_dark = {n: self._scaled(img) for n, img in self.shaded.items()}
+        self._arr = {}
+        # 관절이 휘는 폭: 자식 부위 굵기의 반 (스케일 적용 px)
+        self.half_w = {}
+        for n, img in self.scaled.items():
+            a = np.asarray(img)[..., 3] > 40
+            py = int(self.parts[n]["pivot"][1] * self.scale)
+            rows = a[max(0, py): max(0, py) + max(4, a.shape[0] // 3)]
+            ws = rows.sum(1)
+            ws = ws[ws > 0]
+            self.half_w[n] = float(np.median(ws)) / 2 if len(ws) else 10.0
+        self.children = {n: [c for c, q in self.parts.items() if q.get("parent") == n
+                             and str(q.get("bone", "")).startswith(LIMB_BONES)] for n in self.parts}
         return self
+
+    def _np(self, img):
+        k = id(img)
+        if k not in self._arr:
+            self._arr[k] = np.ascontiguousarray(np.asarray(img.convert("RGBA")))
+        return self._arr[k]
+
+    def _draw_bent(self, canvas, name, img, world, sy_of):
+        """팔다리를 관절 근처에서 부모·자식 쪽으로 부드럽게 휘게 그린다 (뻣뻣한 종이 인형 대신 피부처럼)."""
+        p = self.parts[name]
+        x, y, rot = world[name]
+        sy = sy_of(name)
+        sc = self.scale
+        w, h = img.size
+        pvx, pvy = p["pivot"][0] * sc, p["pivot"][1] * sc
+        top, bot = -pvy, h - pvy                               # 부위 안 세로 범위 (pivot 기준)
+        par = p.get("parent")
+        r_p = self.half_w.get(name, 10) * 1.0
+        prot, psy = (world[par][2], sy_of(par)) if par else (rot, sy)
+        kids = self.children.get(name) or []
+        kid = kids[0] if kids else None
+        if kid:
+            q = self.parts[kid]["attach"]
+            kx, ky = q[0] * sc - pvx, q[1] * sc - pvy
+            r_c = self.half_w.get(kid, 10) * 1.0
+            crot, csy = world[kid][2], sy_of(kid)
+            jkx, jky = _rot(kx, ky * sy, rot)
+            jk = (x + jkx, y + jky)
+        ys = {top, bot}
+        for t in np.linspace(-1, 1, 9):
+            ys.add(t * r_p)
+            if kid:
+                ys.add(ky + t * r_c)
+        step = max(8.0, (bot - top) / 6)
+        for v in np.arange(top, bot, step):
+            ys.add(float(v))
+        ys = sorted(v for v in ys if top <= v <= bot)
+
+        def mapf(qx, qy):
+            m = 1 - _smooth(qy / r_p)                           # 부모 쪽 무게
+            if m > 0:
+                d = rot + m * _angdiff(prot, rot)
+                s_ = sy + m * (psy - sy)
+                vx, vy = _rot(qx, qy * s_, d)
+                return (x + vx, y + vy)
+            if kid:
+                mc = _smooth((qy - ky) / r_c)                   # 자식 쪽 무게
+                if mc > 0:
+                    d = rot + mc * _angdiff(crot, rot)
+                    s_ = sy + mc * (csy - sy)
+                    vx, vy = _rot(qx - kx, (qy - ky) * s_, d)
+                    return (jk[0] + vx, jk[1] + vy)
+            vx, vy = _rot(qx, qy * sy, rot)
+            return (x + vx, y + vy)
+
+        vs, vd = [], []
+        for v in ys:
+            row_s = ((0.0, v + pvy), (float(w), v + pvy))
+            vs.append(row_s)
+            vd.append((mapf(-pvx, v), mapf(w - pvx, v)))
+        _draw_strips(canvas, self._np(img), vs, vd)
 
     def _part_image(self, name, face):
         p = self.parts[name]
@@ -249,8 +377,6 @@ class Rig:
                             behind.add(name)
                     elif b.startswith(("thigh", "shin")):
                         base = (3 if b.startswith("thigh") else 2) - (1.5 if far else 0)
-                        if far and depth[b] > zt + 0.12:
-                            behind.add(name)
                     base -= 0.001 * depth[b]          # 같은 무리 안에서는 가까운 것이 위
                 zs[name] = base
             order = sorted(self.parts, key=lambda n: zs[n])
@@ -260,6 +386,9 @@ class Rig:
             img = self._part_image(name, pose.get("face"))
             if name in behind:
                 img = self.scaled_dark[name]
+            if self.bend and str(self.parts[name].get("bone", "")).startswith(LIMB_BONES):
+                self._draw_bent(canvas, name, img, world, sy_of)
+                continue
             sy = sy_of(name)
             if sy != 1.0:
                 key = (name, id(img), sy)

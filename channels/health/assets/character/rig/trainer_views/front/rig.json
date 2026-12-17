@@ -28,7 +28,7 @@
   "forearm_l": {
    "image": "forearm_l.png",
    "pivot": [
-    74.3,
+    56.3,
     37.2
    ],
    "parent": "upper_arm_l",
@@ -107,7 +107,7 @@
   "thigh_r": {
    "image": "thigh_r.png",
    "pivot": [
-    72.8,
+    69.8,
     96.5
    ],
    "parent": "torso",
@@ -130,7 +130,7 @@
    "rest": 90,
    "z": 2,
    "attach": [
-    72.8,
+    69.8,
     424.6
    ],
    "contact_tip": [
