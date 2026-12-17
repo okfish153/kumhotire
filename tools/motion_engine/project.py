@@ -124,9 +124,23 @@ def project(mo: Motion3D, view_yaw: float = 0.0, view_pitch: float = 5.0, size=(
         zmid = (Zc[:, J[a]] + Zc[:, J[e]]) / 2
         stretch[b] = np.clip(L2 / (L3 * f * k / zmid + 1e-9), 0.0, 1.2).round(3).tolist()
 
+    # 방향별 그림 고르기용: 프레임마다 인물이 카메라에서 돌아선 각도 (0 = 정면, + = 화면 오른쪽을 봄, ±180 = 뒤)
+    lf = (mo.P[:, J["l_hip"]] - mo.P[:, J["r_hip"]]) + (mo.P[:, J["l_shoulder"]] - mo.P[:, J["r_shoulder"]])
+    fw = np.cross(lf, np.array([0, 1.0, 0]))
+    fw[:, 1] = 0
+    facing_deg = np.degrees(np.arctan2(fw @ x, fw @ (-z)))
+    # 고개 기울기: 목 → 머리끝을 화면에 비춘 각도 (0 = 똑바로, + = 화면에서 시계 방향)
+    hv = P2[:, J["head_top"]] - P2[:, J["neck"]]
+    head_angle = np.degrees(np.arctan2(hv[:, 1], hv[:, 0])) + 90.0
+    head_angle = (head_angle + 180) % 360 - 180
+    # 그리는 순서용 깊이(카메라에서 거리, m): 몸통 = 골반·목·양어깨·양엉덩이 평균
+    depth = {b: ((Zc[:, J[a]] + Zc[:, J[e]]) / 2).round(3).tolist() for b, (a, e) in STRETCH_BONES.items()}
+    depth["torso"] = Zc[:, [J[k] for k in ("pelvis", "neck", "l_shoulder", "r_shoulder", "l_hip", "r_hip")]].mean(1).round(3).tolist()
+
     contacts = {"왼발": np.asarray(mo.contacts.get("l_foot", np.zeros(mo.n)), int).tolist(),
                 "오른발": np.asarray(mo.contacts.get("r_foot", np.zeros(mo.n)), int).tolist()}
     return {"source": mo.meta.get("source", ""), "fps": mo.fps, "width": W, "height": H,
             "frames": mo.n, "view": f"yaw {view_yaw:g}°", "image_px": _to_mp33(P2, P).round(2).tolist(),
             "contacts": contacts, "bone_stretch": stretch,
+            "facing_deg": facing_deg.round(1).tolist(), "head_angle": head_angle.round(1).tolist(), "bone_depth": depth,
             "note": "motion_engine.project 결과 (검사기 motion_clean.json과 같은 image_px 형식)"}
