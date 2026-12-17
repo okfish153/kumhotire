@@ -160,6 +160,16 @@ def track_from_clean(clean: dict, faces: dict | None = None, allow_jump: bool = 
         if depth_all:
             fr["depth"] = {b: v[i] for b, v in depth_all.items() if i < len(v)}
         out.append(fr)
+    # 고개: 몸통 기준 상대 각도에서 동작 전체의 평균을 뺀 값 (그림의 고개 자세가 기준 → 고개가 늘 뒤로 젖혀 보이지 않게)
+    rels = [(f["angles"].get("head") - (f["angles"].get("torso") + 90.0)) for f in out
+            if f["angles"].get("head") is not None and f["angles"].get("torso") is not None]
+    if rels:
+        rels_w = [_wrap(r) for r in rels]
+        med = statistics.median(rels_w)
+        for f in out:
+            h, t = f["angles"].get("head"), f["angles"].get("torso")
+            if h is not None and t is not None:
+                f["angles"]["head_rel"] = max(-25.0, min(25.0, _wrap(h - (t + 90.0)) - med))
     return out
 
 
@@ -201,10 +211,19 @@ class RigSet:
         self.facing = cfg["facing"]                 # 그림의 방향 각도 (오른쪽을 보는 쪽 +)
         self.rigs = {}
         for v, rel in cfg["views"].items():
-            self.rigs[(v, False)] = Rig(str(base / rel), size).prepare()
+            vdir = (base / rel).parent
+            if (vdir / "mesh.json").exists():          # 이어진 메시 리그가 있으면 그것 (관절에서 갈라지지 않음)
+                from .mesh_rig import MeshRig
+                mk = lambda m: MeshRig(vdir, size, mirror=m)
+            else:
+                mk = lambda m, p=str(base / rel): Rig(p, size, mirror=m).prepare()
+            self.rigs[(v, False)] = mk(False)
             if 0 < abs(self.facing[v]) < 180:
-                self.rigs[(v, True)] = Rig(str(base / rel), size, mirror=True).prepare()
+                self.rigs[(v, True)] = mk(True)
         self.cur = None
+        self.prev = None          # 방향이 바뀔 때 앞 그림에서 천천히 넘어가기 (뚝 끊기지 않게)
+        self.fade = 0
+        self.FADE_N = 3
 
     def choose(self, facing: float | None):
         if facing is None:
@@ -224,7 +243,21 @@ class RigSet:
         return self.rigs[best]
 
     def render(self, pose, canvas):
-        return self.choose(pose.get("facing")).render(pose, canvas)
+        before = self.cur
+        rig = self.choose(pose.get("facing"))
+        if before is not None and self.cur != before:
+            self.prev, self.fade = before, self.FADE_N
+        if self.fade > 0 and self.prev is not None:
+            base = canvas.copy()
+            old = base.copy()
+            self.rigs[self.prev].render(pose, old)
+            rig.render(pose, canvas)
+            k = 1 - self.fade / (self.FADE_N + 1)      # 새 그림 비중 0 → 1
+            k = k * k * (3 - 2 * k)
+            canvas.paste(Image.blend(old, canvas, k))
+            self.fade -= 1
+            return None
+        return rig.render(pose, canvas)
 
 
 def background(spec: str | None, size: tuple[int, int]) -> Image.Image:

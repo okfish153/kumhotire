@@ -1,0 +1,142 @@
+{
+ "view": "front",
+ "near": "r",
+ "size": [
+  467,
+  1538
+ ],
+ "design_height": 1457,
+ "top": 40,
+ "sole": 1497,
+ "height_ratio": 0.62,
+ "root_anchor": [
+  0.5,
+  0.62
+ ],
+ "ground": 0.875,
+ "joint_radius": {
+  "upper_arm_l": 30.8,
+  "forearm_l": 30.8,
+  "upper_arm_r": 30.8,
+  "forearm_r": 30.8,
+  "thigh_l": 68.2,
+  "shin_l": 49.5,
+  "thigh_r": 68.2,
+  "shin_r": 49.5
+ },
+ "joints": {
+  "pelvis": [
+   222.2,
+   769.7
+  ],
+  "chest": [
+   229.5,
+   386.3
+  ],
+  "neck": [
+   229.3,
+   307.8
+  ],
+  "head": [
+   229.0,
+   199.3
+  ],
+  "shoulder_l": [
+   349.7,
+   387.0
+  ],
+  "elbow_l": [
+   382.3,
+   597.2
+  ],
+  "wrist_l": [
+   413.7,
+   789.2
+  ],
+  "hip_l": [
+   297.6,
+   768.9
+  ],
+  "knee_l": [
+   293.5,
+   1091.7
+  ],
+  "ankle_l": [
+   290.7,
+   1388.8
+  ],
+  "toe_l": [
+   301.0,
+   1480.5
+  ],
+  "heel_l": [
+   273.8,
+   1433.3
+  ],
+  "shoulder_r": [
+   109.3,
+   385.6
+  ],
+  "elbow_r": [
+   64.8,
+   590.5
+  ],
+  "wrist_r": [
+   43.9,
+   780.8
+  ],
+  "hip_r": [
+   146.8,
+   770.5
+  ],
+  "knee_r": [
+   153.1,
+   1098.6
+  ],
+  "ankle_r": [
+   156.1,
+   1395.9
+  ],
+  "toe_r": [
+   136.3,
+   1481.1
+  ],
+  "heel_r": [
+   171.7,
+   1436.8
+  ]
+ },
+ "layers": [
+  {
+   "name": "body",
+   "image": "mesh_body.png",
+   "labels": "mesh_body_lab.png",
+   "bones": [
+    "shin_l",
+    "shin_r",
+    "thigh_l",
+    "thigh_r",
+    "torso",
+    "head"
+   ]
+  },
+  {
+   "name": "arm_l",
+   "image": "mesh_arm_l.png",
+   "labels": "mesh_arm_l_lab.png",
+   "bones": [
+    "upper_arm_l",
+    "forearm_l"
+   ]
+  },
+  {
+   "name": "arm_r",
+   "image": "mesh_arm_r.png",
+   "labels": "mesh_arm_r_lab.png",
+   "bones": [
+    "upper_arm_r",
+    "forearm_r"
+   ]
+  }
+ ]
+}
