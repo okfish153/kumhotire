@@ -40,6 +40,13 @@ def _rot(vx, vy, deg):
     return vx * c - vy * s, vx * s + vy * c
 
 
+def _shade(img, k):
+    """밝기만 k배 (알파 유지)."""
+    r, g, b, a = img.split()
+    f = lambda c: c.point(lambda v: int(v * k))
+    return Image.merge("RGBA", (f(r), f(g), f(b), a))
+
+
 def paste_rgba(canvas, img, x, y):
     """음수 좌표/캔버스 밖도 안전하게 알파 합성."""
     x, y = int(round(x)), int(round(y))
@@ -54,11 +61,23 @@ def paste_rgba(canvas, img, x, y):
     canvas.alpha_composite(img, (x + sx0, y + sy0))
 
 
+def _swap_lr(name):
+    if name is None:
+        return None
+    if name.endswith("_l"):
+        return name[:-2] + "_r"
+    if name.endswith("_r"):
+        return name[:-2] + "_l"
+    return name
+
+
 class Rig:
-    def __init__(self, rig_path, canvas_size=(1080, 1920)):
+    def __init__(self, rig_path, canvas_size=(1080, 1920), mirror=False):
+        """mirror=True: 좌우 뒤집은 리그 (오른쪽을 보는 그림 → 왼쪽을 보는 캐릭터). 왼쪽·오른쪽 부위 이름도 바뀐다."""
         with open(rig_path, encoding="utf-8") as f:
             self.cfg = json.load(f)
         self.dir = os.path.dirname(os.path.abspath(rig_path))
+        self.mirror = mirror
         self.canvas_size = canvas_size
         W, H = canvas_size
         design_h = self.cfg.get("design_height", 1000)
@@ -68,6 +87,12 @@ class Rig:
         self.images = {}
         for name, p in self.parts.items():
             self.images[name] = self._load(p["image"])
+            if p.get("shade"):                       # 먼 쪽 팔다리: 조금 어둡게
+                self.images[name] = _shade(self.images[name], p["shade"])
+        self.shaded = {n: _shade(img, 0.8) for n, img in self.images.items()}
+        if mirror:
+            self._mirror()
+            self.order = sorted(self.parts, key=lambda n: self.parts[n].get("z", 0))
         self._face_cache = {}
         roots = [n for n, p in self.parts.items() if not p.get("parent")]
         if len(roots) != 1:
@@ -80,6 +105,30 @@ class Rig:
             self.torso_px = math.dist(rp, head["attach"]) * self.scale
         else:
             self.torso_px = 0.3 * design_h * self.scale
+
+    def _mirror(self):
+        sizes = {n: img.size for n, img in self.images.items()}
+        new_parts, new_imgs, new_shaded = {}, {}, {}
+        for name, p in self.parts.items():
+            q = dict(p)
+            w = sizes[name][0]
+            q["pivot"] = [w - p["pivot"][0], p["pivot"][1]]
+            if "contact_tip" in p:
+                q["contact_tip"] = [w - p["contact_tip"][0], p["contact_tip"][1]]
+            if p.get("parent"):
+                pw = sizes[p["parent"]][0]
+                q["attach"] = [pw - p["attach"][0], p["attach"][1]]
+                q["parent"] = _swap_lr(p["parent"])
+            if p.get("bone"):
+                q["bone"] = _swap_lr(p["bone"])
+            r = p.get("rest", 0)
+            q["rest"] = -r if p.get("bone") == "head" else (180 - r + 180) % 360 - 180
+            q.pop("face", None)
+            nn = _swap_lr(name)
+            new_parts[nn] = q
+            new_imgs[nn] = self.images[name].transpose(Image.FLIP_LEFT_RIGHT)
+            new_shaded[nn] = self.shaded[name].transpose(Image.FLIP_LEFT_RIGHT)
+        self.parts, self.images, self.shaded = new_parts, new_imgs, new_shaded
 
     def _load(self, rel):
         img = Image.open(os.path.join(self.dir, rel)).convert("RGBA")
@@ -95,6 +144,7 @@ class Rig:
     def prepare(self):
         """스케일 적용된 부위 이미지 캐시."""
         self.scaled = {n: self._scaled(img) for n, img in self.images.items()}
+        self.scaled_dark = {n: self._scaled(img) for n, img in self.shaded.items()}
         return self
 
     def _part_image(self, name, face):
@@ -181,9 +231,35 @@ class Rig:
             dy = target - max(tips)
             world = {n: (x, y + dy, r) for n, (x, y, r) in world.items()}
 
-        for name in self.order:
+        # 그리는 순서: 깊이(bone_depth)가 있으면 팔은 몸통보다 뒤일 때 몸통 아래로, 다리는 가까운 쪽이 위로
+        order, behind = self.order, set()
+        depth = pose.get("depth") or {}
+        if depth and depth.get("torso") is not None:
+            zt = depth["torso"]
+            zs = {}
+            for name in self.parts:
+                p = self.parts[name]
+                b = p.get("bone")
+                base = p.get("z", 0)
+                if b in depth and depth[b] is not None and b != "torso":
+                    far = depth[b] > zt + 0.04
+                    if b.startswith(("upper_arm", "forearm")):
+                        base = (-4 if far else 6) + (1 if b.startswith("forearm") else 0)
+                        if far:
+                            behind.add(name)
+                    elif b.startswith(("thigh", "shin")):
+                        base = (3 if b.startswith("thigh") else 2) - (1.5 if far else 0)
+                        if far and depth[b] > zt + 0.12:
+                            behind.add(name)
+                    base -= 0.001 * depth[b]          # 같은 무리 안에서는 가까운 것이 위
+                zs[name] = base
+            order = sorted(self.parts, key=lambda n: zs[n])
+
+        for name in order:
             x, y, rot = world[name]
             img = self._part_image(name, pose.get("face"))
+            if name in behind:
+                img = self.scaled_dark[name]
             sy = sy_of(name)
             if sy != 1.0:
                 key = (name, id(img), sy)

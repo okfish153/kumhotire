@@ -104,6 +104,9 @@ def track_from_clean(clean: dict, faces: dict | None = None, allow_jump: bool = 
     contacts = list((clean.get("contacts") or {}).values())
 
     stretch_all = clean.get("bone_stretch") or {}   # motion_engine.project가 넣는 원근 줄임 비율
+    facing_all = clean.get("facing_deg")             # project: 인물이 돌아선 각도 → 방향별 그림 고르기
+    head_all = clean.get("head_angle")               # project: 3D에서 구한 고개 기울기 (옆모습에도 정확)
+    depth_all = clean.get("bone_depth") or {}        # project: 그리는 순서용 깊이
 
     fl = (faces or {}).get("face") or []
     out, last, prev_ang, fstate = [], {b: None for b in BONES}, {}, None
@@ -133,6 +136,12 @@ def track_from_clean(clean: dict, faces: dict | None = None, allow_jump: bool = 
                     a = prev_ang[b] + _wrap(a - prev_ang[b])
                 prev_ang[b] = a
                 cur[b] = a
+            if head_all is not None and i < len(head_all) and head_all[i] is not None:
+                a = max(-HEAD_TILT_LIMIT, min(HEAD_TILT_LIMIT, _wrap(head_all[i])))
+                if "head" in prev_ang:
+                    a = prev_ang["head"] + _wrap(a - prev_ang["head"])
+                prev_ang["head"] = a
+                cur["head"] = a
             h = _pt(p, "mid_hip")
             if _ok(h):
                 root = ((h[0] - base[0]) / torso, (h[1] - base[1]) / torso)
@@ -145,8 +154,12 @@ def track_from_clean(clean: dict, faces: dict | None = None, allow_jump: bool = 
         last = cur
         fstate = face_state(fl[i] if i < len(fl) else None, fstate)
         st = {b: v[i] for b, v in stretch_all.items() if i < len(v)}
-        out.append({"t": i / clean["fps"], "angles": cur, "root": root, "lift": lift, "face": fstate,
-                    "stretch": st})
+        fr = {"t": i / clean["fps"], "angles": cur, "root": root, "lift": lift, "face": fstate, "stretch": st}
+        if facing_all is not None and i < len(facing_all):
+            fr["facing"] = facing_all[i]
+        if depth_all:
+            fr["depth"] = {b: v[i] for b, v in depth_all.items() if i < len(v)}
+        out.append(fr)
     return out
 
 
@@ -168,8 +181,50 @@ def sample(track: list[dict], t: float) -> dict:
         ang[k] = (vb if va is None else va) if (va is None or vb is None) else va + _wrap(vb - va) * u
     lerp = lambda x, y: x + (y - x) * u
     st = {k: lerp(v, b.get("stretch", {}).get(k, v)) for k, v in a.get("stretch", {}).items()}
-    return {"t": t, "angles": ang, "root": (lerp(a["root"][0], b["root"][0]), lerp(a["root"][1], b["root"][1])),
-            "lift": lerp(a["lift"], b["lift"]), "face": a["face"] if u < 0.5 else b["face"], "stretch": st}
+    near = a if u < 0.5 else b
+    out = {"t": t, "angles": ang, "root": (lerp(a["root"][0], b["root"][0]), lerp(a["root"][1], b["root"][1])),
+           "lift": lerp(a["lift"], b["lift"]), "face": near["face"], "stretch": st}
+    if "facing" in a:
+        out["facing"] = a["facing"] + _wrap(b.get("facing", a["facing"]) - a["facing"]) * u
+    if "depth" in near:
+        out["depth"] = near["depth"]
+    return out
+
+
+class RigSet:
+    """방향별 리그 묶음(views.json): 프레임마다 인물이 돌아선 각도로 정면·3/4·옆·뒤 그림을 고르고,
+    반대쪽을 보면 좌우를 뒤집어 쓴다. 경계에서 그림이 깜빡이지 않게 8° 여유(히스테리시스)를 둔다."""
+
+    def __init__(self, views_json: Path, size):
+        cfg = json.loads(Path(views_json).read_text(encoding="utf-8"))
+        base = Path(views_json).parent
+        self.facing = cfg["facing"]                 # 그림의 방향 각도 (오른쪽을 보는 쪽 +)
+        self.rigs = {}
+        for v, rel in cfg["views"].items():
+            self.rigs[(v, False)] = Rig(str(base / rel), size).prepare()
+            if 0 < abs(self.facing[v]) < 180:
+                self.rigs[(v, True)] = Rig(str(base / rel), size, mirror=True).prepare()
+        self.cur = None
+
+    def choose(self, facing: float | None):
+        if facing is None:
+            return self.rigs[("front", False)]
+        f = _wrap(facing)
+        cands = []
+        for (v, m) in self.rigs:
+            a = -self.facing[v] if m else self.facing[v]
+            cands.append((abs(_wrap(f - a)), (v, m)))
+        cands.sort()
+        best = cands[0][1]
+        if self.cur is not None and self.cur != best:
+            a_cur = -self.facing[self.cur[0]] if self.cur[1] else self.facing[self.cur[0]]
+            if abs(_wrap(f - a_cur)) < cands[0][0] + 8:
+                best = self.cur
+        self.cur = best
+        return self.rigs[best]
+
+    def render(self, pose, canvas):
+        return self.choose(pose.get("facing")).render(pose, canvas)
 
 
 def background(spec: str | None, size: tuple[int, int]) -> Image.Image:
@@ -197,7 +252,10 @@ def render(clean_path: Path, out: Path, face_path: Path | None = None, rig_path:
     if not Path(rig_path).exists() and Path(rig_path) == DEFAULT_RIG:
         from .cutout_placeholder import make
         make(DEFAULT_RIG.parent)
-    rig = Rig(str(rig_path), size).prepare()
+    rig_path = Path(rig_path)
+    if rig_path.is_dir():
+        rig_path = rig_path / ("views.json" if (rig_path / "views.json").exists() else "rig.json")
+    rig = RigSet(rig_path, size) if rig_path.name == "views.json" else Rig(str(rig_path), size).prepare()
     base = background(bg, size)
     out.parent.mkdir(parents=True, exist_ok=True)
     W, H = size
@@ -224,7 +282,7 @@ def main() -> None:
     ap.add_argument("clean", type=Path)
     ap.add_argument("out", type=Path)
     ap.add_argument("--face", type=Path, help="motion.face 결과 face.json")
-    ap.add_argument("--rig", type=Path, default=DEFAULT_RIG)
+    ap.add_argument("--rig", type=Path, default=DEFAULT_RIG, help="rig.json 또는 방향별 묶음 views.json(폴더도 됨)")
     ap.add_argument("--size", default="1080x1920", help="쇼츠 1080x1920 / 롱폼 1920x1080")
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--bg", help="배경 그림 (없으면 채널 크림 바탕)")

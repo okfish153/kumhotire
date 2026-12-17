@@ -1,0 +1,168 @@
+{
+ "name": "trainer_front",
+ "view": "front",
+ "near": "r",
+ "design_height": 1457,
+ "height_ratio": 0.62,
+ "root_anchor": [
+  0.5,
+  0.62
+ ],
+ "ground": 0.875,
+ "parts": {
+  "upper_arm_l": {
+   "image": "upper_arm_l.png",
+   "pivot": [
+    50.7,
+    52.0
+   ],
+   "parent": "torso",
+   "bone": "upper_arm_l",
+   "rest": 90,
+   "z": 6,
+   "attach": [
+    277.8,
+    141.1
+   ]
+  },
+  "forearm_l": {
+   "image": "forearm_l.png",
+   "pivot": [
+    74.3,
+    37.2
+   ],
+   "parent": "upper_arm_l",
+   "bone": "forearm_l",
+   "rest": 90,
+   "z": 7,
+   "attach": [
+    50.7,
+    264.7
+   ]
+  },
+  "upper_arm_r": {
+   "image": "upper_arm_r.png",
+   "pivot": [
+    37.3,
+    58.6
+   ],
+   "parent": "torso",
+   "bone": "upper_arm_r",
+   "rest": 90,
+   "z": 6,
+   "attach": [
+    37.4,
+    143.4
+   ]
+  },
+  "forearm_r": {
+   "image": "forearm_r.png",
+   "pivot": [
+    31.8,
+    36.5
+   ],
+   "parent": "upper_arm_r",
+   "bone": "forearm_r",
+   "rest": 90,
+   "z": 7,
+   "attach": [
+    37.3,
+    268.2
+   ]
+  },
+  "thigh_l": {
+   "image": "thigh_l.png",
+   "pivot": [
+    78.6,
+    94.9
+   ],
+   "parent": "torso",
+   "bone": "thigh_l",
+   "rest": 90,
+   "z": 3,
+   "attach": [
+    231.6,
+    523.7
+   ]
+  },
+  "shin_l": {
+   "image": "shin_l.png",
+   "pivot": [
+    51.5,
+    55.7
+   ],
+   "parent": "thigh_l",
+   "bone": "shin_l",
+   "rest": 90,
+   "z": 2,
+   "attach": [
+    78.6,
+    417.7
+   ],
+   "contact_tip": [
+    50.8,
+    461.0
+   ]
+  },
+  "thigh_r": {
+   "image": "thigh_r.png",
+   "pivot": [
+    72.8,
+    96.5
+   ],
+   "parent": "torso",
+   "bone": "thigh_r",
+   "rest": 90,
+   "z": 3,
+   "attach": [
+    80.8,
+    527.6
+   ]
+  },
+  "shin_r": {
+   "image": "shin_r.png",
+   "pivot": [
+    68.1,
+    55.6
+   ],
+   "parent": "thigh_r",
+   "bone": "shin_r",
+   "rest": 90,
+   "z": 2,
+   "attach": [
+    72.8,
+    424.6
+   ],
+   "contact_tip": [
+    11.9,
+    453.4
+   ]
+  },
+  "torso": {
+   "image": "torso.png",
+   "pivot": [
+    156.2,
+    525.7
+   ],
+   "parent": null,
+   "bone": "torso",
+   "rest": -90,
+   "z": 5
+  },
+  "head": {
+   "image": "head.png",
+   "pivot": [
+    104.3,
+    267.8
+   ],
+   "parent": "torso",
+   "bone": "head",
+   "rest": 0,
+   "z": 10,
+   "attach": [
+    156.2,
+    63.7
+   ]
+  }
+ }
+}

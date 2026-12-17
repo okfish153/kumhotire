@@ -1,0 +1,15 @@
+{
+ "views": {
+  "front": "front/rig.json",
+  "three_quarter": "three_quarter/rig.json",
+  "side": "side/rig.json",
+  "back": "back/rig.json"
+ },
+ "facing": {
+  "front": 0,
+  "three_quarter": 40,
+  "side": 90,
+  "back": 180
+ },
+ "note": "facing = 인물이 카메라에서 돌아선 각도(오른쪽으로 돈 쪽 +). 반대쪽은 좌우 뒤집어 씀"
+}
