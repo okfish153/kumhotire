@@ -242,13 +242,49 @@ def _arm(canvas, P, rest, meta, S, arm, scale, tint=None, layers=("uarm", "farm"
     J = meta["joints"]
     E = np.add(S, _vec(arm["uarm"], math.dist(J["S"], J["E"]) * scale))
     W = np.add(E, _vec(arm["farm"], math.dist(J["E"], J["W"]) * scale * arm.get("farm_len", 1.0)))
-    if "uarm" in layers:
+    if "uarm" in layers and "farm" in layers:
+        # 팔꿈치를 둥글게(2026-12-17 사용자: "팔이 꺾일 때 팔꿈치를 곡선으로"): 위팔·아래팔을 한 층에 그리고
+        # 팔꿈치 자리에 소매 색 둥근 마디를 넣은 뒤, 안쪽 접힌 틈은 메우고 바깥 모서리는 깎는다
+        lay = np.zeros_like(canvas)
+        _blit(lay, P["uarm"], None, S, -(arm["uarm"] - rest["uarm"]), scale, tint)
+        _blit(lay, P["farm"], None, E, -(arm["farm"] - rest["farm"]), scale, tint, squash=arm.get("farm_len", 1.0))
+        _elbow_round(lay, E, scale, arm["farm"] - arm["uarm"])
+        a = lay[..., 3:4]
+        canvas[..., :3] = lay[..., :3] + canvas[..., :3] * (1 - a)
+        canvas[..., 3:4] = a + canvas[..., 3:4] * (1 - a)
+    elif "uarm" in layers:
         _blit(canvas, P["uarm"], None, S, -(arm["uarm"] - rest["uarm"]), scale, tint)
-    if "farm" in layers:
+    elif "farm" in layers:
         _blit(canvas, P["farm"], None, E, -(arm["farm"] - rest["farm"]), scale, tint, squash=arm.get("farm_len", 1.0))
     if "hand" in layers and arm.get("hand_vis", 1.0) > 0:
         _blit(canvas, P["hand"], None, W, -(arm.get("hand", arm["farm"]) - rest["hand"]), scale * arm.get("hand_scale", 1.0), tint)
     return E, W
+
+
+def _elbow_round(lay, E, scale, bend):
+    """팔꿈치: 굽은 정도(bend, 도)에 따라 둥근 마디(소매 색)를 깔고 _smooth_joint로 이음매를 매끄럽게."""
+    if abs(bend) < 12:
+        return
+    h, w = lay.shape[:2]
+    r = 40 * scale                                   # 소매 폭의 절반(기준 그림 82px)
+    x0, x1 = max(0, int(E[0] - 3 * r)), min(w, int(E[0] + 3 * r))
+    y0, y1 = max(0, int(E[1] - 3 * r)), min(h, int(E[1] + 3 * r))
+    if x1 <= x0 or y1 <= y0:
+        return
+    sub = lay[y0:y1, x0:x1]
+    a = sub[..., 3]
+    yy, xx = np.mgrid[y0:y1, x0:x1]
+    disc = np.clip((r - np.hypot(xx - E[0], yy - E[1])) / max(1.0, 1.5 * scale) + 0.5, 0, 1).astype(np.float32)
+    # 마디 색 = 팔꿈치 둘레 소매 색의 평균(가장자리 어두운 선은 빼려고 알파 높은 곳만)
+    m = (a > 0.9) & (np.hypot(xx - E[0], yy - E[1]) < 1.6 * r)
+    if m.sum() < 5:
+        return
+    col = (sub[..., :3][m] / np.maximum(a[m][:, None], 1e-3)).mean(0)
+    add = np.clip(disc - a, 0, 1)
+    sub[..., :3] += col[None, None, :] * add[..., None]
+    sub[..., 3] = a + add
+    k = min(1.0, abs(bend) / 60.0)
+    _smooth_joint(lay, E, scale, rad=70, ksz=40 + 40 * k)
 
 
 def _smooth_joint(hip, H, scale, rad=150, ksz=34):

@@ -13,7 +13,7 @@
 python3 h001_shorts.py s1 tts        → assets/voice/h001s1/*.wav (새 줄만 합성, 수업판 줄은 복사)
 python3 h001_shorts.py s1 still 10   → output/_h001s1_still.png
 python3 h001_shorts.py s1 thumb      → output/h001s1_thumb.png (= 첫 화면)
-python3 h001_shorts.py s1 render     → output/h001s1_tv_ad_tandem.mp4
+python3 h001_shorts.py s1 render     → output/h001s1_tv_ad_chair.mp4
 """
 import json
 import math
@@ -51,7 +51,25 @@ CARD_OUT = 1.1                     # 끝에서 썸네일로 돌아오는 시간(
 
 SHORTS = {
     "s1": dict(
-        kind="tandem", out="h001s1_tv_ad_tandem", sub="일자로 서기 10초",
+        tl="chair",
+        kind="sts", out="h001s1_tv_ad_chair", sub="의자 앉았다 일어나기",
+        card=[("의자에서", BLK), ("일어날 때", BLK), ("손 짚으시죠?", "box")],
+        source="영국 국민보건서비스(NHS) 근력 운동 안내 참고",
+        safety="벽에 붙인 바퀴 없는 의자 · 아프거나 어지러우면 멈추고 앉아 쉬기",
+        lines={
+            "h1": "의자에서 일어날 때, 손 짚으시죠?",
+            "l1": "처음엔 두 손으로 허벅지 짚고,",
+            "l2": "익숙해지면 한 손,",
+            "l3": "그다음엔 팔짱 끼고, 손 없이.",
+            "a2": "바닥을 밀어내듯 일어나고, 앉을 땐 셋을 세며 천천히. 편한 단계로 다섯 번요.",
+            "e1": "의자가 힘드신 날은, 일자로 서기로 바꿔서 하셔도 돼요. 다음 광고에도,",
+        },
+        reuse=("h001_sts", ["c0", "c1", "c2", "c3", "c4", "c5", "c_slow"]),
+        sub_text={"a2": "【바닥을 밀어내듯】 일어나고, 【앉을 땐 셋을】 세며 천천히. 편한 단계로 다섯 번요."},
+    ),
+    "s2": dict(
+        tl="tandem10",
+        kind="tandem", out="h001s2_tv_ad_tandem", sub="일자로 서기 10초",
         card=[("일자로 서기", BLK), ("10초", "box"), ("버티세요?", BLK)],
         source="미국 질병통제예방센터 균형 검사 기준",
         safety="의자 등받이를 바로 앞에 · 어지러우면 바로 두 손으로 잡기",
@@ -59,13 +77,14 @@ SHORTS = {
             "h1": "의자 잡고, 일자로. 10초 버티실 수 있나요?",
             "a1": "광고 나오면 일어나세요. 앉아 계시다 일어날 땐 천천히, 한 박자 쉬고요.",
             "a2": "의자 등받이를 바로 앞에 두고, 앞발 뒤꿈치를 뒷발 발끝에 붙입니다. 손은 등받이 바로 위에 띄워 두세요.",
-            "e1": "잘하셨어요. 흔들려서 손이 닿아도 괜찮아요. 다음 광고 때도,",
+            "e1": "잘하셨어요. 10초가 힘드시면, 세 칸 순서로 낮춰서 하셔도 돼요. 다음 광고 때도,",
         },
         reuse=("h001_tandem", ["c0", "f13"] + [f"c{i}" for i in range(1, 11)]),
         sub_text={"c0": "【앞의 한 점】 보고, 시작."},
     ),
-    "s2": dict(
-        kind="tandem", out="h001s2_tv_ad_ladder", sub="10초 어렵다면 이 순서로",
+    "s3": dict(
+        tl="ladder",
+        kind="tandem", out="h001s3_tv_ad_ladder", sub="10초 어렵다면 이 순서로",
         card=[("10초가", BLK), ("어렵다면", BLK), ("이 순서로", "box")],
         source="미국 질병통제예방센터 균형 검사 순서",
         safety="의자 등받이를 바로 앞에 · 어지러우면 바로 두 손으로 잡기",
@@ -77,22 +96,6 @@ SHORTS = {
         },
         reuse=("h001_tandem", ["f08", "f09", "f10"]),
         sub_text={},
-    ),
-    "s3": dict(
-        kind="sts", out="h001s3_tv_ad_chair", sub="의자 앉았다 일어나기",
-        card=[("의자에서", BLK), ("일어날 때", BLK), ("손 짚으시죠?", "box")],
-        source="영국 국민보건서비스(NHS) 근력 운동 안내 참고",
-        safety="벽에 붙인 바퀴 없는 의자 · 아프거나 어지러우면 멈추고 앉아 쉬기",
-        lines={
-            "h1": "의자에서 일어날 때, 손 짚으시죠?",
-            "l1": "처음엔 두 손으로 허벅지 짚고,",
-            "l2": "익숙해지면 한 손,",
-            "l3": "그다음엔 팔짱 끼고, 손 없이.",
-            "a2": "바닥을 밀어내듯 일어나고, 앉을 땐 셋을 세며 천천히. 편한 단계로 다섯 번요.",
-            "e1": "오늘은 손 몇 개로 일어나셨어요? 다음 광고에도,",
-        },
-        reuse=("h001_sts", ["c0", "c1", "c2", "c3", "c4", "c5", "c_slow"]),
-        sub_text={"a2": "【바닥을 밀어내듯】 일어나고, 【앉을 땐 셋을】 세며 천천히. 편한 단계로 다섯 번요."},
     ),
 }
 
@@ -132,7 +135,7 @@ def dur_of(k):
 
 # ───────────────────────── 시간표 ─────────────────────────
 
-def tl_tandem_s1():
+def tl_tandem10():
     d = dur_of
     TL, ev = [], dict(steps=[], hands=[], wobble=[])
     seg = T.seg
@@ -161,14 +164,12 @@ def tl_tandem_s1():
     ev["steps"].append((s["t0"] + 0.3, T.STEP_D, "near", 0.0))
     ev["steps"].append((s["t0"] + 0.3 + T.STEP_D + 0.15, T.STEP_D, "far", 1.0))
     s = add(seg("end", 0.2 + d("e1") + CARD_OUT + 0.2, [("e1", 0.2)], tv="ad", feet=True))
-    ev["wobble"].append((s["t0"] + 0.2 + d("e1") * 0.25, 1.4, 1.8))            # '흔들려서 손이 닿아도' → 잠깐 짚음
-    ev["hands"].append((s["t0"] + 0.2 + d("e1") * 0.32, "on", 0.35))
-    ev["hands"].append((s["t0"] + 0.2 + d("e1") * 0.62, "two", 0.6))
-    ev["steps"].append((s["t0"] + 0.2 + d("e1") * 0.55, T.STEP_D, "far", 0.0))   # 끝은 처음 자세(나란히·두 손)로
+    ev["hands"].append((s["t0"] + 0.2 + d("e1") * 0.3, "two", 0.6))           # '세 칸 순서로 낮춰서' → 손 짚고 나란히
+    ev["steps"].append((s["t0"] + 0.2 + d("e1") * 0.42, T.STEP_D, "far", 0.0))   # 끝은 처음 자세(나란히·두 손)로
     return TL, ev
 
 
-def tl_tandem_s2():
+def tl_ladder():
     d = dur_of
     TL, ev = [], dict(steps=[], hands=[], wobble=[])
     seg = T.seg
@@ -194,7 +195,7 @@ def tl_tandem_s2():
     return TL, ev
 
 
-def tl_sts_s3():
+def tl_chair():
     d = dur_of
     seg = L.seg
     TL = []
@@ -205,10 +206,10 @@ def tl_sts_s3():
         TL.append(s)
         return s
 
-    add(seg("hook", 0.3 + d("h1") + 0.3, [("h1", 0.3)], arms="two"))
+    add(seg("hook", 0.25 + d("h1") + 0.25, [("h1", 0.25)], arms="two"))
     for k, (line, arms) in enumerate((("l1", "two"), ("l2", "one"), ("l3", "crossed"))):
         s = add(seg(f"lvl{k + 1}", 0.15 + d(line) + 0.35, [(line, 0.15)], arms=arms, step=k))
-    add(seg("points", 0.2 + d("a2") + 0.3, [("a2", 0.2)], arms="crossed", step=2))
+    add(seg("points", 0.15 + d("a2") + 0.2, [("a2", 0.15)], arms="crossed", step=2))
     voice, reps = [("c0", 0.2)], []
     t = 0.2 + d("c0") - 0.2
     for i in range(5):
@@ -217,10 +218,10 @@ def tl_sts_s3():
         voice.append((f"c{i + 1}", r.t1 - 0.1))
         if i == 2:
             voice.append(("c_slow", r.t2 + 0.3))
-        t = r.t3 + 0.35
+        t = r.t3 + 0.2
     s = add(seg("reps", t + 0.2, voice, reps=reps, arms="crossed", step=2))
     s["tv"] = "count"
-    add(seg("end", 0.2 + d("e1") + CARD_OUT + 0.2, [("e1", 0.2)], arms="crossed"))
+    add(seg("end", 0.15 + d("e1") + CARD_OUT + 0.1, [("e1", 0.15)], arms="crossed"))
     return TL
 
 
@@ -271,22 +272,22 @@ def setup(sid):
     if CFG["kind"] == "tandem":
         MOD = T
         T.VOICE, T._DUR, T._TAIL, T._ENV, T._BG = VOICE, None, None, None, {}
-        TL, ev = tl_tandem_s1() if sid == "s1" else tl_tandem_s2()
+        TL, ev = tl_tandem10() if CFG["tl"] == "tandem10" else tl_ladder()
         ev["steps"].sort()
         ev["hands"].sort()
         T.TL, T.EV = TL, ev
         T.TOTAL = sum(s["dur"] for s in TL)
-        CROP = (180, 60, 1120, 930)
+        CROP = (180, 10, 1120, 880)
     else:
         MOD = L
         L.VOICE, L._TAIL, L._ENV, L._BG = VOICE, None, None, {}
-        TL = tl_sts_s3()
+        TL = tl_chair()
         L.TL = TL
         L.TOTAL = sum(s["dur"] for s in TL)
         if not getattr(L, "_blend_on", False):
             L.base_pose = sts_base_pose_blend(L.base_pose)
             L._blend_on = True
-        CROP = (130, 60, 1070, 930)
+        CROP = (130, 10, 1070, 880)
 
 
 def total():
@@ -331,6 +332,24 @@ def trainer_front(h):
     return _TRAINER[h]
 
 
+def header_tag(img, cy, size):
+    """꼬리표: 「TV 광고 시간에」는 빨간 상자·흰 글자로 크게, 「하는 운동법」은 검정(2026-12-17 사용자: 'TV 광고 시간에'를 색으로 강조·조금 크게)."""
+    d = ImageDraw.Draw(img)
+    f1, f2 = F(BHS, int(size * 1.18)), F(PX, size)
+    a, b = "TV 광고 시간에", "하는 운동법"
+    w1, w2, gap, padx = f1.getlength(a), f2.getlength(b), size * 0.35, size * 0.42
+    tot = w1 + 2 * padx + gap + w2
+    x0 = (W - tot) / 2
+    bh = size * 1.75
+    sh = Image.new("L", img.size, 0)
+    ImageDraw.Draw(sh).rounded_rectangle([x0 + 5, cy - bh / 2 + 8, x0 + w1 + 2 * padx + 5, cy + bh / 2 + 8], radius=bh / 2.6, fill=120)
+    img.paste((0, 0, 0), (0, 0), sh.filter(ImageFilter.GaussianBlur(8)))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([x0, cy - bh / 2, x0 + w1 + 2 * padx, cy + bh / 2], radius=bh / 2.6, fill=RED)
+    d.text((x0 + padx + w1 / 2, cy + 2), a, font=f1, fill=WHT, anchor="mm")
+    d.text((x0 + w1 + 2 * padx + gap, cy + 2), b, font=f2, fill=BLK, anchor="lm")
+
+
 _CARD = {}
 
 
@@ -341,13 +360,10 @@ def card():
     img = Image.new("RGB", (W, H), YEL)
     d = ImageDraw.Draw(img)
     # 꼬리표: TV 광고 시간에 하는 운동법
-    f_tag = F(PX, 64)
-    tw = f_tag.getlength(HEADER)
-    x0, y0 = (W - tw - 70) / 2, 110
-    d.rounded_rectangle([x0, y0, x0 + tw + 70, y0 + 112], radius=56, fill=BLK)
-    d.text((W / 2, y0 + 56), HEADER, font=f_tag, fill=YEL, anchor="mm")
+    header_tag(img, 170, 66)
+    d = ImageDraw.Draw(img)
     # 큰 글자 2~3줄: 아래 캐릭터 머리 위까지 꽉 차게(글자 크기를 키워 가며 맞춤)
-    top, bottom = 280, 1230
+    top, bottom = 300, 1230
 
     def layout(k):
         rows, y = [], top
@@ -447,19 +463,16 @@ def tandem_count_label(seg, lt):
 def draw_header(im):
     d = ImageDraw.Draw(im)
     d.rectangle([0, 0, W, HEAD_H], fill=YEL)
-    f_tag = F(PX, 56)
-    tw = f_tag.getlength(HEADER)
-    d.rounded_rectangle([(W - tw) / 2 - 34, 46, (W + tw) / 2 + 34, 146], radius=50, fill=BLK)
-    d.text((W / 2, 96), HEADER, font=f_tag, fill=YEL, anchor="mm")
+    header_tag(im, 100, 60)
     f = fit_font(BHS, CFG["sub"], W - 80, 140)
-    shadow_text(im, (W / 2, 262), CFG["sub"], f, BLK, blur=8, off=(0, 6), anchor="mm")
+    shadow_text(im, (W / 2, 272), CFG["sub"], f, BLK, blur=8, off=(0, 6), anchor="mm")
 
 
-LADDER = {"s2": ["두 발 나란히", "반 일자", "일자"], "s3": ["두 손", "한 손", "팔짱"]}
+LADDER = {"ladder": ["두 발 나란히", "반 일자", "일자"], "chair": ["두 손", "한 손", "팔짱"]}
 
 
 def draw_ladder(im, seg, lt):
-    names = LADDER.get(SID)
+    names = LADDER.get(CFG["tl"])
     step = seg.get("step")
     if not names or step is None:
         return
