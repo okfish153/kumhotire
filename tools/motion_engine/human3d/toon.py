@@ -42,10 +42,10 @@ def toon_material(m, lo=0.0, hi=1.0, shadow=0.66, mid=0.83, warm=(1.0, 0.9, 0.88
     sh = tuple(shadow * w for w in warm)
     # 두 단(밝은 면 / 따뜻한 그늘) + 경계에 아주 얇은 중간색 → 애니메이션 그림체
     el[0].position, el[0].color = 0.0, (*sh, 1)
-    el[1].position, el[1].color = 0.36, (*sh, 1)
-    e2 = el.new(0.40)
+    el[1].position, el[1].color = 0.24, (*sh, 1)
+    e2 = el.new(0.31)
     e2.color = (mid, mid, mid * 0.98, 1)
-    e3 = el.new(0.43)
+    e3 = el.new(0.38)
     e3.color = (1, 1, 1, 1)
     if metal:                                                       # 쇠붙이는 반짝임 한 단 더
         e5 = el.new(0.8)
@@ -124,6 +124,11 @@ def apply(scene=None, width=0.0032):
         if m.name != "toon_outline":
             # 피부는 정말 등진 면만 그늘 (그림체 얼굴은 코·눈 밑 그늘이 거의 없음)
             k_ = 0.45 if m.name in ("skin", "lip") else 1.0
+            if m.name.startswith("floor"):                 # 바닥: 바탕과 같은 크림색, 드리운 그림자만 진하게
+                b_ = next((n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+                if b_ is not None and not b_.inputs["Base Color"].is_linked:
+                    b_.inputs["Base Color"].default_value = (0.94, 0.86, 0.72, 1)
+                k_ = 0.25
             toon_material(m, lo=amb, hi=amb + key * k_)
     olm = outline_material()
     for ob in scene.objects:
