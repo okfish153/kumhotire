@@ -468,6 +468,10 @@ def build_view(rgb: np.ndarray, fg: np.ndarray, Jm: np.ndarray, view: str, out_d
             cc = rgb.astype(int)
             pants = ((cc.max(2) - cc.min(2)) < 22) & (cc.mean(2) < 75)
             keep = (sdf[name] < 0.15 * rad[name]) & ~pants
+            if name.startswith("upper_arm"):             # 어깨 관절보다 한참 위(어깨 덮개 윗부분)는 몸통 몫: 팔이 돌 때 들려 보이지 않게
+                ja, jb = LIMBS[name]
+                u_ = (P[jb] - P[ja]) / (np.linalg.norm(P[jb] - P[ja]) + 1e-9)
+                keep &= ((xx - P[ja][0]) * u_[0] + (yy - P[ja][1]) * u_[1]) > -0.45 * rad[name]
             if view != "side":
                 keep &= ~(sdf["torso"] < -0.5 * rad[name])
             keep = cv2.morphologyEx(keep.astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
@@ -562,6 +566,14 @@ def _write_mesh(out_dir, view, near, sheet_px, rgb0, P, sh_mid, hip_mid, neck, e
     body_names = legs + ["torso", "head"]
     layers = []
     img, lab = compose(body_names)
+    arm_occ = np.zeros((H, W), bool)
+    for n in ("upper_arm_l", "upper_arm_r", "forearm_l", "forearm_r"):
+        if n in sheet_px:
+            arm_occ |= sheet_px[n][1] > 0.3
+    vis_body = np.zeros((H, W), bool)
+    for n in body_names:
+        vis_body |= sheet_px[n][3]
+    img, lab = _clean_body(img, lab, vis_body, arm_occ, P, rad, neck, hip_mid, view, near)
     Image.fromarray(img).save(out_dir / "mesh_body.png")
     Image.fromarray(lab).save(out_dir / "mesh_body_lab.png")
     layers.append({"name": "body", "image": "mesh_body.png", "labels": "mesh_body_lab.png", "bones": body_names})
@@ -591,6 +603,144 @@ def _write_mesh(out_dir, view, near, sheet_px, rgb0, P, sh_mid, hip_mid, neck, e
            "top": int(top), "sole": int(sole), "height_ratio": 0.62, "root_anchor": [0.5, 0.62], "ground": 0.875,
            "joint_radius": {k: round(float(v), 1) for k, v in rad.items()}, "joints": J, "layers": layers}
     (out_dir / "mesh.json").write_text(json.dumps(cfg, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def _clean_body(img, lab, vis, arm_occ, P, rad, neck, hip_mid, view="front", near="r"):
+    """몸 한 장의 바깥 윤곽을 다시 그림: 팔에 가려졌던 줄은 보이던 윤곽을 이어 매끄러운 곡선으로.
+    (겨드랑이~엉덩이 옆선이 직선으로 잘리거나, 손 자리 바지 가장자리가 들쭉날쭉하던 문제)"""
+    H, W = img.shape[:2]
+    a = img[..., 3] > 127
+    occ = cv2.dilate(arm_occ.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
+    sh = sorted([(P[L_SH][0], L_SH, "upper_arm_l"), (P[R_SH][0], R_SH, "upper_arm_r")])
+    y_top = int(max(P[L_SH][1], P[R_SH][1]) + 0.9 * max(rad["upper_arm_l"], rad["upper_arm_r"]))
+    ank_y = int(min(P[L_AN][1], P[R_AN][1]) - 10)
+    crotch_y = int(hip_mid[1] + 0.9 * max(rad["thigh_l"], rad["thigh_r"]))
+    ys = np.arange(y_top, ank_y)
+    xl = np.full(len(ys), np.nan)
+    xr = np.full(len(ys), np.nan)
+    okl = np.zeros(len(ys), bool)
+    okr = np.zeros(len(ys), bool)
+    for i, y in enumerate(ys):
+        xs = np.where(a[y])[0]
+        if len(xs) < 3:
+            continue
+        l, r = xs.min(), xs.max()
+        xl[i], xr[i] = l, r
+        okl[i] = vis[y, l:l + 3].all() and not occ[y, max(0, l - 6):l + 4].any()
+        okr[i] = vis[y, r - 2:r + 1].all() and not occ[y, r - 3:min(W, r + 7)].any()
+    # 겨드랑이 기준점 (어깨에서 안쪽으로)
+    anchor_l = sh[0][0] + 0.12 * rad[sh[0][2]] if view != "side" else np.nan
+    anchor_r = sh[1][0] - 0.12 * rad[sh[1][2]] if view != "side" else np.nan
+
+    def solve(x, ok, anchor):
+        yy_, xx_ = list(ys[ok]), list(x[ok])
+        if not np.isnan(anchor):
+            yy_ = [y_top] + yy_
+            xx_ = [anchor] + xx_
+        if len(yy_) < 2:
+            return x
+        fit = np.interp(ys, yy_, xx_)
+        k = np.exp(-0.5 * (np.arange(-15, 16) / 6.0) ** 2)
+        k /= k.sum()
+        sm = np.convolve(np.pad(fit, 15, mode="edge"), k, mode="valid")
+        return np.where(ok, x, sm)
+
+    nl = solve(xl, okl, anchor_l)
+    nr = solve(xr, okr, anchor_r)
+    new_a = a.copy()
+    for i, y in enumerate(ys):
+        if np.isnan(nl[i]) or np.isnan(nr[i]):
+            continue
+        L, R = int(round(nl[i])), int(round(nr[i]))
+        row = new_a[y]
+        if y < crotch_y:                                  # 몸통: 옆선 사이를 다 채움
+            row[L:R + 1] = True
+        else:                                             # 다리: 바깥쪽만 이어 붙임 (가랑이 틈은 그대로)
+            xs = np.where(a[y])[0]
+            if len(xs):
+                row[L:xs.min() + 1] = True
+                row[xs.max():R + 1] = True
+        cut = np.ones(W, bool)
+        cut[L:R + 1] = False
+        row[cut & ~vis[y]] = False                        # 윤곽 밖 + 원래 그림에 없던 것 = 버림
+    # 어깨: 어깨 관절 둘레 원호 → 겨드랑이 기준점까지 부드럽게 들어오는 선 (각진 'T'자 날개 방지)
+    if view != "side":
+        for k_, (_, j_, nm) in enumerate(sh):
+            sgn = -1 if k_ == 0 else 1                   # 화면 왼쪽 어깨는 바깥 = -x
+            cx, cy = P[j_]
+            far_sh = view == "three_quarter" and j_ == (L_SH if near == "r" else R_SH)
+            r_ = (0.6 if far_sh else 0.95) * rad[nm]          # 3/4 먼 어깨는 줄어 보임
+            if far_sh:
+                cx = cx - (-1 if k_ == 0 else 1) * 0.3 * rad[nm]
+            anc = anchor_l if k_ == 0 else anchor_r
+            for y in range(max(0, int(cy - 1.5 * rad[nm])), y_top):
+                if y < cy - r_:
+                    lim = cx
+                elif y < cy:
+                    lim = cx + sgn * math.sqrt(max(0.0, r_ * r_ - (y - cy) ** 2))
+                else:
+                    u = (y - cy) / max(1.0, y_top - cy)
+                    u = u * u * (3 - 2 * u)
+                    lim = (cx + sgn * r_) * (1 - u) + anc * u
+                row = new_a[y]
+                L_ = int(round(lim))
+                fill_in = y >= cy - r_                    # 원 위쪽 줄은 깎기만
+                if sgn < 0:
+                    row[:max(0, L_)] = False
+                    if fill_in:
+                        row[max(0, L_):int(cx) + 1] = True
+                else:
+                    row[L_ + 1:] = False
+                    if fill_in:
+                        row[int(cx):L_ + 1] = True
+    if view != "side":                                   # 목 → 어깨 꼭대기 사이 비는 곳 채움
+        for _, j_, nm in sh:
+            cx, cy = P[j_]
+            tri = np.array([[neck[0], neck[1] + 4], [cx, cy - 0.9 * rad[nm]], [cx, cy], [neck[0], cy]]).astype(np.int32)
+            m_ = np.zeros((H, W), np.uint8)
+            cv2.fillPoly(m_, [tri], 1)
+            new_a |= m_ > 0
+    # 다리 안 작은 구멍(손 자국) 메우기
+    legs_band = np.zeros_like(new_a)
+    legs_band[crotch_y:ank_y] = True
+    closed = cv2.morphologyEx(new_a.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)) > 0
+    new_a = np.where(legs_band, closed, new_a)
+    added = new_a & ~a
+    if added.any() or True:
+        rgb = img[..., :3].copy()
+        c_ = rgb.astype(int)
+        whiteish = (c_.mean(2) > 150) & ((c_.max(2) - c_.min(2)) < 50)      # 초시계·배지·끈 색으로 채우지 않음
+        skin = (c_[..., 0] - c_[..., 2]) > 40
+        src = vis & a & ~whiteish & ~skin
+        # 몸통 줄은 재킷 초록에서만 채움 (그늘·머리카락·끈·옷깃 안쪽 색 번짐 방지). 다리 줄은 그대로(바지 검정)
+        jacket = (c_[..., 1] > c_[..., 0] + 12) & (c_[..., 1] > c_[..., 2] - 4) & (c_.mean(2) > 45) & (c_.mean(2) < 150)
+        rows = np.zeros_like(src)
+        rows[:crotch_y] = True
+        src &= ~rows | jacket
+        filled = _fill_from(np.ascontiguousarray(rgb), src if src.sum() > 100 else a)
+        soft = cv2.GaussianBlur(filled, (0, 0), 3)
+        # 새 윤곽 가장자리 6px은 조금 어둡게 (그림의 옆면 그늘처럼)
+        dist = cv2.distanceTransform(new_a.astype(np.uint8), cv2.DIST_L2, 3)
+        shade = np.clip(0.82 + 0.18 * dist / 6.0, 0.82, 1.0)[..., None]
+        repl = new_a & ~vis                              # 팔에 가려졌던 자리는 모두 다시 칠함
+        rgb = np.where(repl[..., None], np.clip(soft * shade, 0, 255), rgb).astype(np.uint8)
+        img = img.copy()
+        img[..., :3] = rgb
+        # 라벨: 가장 가까운 라벨
+        has = lab != 255
+        _, near_ = cv2.distanceTransformWithLabels((~has).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+        yy0, xx0 = np.where(has)
+        idm = np.zeros(near_.max() + 1, np.int64)
+        idm[near_[yy0, xx0]] = np.arange(len(yy0))
+        nn = idm[near_]
+        lab = lab.copy()
+        if added.any():
+            lab[added] = lab[yy0[nn[added]], xx0[nn[added]]]
+    alpha = cv2.GaussianBlur(new_a.astype(np.float32), (3, 3), 0)
+    img = img.copy()
+    img[..., 3] = (alpha * 255).astype(np.uint8)
+    lab = np.where(new_a | (lab != 255) & (alpha > 0.1), lab, 255).astype(np.uint8)
+    return img, lab
 
 
 def _fill_from(rgb, own):

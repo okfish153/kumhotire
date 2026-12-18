@@ -174,11 +174,24 @@ def project(mo: Motion3D, view_yaw: float = 0.0, view_pitch: float = 5.0, size=(
     depth["torso"] = Zc[:, [J[k] for k in ("pelvis", "neck", "l_shoulder", "r_shoulder", "l_hip", "r_hip")]].mean(1).round(3).tolist()
 
     hip_height = hip_height_ratio(mo)
+    # 허리 휨 (2D 두 마디 몸통용): 3D에서 앞뒤로 굽힌 각도 = (척추→목)과 (골반→척추)가 몸 앞쪽으로 이루는 각.
+    # 동작 전체 중앙값을 빼고(그림의 원래 자세 기준), 옆에서 볼수록 크게 보이게 sin(돌아선 각도)를 곱함
+    Pm = mo.P
+    lo = Pm[:, J["spine"]] - Pm[:, J["pelvis"]]
+    up = Pm[:, J["neck"]] - Pm[:, J["spine"]]
+    fwd3 = np.cross(lf, np.array([0, 1.0, 0]))
+    fwd3 /= np.linalg.norm(fwd3, axis=1, keepdims=True) + 1e-9
+    a_lo = np.degrees(np.arctan2(np.einsum("ij,ij->i", lo, fwd3), lo[:, 1]))
+    a_up = np.degrees(np.arctan2(np.einsum("ij,ij->i", up, fwd3), up[:, 1]))
+    flex = a_up - a_lo                                   # + = 윗몸이 앞으로 더 숙여짐
+    flex = np.clip(flex - np.median(flex), -25, 25)
+    bend = flex * np.sin(np.radians(facing_deg))
 
     contacts = {"왼발": np.asarray(mo.contacts.get("l_foot", np.zeros(mo.n)), int).tolist(),
                 "오른발": np.asarray(mo.contacts.get("r_foot", np.zeros(mo.n)), int).tolist()}
     return {"source": mo.meta.get("source", ""), "fps": mo.fps, "width": W, "height": H,
             "frames": mo.n, "view": f"yaw {view_yaw:g}°", "image_px": _to_mp33(P2, P).round(2).tolist(),
             "contacts": contacts, "bone_stretch": stretch, "hip_height": hip_height.round(4).tolist(),
+            "trunk_bend": bend.round(1).tolist(),
             "facing_deg": facing_deg.round(1).tolist(), "head_angle": head_angle.round(1).tolist(), "bone_depth": depth,
             "note": "motion_engine.project 결과 (검사기 motion_clean.json과 같은 image_px 형식)"}
