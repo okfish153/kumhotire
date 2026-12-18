@@ -114,7 +114,9 @@ def project(mo: Motion3D, view_yaw: float = 0.0, view_pitch: float = 5.0, size=(
     """follow: 수평 이동을 빼고 제자리로 (None이면 1.5m 넘게 움직일 때 자동)."""
     W, H = size
     travel = np.linalg.norm(np.ptp(mo.joint("pelvis")[:, [0, 2]], axis=0))
-    if follow or (follow is None and travel > 1.5):
+    pel_path = mo.joint("pelvis").copy()
+    placed = bool(follow or (follow is None and travel > 1.5))
+    if placed:
         mo = in_place(mo)
     P = mo.P.copy()
     # 가상 귀: 머리에서 좌우(어깨선 방향)로 7cm
@@ -193,5 +195,6 @@ def project(mo: Motion3D, view_yaw: float = 0.0, view_pitch: float = 5.0, size=(
             "frames": mo.n, "view": f"yaw {view_yaw:g}°", "image_px": _to_mp33(P2, P).round(2).tolist(),
             "contacts": contacts, "bone_stretch": stretch, "hip_height": hip_height.round(4).tolist(),
             "trunk_bend": bend.round(1).tolist(),
+            "root_shift_m": (((pel_path - pel_path[0]) @ x) if placed else np.zeros(mo.n)).round(4).tolist(),
             "facing_deg": facing_deg.round(1).tolist(), "head_angle": head_angle.round(1).tolist(), "bone_depth": depth,
             "note": "motion_engine.project 결과 (검사기 motion_clean.json과 같은 image_px 형식)"}
