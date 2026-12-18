@@ -159,9 +159,10 @@ for w, e in ((wl, elb_l), (wr, rig.data.bones["lowerarm01.R"].head_local)):
     t = (fc - np.array(w[:])) @ np.array(u[:])
     arm_ok &= ~(t > -0.012)                     # 손목 바로 앞에서 소매 끝
 v_top = neck_b.z + 0.04
-v_bot = rig.data.bones["spine02"].head_local.z + 0.05   # 지퍼를 조금 내린 V 앞트임 바닥
+# 기준 그림: 세운 칼라 지퍼 재킷을 목 바로 아래까지 올려 잠금 → 앞트임은 작은 V (흰 티가 살짝)
+v_bot = neck_b.z - 0.075
 in_v = (fc[:, 1] < 0) & (fn[:, 1] < -0.2) & (fc[:, 2] > v_bot) & \
-       (np.abs(fc[:, 0]) < (fc[:, 2] - v_bot) * 0.42 + 0.004)
+       (np.abs(fc[:, 0]) < (fc[:, 2] - v_bot) * 0.45 + 0.004)
 jacket_sel = upper & ~legs & torso_part & neck_cut & arm_ok & ~in_v & \
     ~face_dom(("wrist", "finger", "metacarpal", "thumb"))
 jacket = shell(body, "jacket", jacket_sel, 0.010, M["green"], [M["yellow"], M["shirt"]])
@@ -195,13 +196,6 @@ for f in bm.faces:
         t = (c - w).dot(u)
         if -0.030 < t < -0.012 and (c - w).length < 0.12:
             f.material_index = 1
-    front = c.y < 0 and f.normal.y < -0.3
-    # 지퍼: 앞 가운데 (V 아래)
-    if front and abs(c.x) < 0.005 and hem_z < c.z <= v_bot + 0.01:
-        f.material_index = 1
-    # V 가장자리 노란 선: 앞트임 경계에 닿은 면 한 줄
-    if front and c.z > v_bot - 0.01 and any(e.is_boundary for e in f.edges) and c.z < neck_b.z + 0.03:
-        f.material_index = 1
 bm.to_mesh(jacket.data)
 bm.free()
 
@@ -223,10 +217,103 @@ if edge:
         v.co.y -= d.y * 0.06
 bm.to_mesh(jacket.data)
 bm.free()
+# 앞트임·칼라 가장자리 다듬기: 면 단위로 잘려 톱니 모양인 경계선을 경계 이웃 평균으로 여러 번 (매끈한 곡선)
+bm = bmesh.new()
+bm.from_mesh(jacket.data)
+bm.verts.ensure_lookup_table()
+bd = [v for v in bm.verts if v.is_boundary and v.co.y < 0.02 and v.co.z > v_bot - 0.03]
+for _ in range(12):
+    new_co = {}
+    for v in bd:
+        nb = [e.other_vert(v) for e in v.link_edges if e.is_boundary]
+        if len(nb) == 2:
+            new_co[v] = v.co * 0.4 + (nb[0].co + nb[1].co) * 0.3
+    for v, c in new_co.items():
+        v.co = c
+bm.to_mesh(jacket.data)
+bm.free()
 sol = jacket.modifiers.new("두께", "SOLIDIFY")
 sol.thickness = 0.004
 sol.offset = 1.0
 jacket.modifiers.move(len(jacket.modifiers) - 1, 0)
+
+
+def piping_group(radius=0.0028):
+    """선(모서리)만 남은 메시 → 둥근 관 (뼈 변형 뒤에 만들어 움직여도 매끈)."""
+    ng = bpy.data.node_groups.get("piping")
+    if ng:
+        return ng
+    ng = bpy.data.node_groups.new("piping", "GeometryNodeTree")
+    ng.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
+    ng.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
+    N = ng.nodes
+    gi, go = N.new("NodeGroupInput"), N.new("NodeGroupOutput")
+    m2c = N.new("GeometryNodeMeshToCurve")
+    sm = N.new("GeometryNodeCurveSplineType")
+    sm.spline_type = "CATMULL_ROM"
+    rs = N.new("GeometryNodeResampleCurve")
+    rs.inputs["Count"].default_value = 24
+    try:
+        rs.mode = "LENGTH"
+        rs.inputs["Length"].default_value = 0.006
+    except Exception:
+        pass
+    circ = N.new("GeometryNodeCurvePrimitiveCircle")
+    circ.inputs["Resolution"].default_value = 6
+    circ.inputs["Radius"].default_value = radius
+    c2m = N.new("GeometryNodeCurveToMesh")
+    shade = N.new("GeometryNodeSetShadeSmooth")
+    smat = N.new("GeometryNodeSetMaterial")
+    smat.inputs["Material"].default_value = M["yellow"]
+    L = ng.links
+    L.new(gi.outputs[0], m2c.inputs["Mesh"])
+    L.new(m2c.outputs[0], sm.inputs["Curve"])
+    L.new(sm.outputs[0], rs.inputs["Curve"])
+    L.new(rs.outputs[0], c2m.inputs["Curve"])
+    L.new(circ.outputs["Curve"], c2m.inputs["Profile Curve"])
+    L.new(c2m.outputs[0], shade.inputs["Geometry"])
+    L.new(shade.outputs[0], smat.inputs["Geometry"])
+    L.new(smat.outputs[0], go.inputs[0])
+    return ng
+
+
+# 노란 테두리(관): 앞 지퍼(가운데 세로줄) + 앞트임·칼라 가장자리. 면을 칠하면 톱니처럼 들쭉날쭉해서 선으로 만든다
+pipe = jacket.copy()
+pipe.data = jacket.data.copy()
+pipe.name = pipe.data.name = "piping"
+bpy.context.scene.collection.objects.link(pipe)
+for md in list(pipe.modifiers):
+    if md.type != "ARMATURE":
+        pipe.modifiers.remove(md)
+bm = bmesh.new()
+bm.from_mesh(pipe.data)
+bm.normal_update()
+front_faces = [f for f in bm.faces if f.calc_center_median().y < 0 and f.normal.y < -0.2]
+geom = list({e for f in front_faces for e in f.edges}) + front_faces
+bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-5, plane_co=(0, 0, 0), plane_no=(1, 0, 0))
+bm.normal_update()
+keep = set()
+for e in bm.edges:
+    a_, b_ = e.verts
+    mid = (a_.co + b_.co) / 2
+    if mid.y > 0:
+        continue
+    zip_ = abs(a_.co.x) < 1e-4 and abs(b_.co.x) < 1e-4 and hem_z + 0.004 < mid.z < v_bot + 0.002
+    edge_ = e.is_boundary and mid.z > v_bot - 0.01
+    if zip_ or edge_:
+        keep.add(e)
+vn = {v: v.normal.copy() for v in bm.verts}
+bmesh.ops.delete(bm, geom=list(bm.faces), context="FACES_ONLY")
+bmesh.ops.delete(bm, geom=[e for e in bm.edges if e not in keep], context="EDGES")
+bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_edges], context="VERTS")
+for v in bm.verts:
+    v.co += vn.get(v, Vector((0, -1, 0))) * 0.0045            # 재킷 두께 바깥에
+bm.to_mesh(pipe.data)
+bm.free()
+pipe.data.materials.clear()
+pipe.data.materials.append(M["yellow"])
+gn = pipe.modifiers.new("piping", "NODES")
+gn.node_group = piping_group()
 
 # ── 바지: 쫄바지 보조 메시, 발목까지 ──
 tights = bpy.data.objects.get("tights")
@@ -294,11 +381,20 @@ for p in polys:
     c = fc[p.index]
     if not hd[p.index] and c[2] < head_b.z:
         continue
-    above_brow = c[2] > head_b.z + 0.085                 # 이마 위
+    above_brow = c[2] > head_b.z + 0.105 - 0.35 * abs(c[0])   # 이마는 드러나고 관자놀이 쪽으로 내려오는 머리선                 # 이마 위
     back = c[1] > face_front_y + 0.075                  # 귀 뒤쪽
     side_low = c[2] > head_b.z + 0.03 and c[1] > face_front_y + 0.05
     hair_sel[p.index] = (c[2] > head_b.z - 0.02) and (above_brow or back or side_low) and c[2] > neck_b.z + 0.04
 hair = shell(body, "hair", hair_sel, 0.010, M["hair"])
+# 머리선: 면 단위로 고르면 톱니 모양 → 한 번 쪼갠 뒤 다듬어 매끈한 곡선 (뼈 변형 전에)
+for kind, nm in (("SUBSURF", "쪼개기"), ("SMOOTH", "다듬기")):
+    md = hair.modifiers.new(nm, kind)
+    if kind == "SUBSURF":
+        md.levels = md.render_levels = 1
+    else:
+        md.iterations = 25
+        md.factor = 0.8
+    hair.modifiers.move(len(hair.modifiers) - 1, len([m for m in hair.modifiers if m.type in ("SUBSURF", "SMOOTH")]) - 1)
 hs = hair.modifiers.new("두께", "SOLIDIFY")
 hs.thickness = 0.008
 hair.modifiers.move(len(hair.modifiers) - 1, 0)
@@ -350,23 +446,47 @@ if eyes_obj:
     for ec, sgn in ((ecl, 1), (ecr, -1)):
         side = ev[(ev[:, 0] > 0) == (sgn > 0)]
         r = np.abs(side[:, 1] - ec[1]).max()
-        for nm, rad, col, dy in (("iris", 0.52, (0.10, 0.045, 0.02), 0.0003), ("pupil", 0.24, (0.005, 0.004, 0.004), 0.0006),
-                                 ("glint", 0.09, (1.0, 1.0, 1.0), 0.0009)):
+        # 그림체 눈: 홍채를 크게, 반짝임 둘 (기준 그림처럼 또렷하고 순하게)
+        for nm, rad, col, dy in (("iris", 0.66, (0.16, 0.075, 0.03), 0.0003), ("pupil", 0.32, (0.02, 0.01, 0.006), 0.0006),
+                                 ("glint", 0.14, (1.0, 1.0, 1.0), 0.0009), ("glint2", 0.07, (1.0, 1.0, 1.0), 0.0009)):
             ob = bpy.data.objects.new(nm, bpy.data.meshes.new(nm))
             bpy.context.scene.collection.objects.link(ob)
             bm_ = bmesh.new()
             bmesh.ops.create_circle(bm_, cap_ends=True, segments=24, radius=r * rad)
             bm_.to_mesh(ob.data)
             bm_.free()
-            off = (r * 0.25, r * 0.25) if nm == "glint" else (0, 0)
+            off = {"glint": (r * 0.24, r * 0.26), "glint2": (-r * 0.22, -r * 0.24)}.get(nm, (0, 0))
             ob.location = (ec[0] + off[0], ec[1] - r - dy, ec[2] + off[1])
             ob.rotation_euler = (math.radians(90), 0, 0)
             m_ = mat(nm, col, 0.1)
-            if nm == "glint":
+            if nm.startswith("glint"):
                 m_.node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value = (1, 1, 1, 1)
                 m_.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 2.0
             ob.data.materials.append(m_)
             iris_objs.append(ob)
+        # 윗눈꺼풀 속눈썹 선: 눈 앞쪽 위 호, 바깥 끝은 살짝 올라감
+        cu_ = bpy.data.curves.new("lash", "CURVE")
+        cu_.dimensions = "3D"
+        sp_ = cu_.splines.new("POLY")
+        n_ = 14
+        sp_.points.add(n_ - 1)
+        for k in range(n_):
+            t_ = k / (n_ - 1)
+            ang = math.radians(165 - 150 * t_) if sgn > 0 else math.radians(15 + 150 * t_)
+            x_ = ec[0] + math.cos(ang) * r * 0.92
+            z_ = ec[2] - r * 0.12 + math.sin(ang) * r * 0.62
+            out_t = t_ if sgn > 0 else 1 - t_                 # 0 = 코 쪽, 1 = 바깥
+            z_ += max(0.0, out_t - 0.8) * r * 0.9
+            near_ = V[(np.abs(V[:, 2] - z_) < 0.004) & (np.abs(V[:, 0] - x_) < 0.004)]
+            y_ = (near_[:, 1].min() - 0.0012) if len(near_) else ec[1] - r * 1.05   # 눈꺼풀 겉면 바로 앞
+            sp_.points[k].co = (x_, y_, z_, 1)
+            sp_.points[k].radius = 0.5 + 0.7 * math.sin(math.pi * min(1.0, out_t * 1.1))
+        cu_.bevel_depth = r * 0.075
+        cu_.bevel_resolution = 2
+        lash = bpy.data.objects.new("lash", cu_)
+        bpy.context.scene.collection.objects.link(lash)
+        lash.data.materials.append(mat("lashline", (0.03, 0.018, 0.012), 0.6))
+        iris_objs.append(lash)
 else:
     ecl = ecr = None
 teeth = bpy.data.objects.get("teeth")
@@ -400,20 +520,22 @@ if ecl is not None:
         bc.dimensions = "3D"
         sp_ = bc.splines.new("BEZIER")
         bp_pts = []
-        for k, (dx, dz) in enumerate(((-0.017, 0.019), (0.0, 0.026), (0.019, 0.021))):
+        for k, (dx, dz) in enumerate(((-0.018, 0.024), (0.0, 0.031), (0.021, 0.026))):
             x = ec[0] + sx * dx
             z = ec[2] + dz
             y = min(V[(np.abs(V[:, 2] - z) < 0.006) & (np.abs(V[:, 0] - x) < 0.006)][:, 1]) - 0.0015
             bp_pts.append((x, y, z))
+        c0 = Vector(bp_pts[1])
         sp_.bezier_points.add(2)
         for bp, pt, r in zip(sp_.bezier_points, bp_pts, (0.8, 1.0, 0.45)):
-            bp.co = pt
+            bp.co = Vector(pt) - c0                     # 원점 = 눈썹 가운데 (납작하게 줄여도 머리 속으로 안 들어가게)
             bp.handle_left_type = bp.handle_right_type = "AUTO"
             bp.radius = r
-        bc.bevel_depth = 0.0028
+        bc.bevel_depth = 0.0026
         bc.bevel_resolution = 2
         ob = bpy.data.objects.new("brow", bc)
         bpy.context.scene.collection.objects.link(ob)
+        ob.location = c0
         ob.scale = (1, 0.5, 1)
         ob.data.materials.append(M["brow"])
         brow_objs.append(ob)

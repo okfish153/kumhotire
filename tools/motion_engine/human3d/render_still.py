@@ -1,6 +1,7 @@
 """3D 트레이너 정지 사진 (정면·3/4·옆·뒤) — 모습 확인용.
 
-  blender -b <trainer.blend> -P render_still.py -- <출력 png> [엔진 EEVEE|WORKBENCH]
+  blender -b <trainer.blend> -P render_still.py -- <출력 png> [엔진 EEVEE|WORKBENCH] [--real]
+  기본은 툰(그림체) 셰이딩. --real이면 사실적 재질 그대로.
 """
 import math
 import sys
@@ -9,6 +10,8 @@ import bpy
 from mathutils import Vector
 
 argv = sys.argv[sys.argv.index("--") + 1:]
+real = "--real" in argv
+argv = [a for a in argv if a != "--real"]
 out = argv[0]
 engine = argv[1] if len(argv) > 1 else "BLENDER_EEVEE"
 sc = bpy.context.scene
@@ -37,10 +40,16 @@ if "cam" not in bpy.data.objects:
     fill.data.angle = math.radians(30)
     fill.rotation_euler = (math.radians(65), 0, math.radians(140))
     sc.collection.objects.link(fill)
+if not real:
+    import os as _os
+    sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+    import toon
+    toon.apply(sc)   # 조명을 만든 뒤에 (빛 세기로 그늘 단계를 맞춤)
 cam = bpy.data.objects["cam"]
 sc.camera = cam
 cam.data.lens = 85
-H = 1.65
+import numpy as _np
+H = max((ob.matrix_world @ Vector(c)).z for ob in sc.objects if ob.type == "MESH" and ob.name == "body" for c in ob.bound_box) if "body" in bpy.data.objects else 1.65
 tiles = []
 import os
 base, ext = os.path.splitext(out)

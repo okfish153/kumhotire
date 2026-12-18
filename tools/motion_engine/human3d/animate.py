@@ -33,6 +33,7 @@ ap.add_argument("--report", default="")
 ap.add_argument("--no-render", action="store_true")
 ap.add_argument("--chair", action="store_true", help="첫 프레임 엉덩이 아래 의자")
 ap.add_argument("--lens", type=float, default=60.0)
+ap.add_argument("--real", action="store_true", help="사실적 재질 (기본은 툰 그림체)")
 a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:])
 
 d = json.loads(Path(a.motion).read_text())
@@ -390,6 +391,11 @@ if a.chair and "chair" not in bpy.data.objects:
     chair.location = cen
     chair.rotation_euler = (0, 0, yaw_c)
 
+if not a.real:                                  # 툰 셰이딩: 3D 티를 줄인 그림체
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import toon
+    toon.apply(sc)
+    sc.eevee.use_gtao = False
 out = Path(a.out)
 out.mkdir(parents=True, exist_ok=True)
 center = hipw.mean(0)

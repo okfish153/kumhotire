@@ -62,22 +62,42 @@ def build(mh: Path, out: Path):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     V, VT, F, FT, G = read_obj(mh / "3dobjs/base.obj")
     T = mh / "targets/macrodetails"
-    apply_target(V, T / "universal-female-young-averagemuscle-averageweight.target", 1.0)
-    apply_target(V, T / "asian-female-young.target", 0.55)
-    apply_target(V, T / "caucasian-female-young.target", 0.45)
+    # 한국 20대 후반 여성 기준: 동양인 비중 크게, 마른 편(체중 슬라이더 평균→마름 45%), 키 조금 작게(160cm대)
+    apply_target(V, T / "universal-female-young-averagemuscle-averageweight.target", 0.55)
+    apply_target(V, T / "universal-female-young-averagemuscle-minweight.target", 0.45)
+    apply_target(V, T / "asian-female-young.target", 0.95)
+    apply_target(V, T / "caucasian-female-young.target", 0.05)
     prop = T / "proportions/female-young-averagemuscle-averageweight-idealproportions.target"
     if prop.exists():
-        apply_target(V, prop, 1.0)
+        apply_target(V, prop, 0.5)
     # 애니메이션 느낌: 큰 눈·조금 큰 머리·작은 코 (기준 그림처럼)
     TG = mh / "targets"
     for rel, w in (("eyes/l-eye-scale-incr", 0.9), ("eyes/r-eye-scale-incr", 0.9),
                    ("eyes/l-eye-height2-incr", 0.6), ("eyes/r-eye-height2-incr", 0.6),
                    ("eyes/l-eye-epicanthus-out", 0.5), ("eyes/r-eye-epicanthus-out", 0.5),
-                   ("head/head-scale-vert-incr", 0.35), ("head/head-scale-horiz-incr", 0.3),
-                   ("head/head-scale-depth-incr", 0.25), ("head/head-oval", 0.5),
+                   ("head/head-scale-vert-incr", 0.8), ("head/head-scale-horiz-incr", 0.7),
+                   ("head/head-scale-depth-incr", 0.6), ("head/head-oval", 0.5),
                    ("head/head-age-decr", 0.5),
                    ("nose/nose-scale-horiz-decr", 0.4), ("nose/nose-scale-vert-decr", 0.3),
-                   ("nose/nose-scale-depth-decr", 0.3), ("neck/neck-scale-horiz-decr", 0.3)):
+                   ("nose/nose-scale-depth-decr", 0.3), ("neck/neck-scale-horiz-decr", 0.3),
+                   # 체형: 서양식 굴곡(넓은 골반·굵은 허벅지·큰 가슴)을 줄여 곧고 가는 선으로
+                   ("breast/female-young-averagemuscle-averageweight-mincup-averagefirmness", 0.55),
+                   ("hip/hip-scale-horiz-decr", 0.45), ("buttocks/buttocks-volume-decr", 0.45),
+                   ("armslegs/l-upperleg-fat-decr", 0.6), ("armslegs/r-upperleg-fat-decr", 0.6),
+                   ("armslegs/l-upperleg-scale-horiz-decr", 0.3), ("armslegs/r-upperleg-scale-horiz-decr", 0.3),
+                   ("armslegs/l-lowerleg-fat-decr", 0.4), ("armslegs/r-lowerleg-fat-decr", 0.4),
+                   ("armslegs/l-upperarm-fat-decr", 0.4), ("armslegs/r-upperarm-fat-decr", 0.4),
+                   ("torso/torso-scale-horiz-decr", 0.15), ("torso/torso-scale-depth-decr", 0.2),
+                   ("stomach/stomach-pregnant-decr", 0.3),
+                   # 얼굴: 동글고 갸름한 턱(V선), 낮고 작은 코, 도톰한 볼, 순한 눈매
+                   ("chin/chin-width-decr", 0.35), ("chin/chin-prominent-decr", 0.3), ("chin/chin-height-decr", 0.2),
+                   ("cheek/l-cheek-bones-decr", 0.35), ("cheek/r-cheek-bones-decr", 0.35),
+                   ("cheek/l-cheek-volume-incr", 0.3), ("cheek/r-cheek-volume-incr", 0.3),
+                   ("nose/nose-hump-decr", 0.5), ("nose/nose-point-up", 0.3), ("nose/nose-greek-decr", 0.3),
+                   ("nose/nose-trans-backward", 0.25),
+                   ("mouth/mouth-scale-horiz-decr", 0.2), ("mouth/mouth-angles-up", 0.5),
+                   ("eyes/l-eye-corner1-up", 0.2), ("eyes/r-eye-corner1-up", 0.2),
+                   ("forehead/forehead-scale-vert-decr", 0.2)):
         p = TG / f"{rel}.target"
         if p.exists():
             apply_target(V, p, w)
