@@ -89,3 +89,23 @@ python3 -m motion_engine.rigbuild ../channels/health/assets/character/trainer_sh
 - 렌더(`channels/health/motion/cutout.py`의 `RigSet`): `facing_deg`로 가장 가까운 방향 그림을 고르고(8° 여유로 깜빡임 방지) 반대쪽은 좌우 뒤집기. `bone_depth`로 먼 팔다리는 몸통 뒤에 0.8 어둡게
 - 남은 작은 흠: 3/4의 가슴 배지 조각, 무릎 이음새, 카메라 쪽으로 앉을 때 짧아진 허벅지, 손가락 끝 점
 - 2026-12-17 추가: 방향마다 `mesh.json` + `mesh_body.png`(몸 전체 한 장)·`mesh_arm_*.png`와 부위 라벨 지도를 함께 만든다 → 건강 채널 `motion/mesh_rig.py`가 이어진 메시로 휜다. 원래 그림에 보이던 픽셀은 원래 색 그대로, 팔에 가려졌던 몸통은 몸통 색으로만 채움, 3/4 먼 어깨에 걸친 흰 배지는 재킷 색으로
+
+## 3D 트레이너 (`human3d/`, 2026-12-18)
+
+2D 한 장 그림을 휘는 방식은 가려진 면(겨드랑이·엉덩이 옆)을 만들 수 없어서, 같은 움직임을 **3D 인체**에 입히는 길을 만들었다.
+몸은 MakeHuman 기본 인체·뼈대·뼈 무게(자산 라이선스 **CC0**, 코드(AGPL)는 쓰지 않음)를 Blender 4.0(무료)에서 읽어 쓴다.
+
+```
+# MakeHuman 자산: git clone --depth 1 https://github.com/makehumancommunity/makehuman (GIT_LFS_SKIP_SMUDGE=1)
+MH=.../makehuman/makehuman/data
+export PYTHONPATH=~/.cache/motion/py312        # Blender 파이썬(3.12)용 numpy
+blender -b -P human3d/build_trainer.py -- $MH trainer_base.blend          # 몸 + 뼈대 163개
+blender -b trainer_base.blend -P human3d/dress_trainer.py -- trainer.blend $MH   # 옷·소품
+blender -b trainer.blend -P human3d/render_still.py -- still.png          # 정면·3/4·옆·뒤·얼굴 확인
+blender -b trainer.blend -P human3d/animate.py -- sts.m3d.json out/ --yaw 35 --chair --report rep.json
+```
+
+- `build_trainer.py`: 20대 여성 체형 + 애니메이션 느낌(큰 눈·조금 큰 머리·작은 코)
+- `dress_trainer.py`: 몸 표면을 띄운 껍질로 재킷(세운 칼라·V 앞트임 노란 선·소매 띠·지퍼)·흰 티·검정 바지·흰 운동화(발을 감싼 볼록 껍질, 발 뼈에 붙임)·포니테일·눈썹·눈동자·헤드셋·초시계·배지. 옷 아래 몸은 숨겨(마스크) 살이 뚫고 나오지 않음
+- `animate.py`: motion3d 관절 → 뼈 방향 맞추기. 몸통은 골반·어깨 좌우선으로 방향 전체(비틀림 포함), 척추 다섯 마디에 나눠 휨, 팔다리는 부모 회전 위 최소 회전. 뼈 길이는 캐릭터 것 그대로(비율 불변), 위치는 다리 길이 비율. 머리는 가슴 대비 회전의 클립 평균을 빼서 고정 치우침 제거. `--report`는 렌더될 뼈에서 무릎·팔꿈치·엉덩이·어깨 각도와 몸통 기울기를 다시 재 원본과 비교
+- 렌더: EEVEE, 720×1280 8샘플 한 장 약 3초(CPU)
