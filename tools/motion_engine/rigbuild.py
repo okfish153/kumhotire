@@ -581,6 +581,7 @@ def _write_mesh(out_dir, view, near, sheet_px, rgb0, P, sh_mid, hip_mid, neck, e
     for s_ in arm_sides:
         names = [f"upper_arm_{s_}", f"forearm_{s_}"]
         img, lab = compose(names)
+        img, lab = _thicken_arm(img, lab, P, s_, float(sole - top))
         Image.fromarray(img).save(out_dir / f"mesh_arm_{s_}.png")
         Image.fromarray(lab).save(out_dir / f"mesh_arm_{s_}_lab.png")
         layers.append({"name": f"arm_{s_}", "image": f"mesh_arm_{s_}.png", "labels": f"mesh_arm_{s_}_lab.png", "bones": names})
@@ -614,7 +615,7 @@ def _clean_body(img, lab, vis, arm_occ, P, rad, neck, hip_mid, view="front", nea
     sh = sorted([(P[L_SH][0], L_SH, "upper_arm_l"), (P[R_SH][0], R_SH, "upper_arm_r")])
     y_top = int(max(P[L_SH][1], P[R_SH][1]) + 0.9 * max(rad["upper_arm_l"], rad["upper_arm_r"]))
     ank_y = int(min(P[L_AN][1], P[R_AN][1]) - 10)
-    crotch_y = int(hip_mid[1] + 0.9 * max(rad["thigh_l"], rad["thigh_r"]))
+    crotch_y = int(hip_mid[1] + 1.35 * max(rad["thigh_l"], rad["thigh_r"]))   # 가랑이 시작 (밑단 바로 아래 흰 틈 방지)
     ys = np.arange(y_top, ank_y)
     xl = np.full(len(ys), np.nan)
     xr = np.full(len(ys), np.nan)
@@ -674,7 +675,7 @@ def _clean_body(img, lab, vis, arm_occ, P, rad, neck, hip_mid, view="front", nea
             sgn = -1 if k_ == 0 else 1                   # 화면 왼쪽 어깨는 바깥 = -x
             cx, cy = P[j_]
             far_sh = view == "three_quarter" and j_ == (L_SH if near == "r" else R_SH)
-            r_ = (0.6 if far_sh else 0.95) * rad[nm]          # 3/4 먼 어깨는 줄어 보임
+            r_ = (0.6 if far_sh else 0.8) * rad[nm]           # 3/4 먼 어깨는 줄어 보임
             if far_sh:
                 cx = cx - (-1 if k_ == 0 else 1) * 0.3 * rad[nm]
             anc = anchor_l if k_ == 0 else anchor_r
@@ -701,7 +702,9 @@ def _clean_body(img, lab, vis, arm_occ, P, rad, neck, hip_mid, view="front", nea
     if view != "side":                                   # 목 → 어깨 꼭대기 사이 비는 곳 채움
         for _, j_, nm in sh:
             cx, cy = P[j_]
-            tri = np.array([[neck[0], neck[1] + 4], [cx, cy - 0.9 * rad[nm]], [cx, cy], [neck[0], cy]]).astype(np.int32)
+            # 목 → 어깨는 비스듬히 내려오는 선 (네모난 어깨 뽕 방지)
+            tri = np.array([[neck[0], neck[1] + 4], [neck[0] + 0.35 * (cx - neck[0]), neck[1] + 0.25 * (cy - 0.6 * rad[nm] - neck[1]) + 4],
+                            [cx, cy - 0.6 * rad[nm]], [cx, cy], [neck[0], cy]]).astype(np.int32)
             m_ = np.zeros((H, W), np.uint8)
             cv2.fillPoly(m_, [tri], 1)
             new_a |= m_ > 0
@@ -763,7 +766,7 @@ def _clean_body(img, lab, vis, arm_occ, P, rad, neck, hip_mid, view="front", nea
             inner = cv2.distanceTransform(a.astype(np.uint8), cv2.DIST_L2, 3) > 8    # 윤곽 그늘색은 빼고
             sr_in = sr & inner
             filled = _fill_rows(rgb, sr_in if sr_in.sum() > 100 else sr, m_)
-            soft = cv2.GaussianBlur(filled, (0, 0), 4)
+            soft = cv2.GaussianBlur(filled, (0, 0), sigmaX=4, sigmaY=12)     # 줄마다 색이 달라 생기는 가로 줄무늬 없애기
             out_rgb[m_] = (soft * shade)[m_]
         rgb = np.clip(out_rgb, 0, 255).astype(np.uint8)
         img = img.copy()
@@ -784,6 +787,98 @@ def _clean_body(img, lab, vis, arm_occ, P, rad, neck, hip_mid, view="front", nea
     img[..., 3] = (alpha * 255).astype(np.uint8)
     lab = np.where(new_a | (lab != 255) & (alpha > 0.1), lab, 255).astype(np.uint8)
     return img, lab
+
+
+# 팔 굵기 기준 (몸 높이 대비): 어깨 쪽 / 팔꿈치 / 손목. 옆모습 그림의 실제 굵기에 맞춤
+ARM_W = (0.056, 0.050, 0.036)
+
+
+def _thicken_arm(img, lab, P, s_, dh):
+    """정면·3/4 그림은 팔 안쪽이 몸에 가려 보이는 만큼만 잘려 가늘다 → 방향마다 같은 굵기 기준으로 소매를 채워 넓힘."""
+    H, W = img.shape[:2]
+    sh, el, wr = (np.array(P[j], float) for j in ((L_SH, L_EL, L_WR) if s_ == "l" else (R_SH, R_EL, R_WR)))
+    w_sh, w_el, w_wr = (f * dh for f in ARM_W)
+    a = img[..., 3] > 127
+    tgt = np.zeros((H, W), np.uint8)
+    segs = ((sh, el, w_sh, w_el, 0), (el, wr, w_el, w_wr, 1))
+    for p0, p1, wa, wb, _ in segs:
+        d = p1 - p0
+        L = np.linalg.norm(d)
+        if L < 1:
+            continue
+        u = d / L
+        n = np.array([-u[1], u[0]])
+        p1e = p1 - u * (0.012 * dh if _ == 1 else 0)       # 손목 끝은 손 바로 앞까지
+        poly = np.array([p0 + n * wa / 2, p1e + n * wb / 2, p1e - n * wb / 2, p0 - n * wa / 2]).astype(np.int32)
+        cv2.fillConvexPoly(tgt, poly, 1)
+    cv2.circle(tgt, tuple(int(v) for v in el), int(w_el / 2), 1, -1)
+    cv2.circle(tgt, tuple(int(v) for v in sh), int(w_sh / 2), 1, -1)   # 팔 윗끝 둥글게 (어깨 위로 솟는 건 아래에서 자름)
+    # 팔 범위(굵기 기준 +15%) 밖 조각은 버림: 3/4 먼 팔에 붙어 온 몸통 조각(지퍼·초시계 끈) 등. 손목 너머 손은 남김
+    keep = cv2.dilate(tgt, np.ones((int(0.15 * w_sh) * 2 + 1,) * 2, np.uint8)) > 0
+    d_f = wr - el
+    yy0, xx0 = np.mgrid[0:H, 0:W]
+    beyond = ((xx0 - wr[0]) * d_f[0] + (yy0 - wr[1]) * d_f[1]) > -0.012 * dh * np.linalg.norm(d_f)
+    keep |= beyond
+    # 어깨 관절보다 위(팔 방향 반대쪽)로 솟은 덮개는 버림 → 뒷모습·정면에서 어깨 뽕처럼 각져 보이던 것
+    d_u = (el - sh) / max(1.0, np.linalg.norm(el - sh))
+    keep &= ((xx0 - sh[0]) * d_u[0] + (yy0 - sh[1]) * d_u[1]) > -0.25 * w_sh
+    a = a & keep
+    img = img.copy()
+    img[..., 3] = np.where(keep, img[..., 3], 0)
+    lab = np.where(keep, lab, 255).astype(np.uint8)
+    # 반투명 가장자리(희끗한 테두리선)도 다시 칠할 자리로
+    solid = img[..., 3] > 235
+    add = (tgt > 0) & ~solid & ~beyond
+    # 소매 안 남의 색(지퍼 노란 선·초시계·끈)도 다시 칠함. 손목 노란 띠(손목 앞 0.05 몸높이 안)는 남김
+    c0 = img[..., :3].astype(int)
+    yel0 = (c0[..., 0] > 100) & (c0[..., 1] > 80) & (c0[..., 0] - c0[..., 2] > 45)
+    wht0 = (c0.mean(2) > 120) & ((c0.max(2) - c0.min(2)) < 40)
+    drk0 = c0.mean(2) < 28
+    cuff = ((xx0 - wr[0]) * d_f[0] + (yy0 - wr[1]) * d_f[1]) > -0.07 * dh * np.linalg.norm(d_f)
+    foreign = solid & ~beyond & (tgt > 0) & ((yel0 & ~cuff) | wht0 | drk0)
+    foreign = cv2.dilate(foreign.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+    add |= foreign & (tgt > 0) & ~beyond
+    solid &= ~add
+    if not add.any():
+        return img, lab
+    c_ = img[..., :3].astype(int)
+    skin = (c_[..., 0] - c_[..., 2]) > 40
+    yellow = (c_[..., 0] > 150) & (c_[..., 1] > 120) & (c_[..., 2] < 90)
+    src = (cv2.erode(solid.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0) & ~skin & ~yellow & (lab != 255)
+    if src.sum() < 50:
+        return img, lab
+    filled = _fill_from(np.ascontiguousarray(img[..., :3]), src).astype(np.float32)
+    filled = cv2.GaussianBlur(filled, (0, 0), 3)
+    # 손목 띠 자리는 띠 색(노랑 포함)을 같은 줄에서 이어 칠함 → 굵어진 소매에도 노란 띠가 끝까지
+    cz = cuff & ~beyond
+    src_c = solid & cz & ~skin
+    if src_c.sum() > 30:
+        fc_ = _fill_rows(img[..., :3], src_c, add & cz)
+        filled = np.where((add & cz)[..., None], fc_, filled)
+    # 원통 그늘: 뼈 축에서 멀수록 조금 어둡게
+    yy, xx = np.mgrid[0:H, 0:W]
+    best = np.full((H, W), np.inf)
+    rel = np.zeros((H, W))
+    seg_id = np.zeros((H, W), np.uint8)
+    for p0, p1, wa, wb, k in segs:
+        d = p1 - p0
+        L2 = max(1.0, float(d @ d))
+        t = np.clip(((xx - p0[0]) * d[0] + (yy - p0[1]) * d[1]) / L2, 0, 1)
+        dist = np.hypot(xx - (p0[0] + t * d[0]), yy - (p0[1] + t * d[1]))
+        hw = (wa + (wb - wa) * t) / 2
+        m = dist < best
+        best = np.where(m, dist, best)
+        rel = np.where(m, dist / np.maximum(hw, 1), rel)
+        seg_id = np.where(m, k, seg_id)
+    shade = np.clip(1.0 - 0.22 * rel ** 2, 0.75, 1.0)[..., None]
+    out = img.copy()
+    out[..., :3] = np.where(add[..., None], np.clip(filled * shade, 0, 255), img[..., :3]).astype(np.uint8)
+    new_a = a | add
+    alpha = cv2.GaussianBlur(new_a.astype(np.float32), (3, 3), 0)
+    out[..., 3] = np.where(add, (alpha * 255).astype(np.uint8), img[..., 3])
+    lab = lab.copy()
+    lab[add] = seg_id[add]
+    return out, lab
 
 
 def _fill_rows(rgb, own, need):
