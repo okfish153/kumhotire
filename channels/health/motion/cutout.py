@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import numpy as np
 import math
 import statistics
 import subprocess
@@ -246,7 +247,8 @@ class RigSet:
         self.cur = None
         self.prev = None          # 방향이 바뀔 때 앞 그림에서 천천히 넘어가기 (뚝 끊기지 않게)
         self.fade = 0
-        self.FADE_N = 3
+        self.FADE_N = 2
+        self.sched = None
 
     def choose(self, facing: float | None):
         if facing is None:
@@ -265,9 +267,50 @@ class RigSet:
         self.cur = best
         return self.rigs[best]
 
+    def plan(self, poses: list[dict], window: int = 8) -> list:
+        """미리 프레임별 그림을 정한다. 각도로 정한 전환 시점 앞뒤 window 프레임 안에서
+        두 그림의 실루엣이 가장 많이 겹치는 순간(대개 두 다리가 지나치는 순간)으로 옮겨
+        바꾼다 → 겹쳐 보이는 '유령'이 거의 없다."""
+        self.cur = None
+        raw = []
+        for p in poses:
+            self.choose(p.get("facing"))
+            raw.append(self.cur)
+        self.cur = None
+        sched = list(raw)
+        sw = [i for i in range(1, len(raw)) if raw[i] != raw[i - 1]]
+
+        def sil(key, pose):
+            c = Image.new("RGBA", self.rigs[key].canvas_size if hasattr(self.rigs[key], "canvas_size") else (1080, 1920), (0, 0, 0, 0))
+            self.rigs[key].render(pose, c)
+            return np.asarray(c.reduce(4))[..., 3] > 128
+
+        for n, s in enumerate(sw):
+            a, b = raw[s - 1], raw[s]
+            lo = max(1, s - window, (sw[n - 1] + 2) if n else 1)
+            hi = min(len(raw) - 1, s + window, (sw[n + 1] - 2) if n + 1 < len(sw) else len(raw) - 1)
+            best, best_sc = s, -1.0
+            for j in range(lo, hi + 1):
+                ma, mb = sil(a, poses[j]), sil(b, poses[j])
+                iou = (ma & mb).sum() / max(1, (ma | mb).sum())
+                sc = iou - 0.004 * abs(j - s)
+                if sc > best_sc:
+                    best, best_sc = j, sc
+            for j in range(lo, hi + 1):
+                sched[j] = a if j < best else b
+        self.sched = sched
+        self.frame = 0
+        return sched
+
     def render(self, pose, canvas):
         before = self.cur
-        rig = self.choose(pose.get("facing"))
+        sched = getattr(self, "sched", None)
+        if sched is not None and self.frame < len(sched):
+            self.cur = sched[self.frame]
+            self.frame += 1
+            rig = self.rigs[self.cur]
+        else:
+            rig = self.choose(pose.get("facing"))
         if before is not None and self.cur != before:
             self.prev, self.fade = before, self.FADE_N
         if self.fade > 0 and self.prev is not None:
@@ -346,6 +389,8 @@ def render(clean_path: Path, out: Path, face_path: Path | None = None, rig_path:
            "-profile:v", "high", "-level", "4.1", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out)]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     n = max(1, round(len(track) / clean["fps"] * fps))
+    if isinstance(rig, RigSet):
+        rig.plan([sample(track, i / fps) for i in range(n)])
     t0 = time.time()
     for i in range(n):
         canvas = base.copy()
