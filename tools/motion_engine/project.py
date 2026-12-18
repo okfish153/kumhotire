@@ -73,6 +73,42 @@ def in_place(mo: Motion3D, smooth_sec: float = 0.5) -> Motion3D:
     return out
 
 
+def ground_line(mo: Motion3D, sigma: float = 4.0) -> np.ndarray:
+    """프레임마다 바닥 높이(m): 디딘 발(contacts)의 뒤꿈치·발끝 중 낮은 점. 없는 프레임은 앞뒤 이어 채우고 부드럽게."""
+    P, n = mo.P, mo.n
+    g = np.full(n, np.nan)
+    for s, key in (("l", "l_foot"), ("r", "r_foot")):
+        c = np.asarray(mo.contacts.get(key, np.zeros(n)), bool)[:n]
+        h = np.minimum(P[:, J[f"{s}_heel"], 1], P[:, J[f"{s}_toe"], 1])
+        g = np.where(c, np.fmin(g, h), g)
+    if np.isnan(g).all():
+        g = np.minimum.reduce([P[:, J[k], 1] for k in ("l_heel", "l_toe", "r_heel", "r_toe")])
+    idx = np.arange(n)
+    ok = ~np.isnan(g)
+    g = np.interp(idx, idx[ok], g[ok])
+    r = int(3 * sigma)
+    k = np.exp(-0.5 * (np.arange(-r, r + 1) / sigma) ** 2)
+    return np.convolve(np.pad(g, r, mode="edge"), k / k.sum(), mode="valid")
+
+
+def hip_height_ratio(mo: Motion3D) -> np.ndarray:
+    """엉덩이(양 고관절 가운데) 높이 ÷ 서 있을 때 높이(넓적다리+정강이 뼈 길이+발목 높이).
+    2D 리그는 이 비율로 골반 높이를 정하고 디딘 발을 IK로 바닥에 붙인다 (그림 다리 길이가 달라도 같은 움직임)."""
+    P = mo.P
+    hip = (P[:, J["l_hip"]] + P[:, J["r_hip"]]) / 2
+    g = ground_line(mo)
+    legs = [np.linalg.norm(P[:, J[f"{s}_hip"]] - P[:, J[f"{s}_knee"]], axis=1)
+            + np.linalg.norm(P[:, J[f"{s}_knee"]] - P[:, J[f"{s}_ankle"]], axis=1) for s in "lr"]
+    leg = float(np.median(np.concatenate(legs)))
+    ank = []
+    for s, key in (("l", "l_foot"), ("r", "r_foot")):
+        c = np.asarray(mo.contacts.get(key, np.zeros(mo.n)), bool)[:mo.n]
+        if c.any():
+            ank.append(P[c, J[f"{s}_ankle"], 1] - g[c])
+    ank_h = float(np.median(np.concatenate(ank))) if ank else 0.08
+    return (hip[:, 1] - g) / (leg + ank_h)
+
+
 def project(mo: Motion3D, view_yaw: float = 0.0, view_pitch: float = 5.0, size=(1080, 1920),
             fit: float = 0.8, fov_deg: float = 35.0, follow: bool | None = None) -> dict:
     """follow: 수평 이동을 빼고 제자리로 (None이면 1.5m 넘게 움직일 때 자동)."""
@@ -137,10 +173,12 @@ def project(mo: Motion3D, view_yaw: float = 0.0, view_pitch: float = 5.0, size=(
     depth = {b: ((Zc[:, J[a]] + Zc[:, J[e]]) / 2).round(3).tolist() for b, (a, e) in STRETCH_BONES.items()}
     depth["torso"] = Zc[:, [J[k] for k in ("pelvis", "neck", "l_shoulder", "r_shoulder", "l_hip", "r_hip")]].mean(1).round(3).tolist()
 
+    hip_height = hip_height_ratio(mo)
+
     contacts = {"왼발": np.asarray(mo.contacts.get("l_foot", np.zeros(mo.n)), int).tolist(),
                 "오른발": np.asarray(mo.contacts.get("r_foot", np.zeros(mo.n)), int).tolist()}
     return {"source": mo.meta.get("source", ""), "fps": mo.fps, "width": W, "height": H,
             "frames": mo.n, "view": f"yaw {view_yaw:g}°", "image_px": _to_mp33(P2, P).round(2).tolist(),
-            "contacts": contacts, "bone_stretch": stretch,
+            "contacts": contacts, "bone_stretch": stretch, "hip_height": hip_height.round(4).tolist(),
             "facing_deg": facing_deg.round(1).tolist(), "head_angle": head_angle.round(1).tolist(), "bone_depth": depth,
             "note": "motion_engine.project 결과 (검사기 motion_clean.json과 같은 image_px 형식)"}

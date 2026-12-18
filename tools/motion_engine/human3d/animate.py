@@ -44,6 +44,33 @@ if a.frames:
 T = len(P)
 j = {n: i for i, n in enumerate(JN)}
 
+# 바닥 맞춤: 원본 바닥이 기울거나 출렁이는 만큼(모션캡처 바닥 오차) 디딘 발 기준으로 빼 준다.
+# 디딘 발(contacts)의 뒤꿈치·발끝 중 낮은 점 = 바닥. 디딘 발이 없는 프레임은 앞뒤를 이어 채우고, 부드럽게(σ 4프레임).
+def _ground_line():
+    con = d.get("contacts") or {}
+    g = np.full(T, np.nan)
+    for t in range(T):
+        hs = []
+        for s, key in (("l", "l_foot"), ("r", "r_foot")):
+            c = con.get(key)
+            if c is not None and t < len(c) and c[t]:
+                hs += [P[t, j[f"{s}_heel"], 2], P[t, j[f"{s}_toe"], 2]]
+        if hs:
+            g[t] = min(hs)
+    if np.isnan(g).all():
+        return np.zeros(T)
+    idx = np.arange(T)
+    ok = ~np.isnan(g)
+    g = np.interp(idx, idx[ok], g[ok])
+    k = np.exp(-0.5 * (np.arange(-12, 13) / 4.0) ** 2)
+    k /= k.sum()
+    return np.convolve(np.pad(g, 12, mode="edge"), k, mode="valid")
+
+
+GROUND = _ground_line()
+P[..., 2] -= GROUND[:, None]
+print("바닥 보정 범위(cm)", round(float(GROUND.max() - GROUND.min()) * 100, 1))
+
 rig = bpy.data.objects["rig"]
 bones = rig.data.bones
 REST = {b.name: b.matrix_local.copy() for b in bones}
@@ -94,7 +121,12 @@ def frames_of(Q):
 
 
 FR = frames_of(R)
-leg_rest = (R["l_hip"] - R["l_ankle"]).length + (R["r_hip"] - R["r_ankle"]).length
+# 크기 비율: 넓적다리+정강이 '뼈 길이' (클립 전체 중앙값, 고정). 엉덩이~발목 직선 거리는 무릎을 굽히면
+# 줄어들어 프레임마다 몸이 커졌다 작아졌다 함(=통통 튐) → 쓰지 않는다
+leg_rest = sum((R[f"{s}_hip"] - R[f"{s}_knee"]).length + (R[f"{s}_knee"] - R[f"{s}_ankle"]).length for s in "lr")
+_bl = sum(np.linalg.norm(P[:, j[f"{s}_hip"]] - P[:, j[f"{s}_knee"]], axis=1)
+          + np.linalg.norm(P[:, j[f"{s}_knee"]] - P[:, j[f"{s}_ankle"]], axis=1) for s in "lr")
+SCALE = leg_rest / float(np.median(_bl))
 
 # 뼈 묶음
 SPINE = ["spine05", "spine04", "spine03", "spine02", "spine01"]
@@ -143,8 +175,7 @@ def limb_delta(parent_q, j0, j1, Q):
 def pose_frame(Pt):
     # 원본 관절을 캐릭터 크기로 (다리 길이 비율), 바닥 높이는 유지
     Q0 = {n: V3(Pt[j[n]]) for n in JN}
-    leg = (Q0["l_hip"] - Q0["l_ankle"]).length + (Q0["r_hip"] - Q0["r_ankle"]).length
-    s = leg_rest / leg
+    s = SCALE
     Q = {n: v * s for n, v in Q0.items()}
     rot = solve(Q)
     # 팔·다리: 부모(가슴/엉덩이) 회전 위에 방향 맞춤
@@ -191,8 +222,7 @@ def pose_frame(Pt):
 
 def scaled(Pt):
     Q0 = {n: V3(Pt[j[n]]) for n in JN}
-    leg = (Q0["l_hip"] - Q0["l_ankle"]).length + (Q0["r_hip"] - Q0["r_ankle"]).length
-    return {n: v * (leg_rest / leg) for n, v in Q0.items()}
+    return {n: v * SCALE for n, v in Q0.items()}
 
 
 acc = np.zeros(4)
