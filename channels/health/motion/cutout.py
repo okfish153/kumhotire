@@ -39,6 +39,7 @@ BONES = {
     "upper_arm_r": (S.R_SHOULDER, S.R_ELBOW), "forearm_r": (S.R_ELBOW, S.R_WRIST),
     "thigh_l": (S.L_HIP, S.L_KNEE), "shin_l": (S.L_KNEE, S.L_ANKLE),
     "thigh_r": (S.R_HIP, S.R_KNEE), "shin_r": (S.R_KNEE, S.R_ANKLE),
+    "foot_l": (S.L_HEEL, S.L_TOE), "foot_r": (S.R_HEEL, S.R_TOE),
 }
 HEAD_TILT_LIMIT = 35.0
 
@@ -107,8 +108,13 @@ def track_from_clean(clean: dict, faces: dict | None = None, allow_jump: bool = 
     facing_all = clean.get("facing_deg")             # project: 인물이 돌아선 각도 → 방향별 그림 고르기
     head_all = clean.get("head_angle")               # project: 3D에서 구한 고개 기울기 (옆모습에도 정확)
     depth_all = clean.get("bone_depth") or {}        # project: 그리는 순서용 깊이
+    hip_all = clean.get("hip_height")                # project: 엉덩이 높이 (서 있을 때 대비) → 디딘 발 IK
 
     fl = (faces or {}).get("face") or []
+    foot_max = {}
+    for s_, (hj, tj) in (("l", (S.L_HEEL, S.L_TOE)), ("r", (S.R_HEEL, S.R_TOE))):
+        ls = sorted(math.dist(p[hj], p[tj]) for p in frames if p and _ok(p[hj]) and _ok(p[tj]))
+        foot_max[s_] = ls[int(len(ls) * 0.95)] if ls else 0.0
     out, last, prev_ang, fstate = [], {b: None for b in BONES}, {}, None
     root, lift = (0.0, 0.0), 0.0
     for i, p in enumerate(frames):
@@ -154,9 +160,17 @@ def track_from_clean(clean: dict, faces: dict | None = None, allow_jump: bool = 
         last = cur
         fstate = face_state(fl[i] if i < len(fl) else None, fstate)
         st = {b: v[i] for b, v in stretch_all.items() if i < len(v)}
+        if p:   # 발이 화면에서 보이는 길이 / 동작 전체 최대 (짧으면 카메라 쪽을 향함)
+            for s_, (hj, tj) in (("l", (S.L_HEEL, S.L_TOE)), ("r", (S.R_HEEL, S.R_TOE))):
+                if _ok(p[hj]) and _ok(p[tj]) and foot_max[s_] > 0:
+                    st[f"foot_{s_}"] = math.dist(p[hj], p[tj]) / foot_max[s_]
         fr = {"t": i / clean["fps"], "angles": cur, "root": root, "lift": lift, "face": fstate, "stretch": st}
+        if contacts:   # 디딘 발 (바닥 맞춤 기준). 키 순서 = 왼발, 오른발
+            fr["contact"] = {k: bool(c[i]) for k, c in zip(("l", "r"), contacts) if i < len(c)}
         if facing_all is not None and i < len(facing_all):
             fr["facing"] = facing_all[i]
+        if hip_all is not None and i < len(hip_all):
+            fr["hip_h"] = hip_all[i]
         if depth_all:
             fr["depth"] = {b: v[i] for b, v in depth_all.items() if i < len(v)}
         out.append(fr)
@@ -198,6 +212,10 @@ def sample(track: list[dict], t: float) -> dict:
         out["facing"] = a["facing"] + _wrap(b.get("facing", a["facing"]) - a["facing"]) * u
     if "depth" in near:
         out["depth"] = near["depth"]
+    if "contact" in near:
+        out["contact"] = near["contact"]
+    if "hip_h" in a and "hip_h" in b:
+        out["hip_h"] = lerp(a["hip_h"], b["hip_h"])
     return out
 
 

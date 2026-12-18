@@ -21,7 +21,7 @@ import skia
 from PIL import Image
 
 BONES = ["torso", "head", "thigh_l", "shin_l", "thigh_r", "shin_r",
-         "upper_arm_l", "forearm_l", "upper_arm_r", "forearm_r"]
+         "upper_arm_l", "forearm_l", "upper_arm_r", "forearm_r", "foot_l", "foot_r"]
 BI = {b: i for i, b in enumerate(BONES)}
 # 뼈: (시작 관절, 끝 관절, 부모 뼈, 부모에 붙는 관절)
 BONE_DEF = {
@@ -33,15 +33,18 @@ BONE_DEF = {
     "forearm_l": ("elbow_l", "wrist_l", "upper_arm_l", "elbow_l"),
     "upper_arm_r": ("shoulder_r", "elbow_r", "torso", "shoulder_r"),
     "forearm_r": ("elbow_r", "wrist_r", "upper_arm_r", "elbow_r"),
+    # 발: 방향은 뒤꿈치→발끝(발바닥 선), 도는 중심은 발목
+    "foot_l": ("heel_l", "toe_l", "shin_l", "ankle_l"), "foot_r": ("heel_r", "toe_r", "shin_r", "ankle_r"),
 }
 ORDER = ["torso", "head", "thigh_l", "thigh_r", "upper_arm_l", "upper_arm_r",
-         "shin_l", "shin_r", "forearm_l", "forearm_r"]
+         "shin_l", "shin_r", "forearm_l", "forearm_r", "foot_l", "foot_r"]
 # 픽셀 라벨(뼈)마다 함께 따라갈 수 있는 뼈와 그 몫 (1 = 경계에서 반반)
 NEIGHBORS = {
     "torso": {"head": 0.35, "thigh_l": 0.55, "thigh_r": 0.55},
     "head": {"torso": 1.0},
     "thigh_l": {"torso": 1.0, "shin_l": 1.0}, "thigh_r": {"torso": 1.0, "shin_r": 1.0},
-    "shin_l": {"thigh_l": 1.0}, "shin_r": {"thigh_r": 1.0},
+    "shin_l": {"thigh_l": 1.0, "foot_l": 1.0}, "shin_r": {"thigh_r": 1.0, "foot_r": 1.0},
+    "foot_l": {"shin_l": 1.0}, "foot_r": {"shin_r": 1.0},
     "upper_arm_l": {"forearm_l": 1.0}, "upper_arm_r": {"forearm_r": 1.0},
     "forearm_l": {"upper_arm_l": 1.0}, "forearm_r": {"upper_arm_r": 1.0},
 }
@@ -63,6 +66,10 @@ def _smooth(t):
 
 def _wrap(a):
     return (a + 180.0) % 360.0 - 180.0
+
+
+def _wrap_rad(a):
+    return (a + math.pi) % (2 * math.pi) - math.pi
 
 
 class MeshRig:
@@ -121,6 +128,7 @@ class MeshRig:
             k = keys[L["image"]]
             img, lab = imgs[k], labs[k]
             bones = [(_swap(b) if mirror else b) for b in L["bones"]]
+            lab, bones = self._split_feet(lab, bones)
             v, uv, w, t, sole = self._build_layer(img, lab, bones, k * H0, grid)
             V.append(v); UV.append(uv); Wt.append(w); T.append(t + off)
             SH.append(np.full(len(v), float(L.get("shade", 1.0))))
@@ -132,12 +140,34 @@ class MeshRig:
         self.Wt = np.concatenate(Wt)
         self.T = np.concatenate(T).astype(np.int64)
         self.is_arm = np.concatenate(ARM)
-        self.sole = np.concatenate(SOLE)
+        self.sole_side = np.concatenate(SOLE)
+        self.sole = self.sole_side != ""
         shade = np.concatenate(SH)
         self.colors = [skia.Color4f(float(s), float(s), float(s), 1.0).toColor() for s in shade]
         self.has_shade = bool((shade < 1).any())
         self.texs = [skia.Point(float(x), float(y)) for x, y in self.UV]
         self.root = "torso"
+
+    def _split_feet(self, lab, bones):
+        """정강이 라벨 중 발목 아래(정강이 방향으로 발목을 지난 부분) = 발. 발목에서 꺾이게."""
+        lab = lab.copy()
+        bones = list(bones)
+        H, W = lab.shape
+        yy, xx = np.mgrid[0:H, 0:W]
+        for i, b in enumerate(list(bones)):
+            if not b.startswith("shin"):
+                continue
+            s_ = b[-1]
+            kn, an = self.J[f"knee_{s_}"], self.J[f"ankle_{s_}"]
+            u = an - kn
+            L2 = float(u @ u) + 1e-9
+            t = ((xx - kn[0]) * u[0] + (yy - kn[1]) * u[1]) / L2
+            m = (lab == i) & (t > 1.0)
+            if m.sum() < 30:
+                continue
+            bones.append(f"foot_{s_}")
+            lab[m] = len(bones) - 1
+        return lab, bones
 
     # ── 그물 만들기 ─────────────────────────────────────────
     def _build_layer(self, img, lab, bones, v_off, g):
@@ -207,28 +237,25 @@ class MeshRig:
         remap[used] = np.arange(len(used))
         P2, W2 = P[used], Wt[used]
         uv = P2 + [0, v_off]
-        # 발바닥 점: 정강이 라벨 중 아래쪽 끝
+        # 발바닥 점: 발(없으면 정강이) 라벨 중 아래쪽 끝
         vb2 = vbone[used]
         sole = np.zeros(len(used), bool)
+        has_foot = {b[-1] for b in set(vb2) if b.startswith("foot")}
         for b in set(vb2):
-            if b.startswith("shin"):
+            if b.startswith("foot") or (b.startswith("shin") and b[-1] not in has_foot):
                 m = vb2 == b
                 ymax = P2[m, 1].max()
                 sole |= m & (P2[:, 1] > ymax - 2.5 * g)
+        side = np.array([SIDE(b) or "" for b in vb2])
+        sole = np.where(sole, side, "")
         return P2, uv, W2, remap[tris], sole
 
     # ── 자세 → 뼈 변환 ─────────────────────────────────────
-    def _transforms(self, pose):
-        Wc, Hc = self.canvas_size
-        ax, ay = self.cfg.get("root_anchor", [0.5, 0.62])
-        rdx, rdy = pose.get("root", (0, 0))
-        rdx = max(-2.0, min(2.0, rdx))
-        rdy = max(-1.5, min(1.5, rdy))
-        root_w = np.array([ax * Wc + rdx * self.torso_px, ay * Hc + rdy * self.torso_px])
+    def _deltas(self, pose):
+        """뼈마다 쉬는 자세 대비 화면 회전(도)과 원근 줄임 비율."""
         angs = pose.get("angles") or {}
         st = pose.get("stretch") or {}
-        A, t, delta = {}, {}, {}
-        sc = self.scale
+        delta, scl = {}, {}
         for b in ORDER:
             a, e, par, att = BONE_DEF[b]
             ang = angs.get(b)
@@ -240,21 +267,84 @@ class MeshRig:
                     d = (ang - self.head_rest_tilt) if ang is not None else delta["torso"]
             else:
                 d = (ang - self.rest[b]) if ang is not None else (delta[par] if par else 0.0)
+                if b.startswith("foot") and ang is not None:
+                    # 발이 카메라 쪽을 향해 짧게 보이면 각도를 믿기 어렵다 → 정강이를 따라감
+                    vis = st.get(b)
+                    w = 1.0 if vis is None else float(np.clip((vis - 0.45) / 0.3, 0, 1))
+                    d = delta[par] + w * _wrap(d - delta[par])
             delta[b] = d
-            s = st.get(b)
-            s = 1.0 if (s is None or b == "head") else max(0.35, min(1.0, float(s)))
-            r = math.radians(d)
+            sv = st.get(b)
+            scl[b] = 1.0 if (sv is None or b == "head" or b.startswith("foot")) else max(0.35, min(1.0, float(sv)))
+        return delta, scl
+
+    def _build(self, root_w, delta, scl):
+        A, t = {}, {}
+        for b in ORDER:
+            a, e, par, att = BONE_DEF[b]
+            r = math.radians(delta[b])
             R = np.array([[math.cos(r), -math.sin(r)], [math.sin(r), math.cos(r)]])
             v = self.J[e] - self.J[a]
             u = v / (np.linalg.norm(v) + 1e-9)
-            S = np.eye(2) + (s - 1) * np.outer(u, u)       # 뼈 방향으로만 줄임 (원근)
-            M = sc * R @ S
-            if par is None:
-                start_w = root_w
-            else:
-                start_w = A[par] @ self.J[att] + t[par]
+            S = np.eye(2) + (scl[b] - 1) * np.outer(u, u)       # 뼈 방향으로만 줄임 (원근)
+            M = self.scale * R @ S
+            start_w = root_w if par is None else A[par] @ self.J[att] + t[par]
             A[b] = M
-            t[b] = start_w - M @ self.J[a]
+            t[b] = start_w - M @ self.J[att if att else a]      # 부모에 붙는 관절이 도는 중심
+        return A, t
+
+    def _transforms(self, pose):
+        Wc, Hc = self.canvas_size
+        ax, ay = self.cfg.get("root_anchor", [0.5, 0.62])
+        rdx, rdy = pose.get("root", (0, 0))
+        rdx = max(-2.0, min(2.0, rdx))
+        rdy = max(-1.5, min(1.5, rdy))
+        root_w = np.array([ax * Wc + rdx * self.torso_px, ay * Hc + rdy * self.torso_px])
+        delta, scl = self._deltas(pose)
+        self.ik_done = False
+        hh = pose.get("hip_h")
+        ground = self.cfg.get("ground")
+        if hh is None or ground is None:
+            return self._build(root_w, delta, scl)
+        self.last_shift = 0.0
+        # ── 골반 높이는 원본 3D 그대로(서 있을 때 엉덩이 높이 대비), 디딘 발은 2관절 IK로 바닥에 ──
+        gy = ground * Hc - pose.get("lift", 0.0) * self.torso_px
+        hip_rest = self.cfg["sole"] - 0.5 * (self.J["hip_l"][1] + self.J["hip_r"][1])
+        root_w[1] = gy - float(hh) * hip_rest * self.scale - (0.5 * (self.J["hip_l"][1] + self.J["hip_r"][1]) - self.J["pelvis"][1]) * self.scale
+        A, t = self._build(root_w, delta, scl)
+        con = pose.get("contact") or {}
+        for s_ in "lr":
+            if not con.get(s_):
+                continue
+            th, sh = f"thigh_{s_}", f"shin_{s_}"
+            Hp = A["torso"] @ self.J[f"hip_{s_}"] + t["torso"]
+            Kp = A[th] @ self.J[f"knee_{s_}"] + t[th]
+            Ap = A[sh] @ self.J[f"ankle_{s_}"] + t[sh]
+            ank_h = (self.cfg["sole"] - self.J[f"ankle_{s_}"][1]) * self.scale
+            # 발이 기울어 있으면 발목 높이도 그만큼 (발 회전 반영): 발바닥 가장 낮은 점이 바닥에 닿게
+            fA = A[f"foot_{s_}"] @ self.J[f"ankle_{s_}"] + t[f"foot_{s_}"]
+            lows = [A[f"foot_{s_}"] @ self.J[k] + t[f"foot_{s_}"] for k in (f"heel_{s_}", f"toe_{s_}")]
+            drop = max(q[1] for q in lows) - fA[1]
+            ank_h = max(ank_h * 0.6, drop + 0.25 * ank_h) if drop > 0 else ank_h
+            T_ = np.array([Ap[0], gy - ank_h])
+            L1, L2 = np.linalg.norm(Kp - Hp), np.linalg.norm(Ap - Kp)
+            D = T_ - Hp
+            dist = float(np.linalg.norm(D))
+            dist_c = min(max(dist, abs(L1 - L2) + 1e-3), L1 + L2 - 1e-3)
+            cosk = (L1 * L1 + dist_c * dist_c - L2 * L2) / (2 * L1 * dist_c)
+            k_ang = math.acos(max(-1.0, min(1.0, cosk)))
+            base = math.atan2(D[1], D[0])
+            # 무릎 굽는 쪽은 원래(FK) 무릎과 같은 쪽
+            side = np.sign((Ap - Hp)[0] * (Kp - Hp)[1] - (Ap - Hp)[1] * (Kp - Hp)[0]) or 1.0
+            th_ang = base + side * k_ang
+            K2 = Hp + L1 * np.array([math.cos(th_ang), math.sin(th_ang)])
+            sh_ang = math.atan2(T_[1] - K2[1], T_[0] - K2[0])
+            cur_th = math.atan2(*(Kp - Hp)[::-1])
+            cur_sh = math.atan2(*(Ap - Kp)[::-1])
+            delta[th] += math.degrees(_wrap_rad(th_ang - cur_th))
+            delta[sh] += math.degrees(_wrap_rad(sh_ang - cur_sh))
+            self.ik_done = True
+        if self.ik_done:
+            A, t = self._build(root_w, delta, scl)
         return A, t
 
     def render(self, pose, canvas, alpha_out=False):
@@ -266,10 +356,18 @@ class MeshRig:
         Vw = np.einsum("nb,nbi->ni", self.Wt, Vb)
         # 발 접지
         ground = self.cfg.get("ground")
-        if ground is not None and self.sole.any():
+        if ground is not None and self.sole.any() and pose.get("hip_h") is None:
             torso_px = self.torso_px
             target = ground * self.canvas_size[1] - pose.get("lift", 0.0) * torso_px
-            Vw[:, 1] += target - Vw[self.sole, 1].max()
+            con = pose.get("contact") or {}
+            sel = self.sole
+            on = [k for k in ("l", "r") if con.get(k)]
+            if on:
+                m = np.isin(self.sole_side, on)
+                if m.any():
+                    sel = m
+            self.last_shift = target - Vw[sel, 1].max()
+            Vw[:, 1] += self.last_shift
         # 그리는 순서: 삼각형 깊이 (멀수록 먼저)
         depth = pose.get("depth") or {}
         if depth and depth.get("torso") is not None:
