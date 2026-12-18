@@ -283,6 +283,22 @@ class RigSet:
         return rig.render(pose, canvas)
 
 
+def _chair_layer(rigset: "RigSet", pose0: dict, size):
+    """첫 프레임(앉은 자세)의 엉덩이 아래 나무 의자 그림 (RGBA)과 미터당 픽셀."""
+    from .props import draw_chair
+    r = rigset.choose(pose0.get("facing"))
+    rigset.cur = None
+    if not hasattr(r, "_transforms"):
+        return None, 1.0
+    A, t = r._transforms(pose0)
+    hip = 0.5 * ((A["torso"] @ r.J["hip_l"] + t["torso"]) + (A["torso"] @ r.J["hip_r"] + t["torso"]))
+    hip_rest = (r.cfg["sole"] - 0.5 * (r.J["hip_l"][1] + r.J["hip_r"][1])) * r.scale
+    ppm = hip_rest / 0.86                               # 서 있을 때 엉덩이 높이 ≈ 0.86m
+    gy = r.cfg.get("ground", 0.875) * size[1]
+    seat_h = max(0.3, (gy - (hip[1] + 0.10 * ppm)) / ppm)   # 고관절 아래 10cm = 엉덩이 바닥
+    return draw_chair(size, hip, gy, ppm, float(pose0.get("facing") or 0.0), seat_h=seat_h), ppm
+
+
 def background(spec: str | None, size: tuple[int, int]) -> Image.Image:
     W, H = size
     if spec and Path(spec).exists():
@@ -299,7 +315,7 @@ def background(spec: str | None, size: tuple[int, int]) -> Image.Image:
 
 def render(clean_path: Path, out: Path, face_path: Path | None = None, rig_path: Path = DEFAULT_RIG,
            size=(1080, 1920), fps: int = 30, bg: str | None = None, crf: int = 18,
-           allow_jump: bool = False) -> Path:
+           allow_jump: bool = False, chair: bool | None = None) -> Path:
     clean = json.loads(Path(clean_path).read_text(encoding="utf-8"))
     faces = json.loads(Path(face_path).read_text(encoding="utf-8")) if face_path else None
     track = track_from_clean(clean, faces, allow_jump)
@@ -313,6 +329,15 @@ def render(clean_path: Path, out: Path, face_path: Path | None = None, rig_path:
         rig_path = rig_path / ("views.json" if (rig_path / "views.json").exists() else "rig.json")
     rig = RigSet(rig_path, size) if rig_path.name == "views.json" else Rig(str(rig_path), size).prepare()
     base = background(bg, size)
+    if chair is None:                                   # 앉은 자세로 시작하면 의자를 자동으로
+        h0 = track[0].get("hip_h") if track else None
+        chair = h0 is not None and h0 < 0.7
+    chair_img, chair_dx = None, None
+    if chair and isinstance(rig, RigSet):
+        chair_img, ppm = _chair_layer(rig, track[0], size)
+        shift = clean.get("root_shift_m")              # 인물을 화면 가운데에 둔 만큼 의자를 반대로 (걸어 나가면 의자가 뒤로 멀어짐)
+        if chair_img is not None and shift:
+            chair_dx = [-(v - shift[0]) * ppm for v in shift]
     out.parent.mkdir(parents=True, exist_ok=True)
     W, H = size
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
@@ -324,6 +349,10 @@ def render(clean_path: Path, out: Path, face_path: Path | None = None, rig_path:
     t0 = time.time()
     for i in range(n):
         canvas = base.copy()
+        if chair_img is not None:
+            k = min(len(chair_dx) - 1, round(i / fps * clean["fps"])) if chair_dx else 0
+            dx = int(round(chair_dx[k])) if chair_dx else 0
+            canvas.paste(chair_img, (dx, 0), chair_img)
         rig.render(sample(track, i / fps), canvas)
         proc.stdin.write(canvas.convert("RGB").tobytes())
     proc.stdin.close()
