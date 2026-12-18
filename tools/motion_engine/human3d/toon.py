@@ -133,6 +133,8 @@ def apply(scene=None, width=0.0032):
                 toon_material(m, lo=amb, hi=amb + key * k_, shadow=0.80, mid=0.90)
             else:
                 toon_material(m, lo=amb, hi=amb + key * k_)
+    if width <= 0:                                  # 외곽선 없음 (그림 입힌 몸)
+        return
     olm = outline_material()
     for ob in scene.objects:
         if ob.type != "MESH" or any(k in ob.name.lower() for k in NO_OUTLINE):

@@ -117,3 +117,17 @@ blender -b trainer.blend -P human3d/animate.py -- sts.m3d.json out/ --yaw 35 --c
 - `toon.py`: 셀 셰이딩(밝은 면 = 브랜드 색 그대로, 따뜻한 그늘 한 단) + 뒤집은 껍데기 외곽선. 빛 세기로 그늘 경계를 자동으로 맞춤(해 세기 E → 흰 면 E/π). 피부는 그늘을 덜 넣음
 - `render_still.py`·`animate.py`는 기본이 그림체, `--real`이면 사실적 재질
 - `dress_trainer.py`: 목 바로 아래까지 잠근 세운 칼라, 앞트임 경계를 다듬은 뒤 노란 관(지오메트리 노드)으로 지퍼·칼라 테두리, 머리선 매끈하게, 눈썹·속눈썹 선을 피부 겉면에
+- `anime_eye.py` + `dress_trainer.py`: 2D처럼 큰 눈은 그림(눈동자·반짝임·굵은 속눈썹)을 얼굴·눈알 겉면에 맞춘 얇은 판으로 붙임, 볼터치도 같은 방식. `toon.py`는 `outline_w` 정점 무게로 코 둘레 외곽선을 뺌
+
+### 2D 그림을 3D 몸에 입히기 (`paint_prep.py` → `paint_bake.py`, 2026-12-18)
+2D 조각 리그는 방향이 바뀔 때 그림을 통째로 바꿔야 해서 끊김·깨짐이 원리적으로 남는다. 그래서 움직임·가려짐·방향 전환은 3D 몸이 맡고, 겉모습은 턴어라운드 시트 그림을 그대로 입힌다.
+
+```bash
+blender -b trainer.blend -P human3d/paint_prep.py -- trainer_paint.blend paint/ [--head 1.14]
+python3 human3d/paint_bake.py <시트.png> <trainer_views 폴더> paint/ [--debug dbg/]
+blender -b trainer_paint.blend -P human3d/animate.py -- turn.m3d.json out/ --yaw 0 --follow --paint
+```
+
+- `paint_prep.py` (Blender): 팔을 내려 그림과 같은 자세, 머리를 그림체 비율로 키움(`keep_scale`, 애니메이션에서도 유지), 얼굴 앞면을 부드러운 높이면으로(눈구멍·입 틈 메움 → 그림 얼굴이 늘어나 겹치지 않음), 3D 눈알·이·마이크 빼기(그림에 있음), 부품마다 펼침 지도 `paint`, 그 자세의 겉면을 내보내고 재질을 '구운 그림 그대로(발광)'로 바꿈
+- `paint_bake.py`: 방향 6개(앞 0°, 3/4 ±40°, 옆 ±90°, 뒤 180°; 반대쪽은 좌우 뒤집기)마다 ① 3D 관절 ↔ 그림 관절 닮은꼴 + 가우스 휨(배율은 고정: 옆모습 관절이 한 줄이라 찌그러짐 방지) ② 3D를 평면색으로 그려 윤곽·부위 경계(피부·초록·검정)까지 광학 흐름으로 맞춤(머리는 끔: 얼굴 비율 그대로) ③ 깊이로 가려짐을 거르고, 가장 정면인 그림 위주로 섞음(머리는 머리 가운데 방향 기준·3/4 그림 안 씀 → 눈·입 겹침 없음). 안 보인 곳은 3D로 가장 가까운 칠한 점 색
+- `animate.py --paint`: 외곽선·툰 그늘 없이 그림 색 그대로, `--only 1,45,90`은 확인용 몇 장만

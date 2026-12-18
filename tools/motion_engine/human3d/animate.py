@@ -34,6 +34,8 @@ ap.add_argument("--no-render", action="store_true")
 ap.add_argument("--chair", action="store_true", help="첫 프레임 엉덩이 아래 의자")
 ap.add_argument("--lens", type=float, default=60.0)
 ap.add_argument("--real", action="store_true", help="사실적 재질 (기본은 툰 그림체)")
+ap.add_argument("--only", default="", help="이 프레임만 렌더 (예: 1,45,90) — 확인용")
+ap.add_argument("--paint", action="store_true", help="2D 그림을 입힌 몸 (paint_prep·paint_bake 결과 blend): 외곽선 없이 그림 색 그대로")
 a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:])
 
 d = json.loads(Path(a.motion).read_text())
@@ -267,6 +269,9 @@ for t in range(T):
             pb.keyframe_insert("rotation_quaternion", frame=t + 1)
             pb.keyframe_insert("location", frame=t + 1)
     TRACK.append(Q)
+for pb_ in pbs:                                  # 그림체 비율(큰 머리 등): 뼈 크기 유지
+    if "keep_scale" in pb_:
+        pb_.scale = (pb_["keep_scale"],) * 3
 for fc in (rig.animation_data.action.fcurves if rig.animation_data else []):
     for k in fc.keyframe_points:
         k.interpolation = "LINEAR"
@@ -394,12 +399,15 @@ if a.chair and "chair" not in bpy.data.objects:
 if not a.real:                                  # 툰 셰이딩: 3D 티를 줄인 그림체
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import toon
-    toon.apply(sc)
+    toon.apply(sc, width=0.0 if a.paint else 0.0032)
     sc.eevee.use_gtao = False
 out = Path(a.out)
 out.mkdir(parents=True, exist_ok=True)
 center = hipw.mean(0)
+ONLY = {int(x) for x in a.only.split(",") if x}
 for t in range(T):
+    if ONLY and t + 1 not in ONLY:
+        continue
     c = hipw[t] if a.follow else center
     cx, cy = c[0], c[1]
     cam.location = Vector((cx + dist * math.sin(yaw), cy - dist * math.cos(yaw), 0.95))
