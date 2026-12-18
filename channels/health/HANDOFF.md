@@ -50,6 +50,12 @@
 
 ---
 
+## 2026-12-18 H002 만 보 시작
+
+- 근거 원문 재확인(2026-12-17): PubMed 공식 API(eutils)·PMC 전문·WHO 지침 PDF·NHS·HSE로 확인, 결과는 `docs/h002_steps_evidence.md` 맨 아래. Default 환경에 eutils·www.ncbi·www.who.int·iris.who.int·thelancet·csp·rightdecisions·hse·cochrane.org·api.crossref.org 허용(랜싯·CSP는 사이트가 자동 접속을 막음, NHS 스코틀랜드는 www. 주소라 아직 막힘). PubMed·PMC 웹페이지는 봇 확인 화면이 나오니 eutils API를 쓴다
+- 대본 v3 `docs/h002_steps_script.md`(96문장, 번호 새로 매김): 원문 확인 반영 7곳(속도 문장 삭제 → WHO '조금이라도', 만 보 근거 → 논문 첫머리 문장, 1965년 뺌, 발뒤꿈치 박자·횟수 NHS로, 한 발 서기 5~10초 양쪽 세 번·손끝, '다음 칸' = CDC STEADI, 천육백 보) + 걷기만으로는 넘어짐이 줄지 않았다(Cochrane) + 따라하기 두 자리를 수업판 영상(78 발뒤꿈치, 79 한 발 서기)으로 + 통합 검토 29항목. **사용자 확인 전**
+- 남은 일: 사용자 v3 확인 → Ding 2025 정정 공지(e731) 사용자 확인 → 발뒤꿈치 들기 수업판(`h002_heel_lesson.py`, 옆모습 리그) → 한 발 서기 수업판(앞모습 리그 또는 위에서 본 발 패널) → 롱폼 렌더러(`h001_fall.py` 방식) → 썸네일 → 업로드 글 → 쇼츠(「TV 광고 시간에」 시리즈 이어 가기 제안)
+
 ## (아래는 2026-12-08 채널 시작 때 기록, 참고용)
 
 새 세션은 **루트 `CLAUDE.md` → `channels/health/CLAUDE.md` → 이 문서** 순서로 읽고 시작한다. 세션 제목은 `[건강] …`, 커밋은 `[건강] …`.
