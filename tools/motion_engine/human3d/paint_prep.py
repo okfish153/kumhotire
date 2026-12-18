@@ -57,7 +57,7 @@ for name in ("shoe_L", "shoe_R"):
 
 # ── 그림을 받을 얼굴: 눈구멍 메우고 코·입술·눈두덩을 부드럽게 (그림 얼굴이 깊은 굴곡에서 늘어나 겹쳐 보이지 않게) ──
 
-for name in ("eyes", "teeth", "mic", "mic_tip"):          # 마이크는 그림에 이미 있음 (3D 마이크와 겹침)
+for name in ("eyes", "teeth"):
     o = bpy.data.objects.get(name)
     if o:
         bpy.data.objects.remove(o, do_unlink=True)
@@ -108,7 +108,7 @@ if body.data.shape_keys is None:
     body.data.update()
     print("얼굴 앞면 다듬음: 정점", int((wgt > 0).sum()))
 
-SKIP = ("piping",)
+SKIP = ("piping", "mic_tip")     # 마이크는 3D 그대로 (그림 마이크는 paint_bake 가 얼굴에서 뺌)
 paint = [o for o in bpy.data.objects if o.type == "MESH" and o.name not in SKIP and len(o.data.polygons) > 0
          and not o.name.startswith(("floor", "ground"))]
 TEX = {"body": 2048, "jacket": 2048, "pants": 2048, "hair": 2048, "ponytail": 1024, "shoe_L": 1024, "shoe_R": 1024,
@@ -238,7 +238,15 @@ for o in paint:
     em = nt.nodes.new("ShaderNodeEmission")
     nt.links.new(uvn.outputs[0], tx.inputs[0])
     nt.links.new(tx.outputs["Color"], em.inputs["Color"])
-    nt.links.new(em.outputs[0], nt.nodes["Material Output"].inputs["Surface"])
+    #   그림에 투명(알파)이 있으면 잘라냄 (머리카락 껍질의 피부 자리)
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(tx.outputs["Alpha"], mix.inputs[0])
+    nt.links.new(tr.outputs[0], mix.inputs[1])
+    nt.links.new(em.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], nt.nodes["Material Output"].inputs["Surface"])
+    m.blend_method = "CLIP"
+    m.shadow_method = "CLIP"
     m["toon"] = 1
     for i in range(len(o.material_slots)):
         o.material_slots[i].material = m

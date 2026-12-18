@@ -28,6 +28,8 @@ VIEWS = [("front", 0, False), ("three_quarter", 40, False), ("three_quarter", -4
          ("side", 90, False), ("side", -90, True), ("back", 180, False)]
 PAIRS = ["shoulder", "elbow", "wrist", "hip", "knee", "ankle"]
 POW = 6.0                       # 정면일수록 무게 (클수록 한 방향 그림을 또렷이)
+HEAD_SPAN = {"front": 57.0, "side": 37.0, "back": 55.0}   # 머리: 그림마다 맡는 각도(정면에서 벌어진 정도)
+EAR_BACK = 0.085                # 눈 → 귀 가운데: 뒤로 (m)
 POW_HEAD = 16.0                 # 머리: 가장 정면인 그림 위주 (이음매는 부드럽게)
 EPS = 0.006                     # 가려짐 판정 여유 (m)
 
@@ -110,7 +112,12 @@ def fit_view(name, right, jd, mj, J3, jraw, H, W):
             q3 = (J3[f"{p}_l"] + J3[f"{p}_r"]) / 2 if name == "side" else J3[f"{p}_{s}"]   # 옆: 왼·오른 겹침
             src.append(proj(q3))
             dst.append(jd[f"{p}_{s}"])
+    # 머리: 그림의 'head' 는 두 귀 가운데. 3D 도 귀 가운데(눈 가운데에서 뒤로·조금 아래)와 짝지음
+    #   (예전엔 3D 눈 ↔ 그림 귀로 짝지어 옆모습 머리가 8cm 앞으로 밀렸음)
+    #   머리 꼭대기: 3D 눈 위 ↔ 그림 귀 위 (이렇게 해야 머리 윤곽이 그림과 맞음 — 그림체 귀는 3D 보다 앞에 붙어 있음)
     hx = proj((J3["eye_l"] + J3["eye_r"]) / 2)[0]
+    ear3 = (J3["eye_l"] + J3["eye_r"]) / 2 + np.array([0, EAR_BACK, -0.02])
+    pe = proj(ear3)
     src += [np.array([hx, jraw["top_z"]]), np.array([proj(J3["pelvis"])[0], jraw["sole_z"]])]
     dst += [np.array([jd["head"][0], mj["top"]]), np.array([jd["pelvis"][0], mj["sole"]])]
     src, dst = np.array(src), np.array(dst)
@@ -129,9 +136,22 @@ def fit_view(name, right, jd, mj, J3, jraw, H, W):
         w = np.exp(-d2 / (2 * sig * sig))
         return (w @ res) / (w.sum(1, keepdims=True) + 0.3)
 
+    # 옆모습: 귀 둘레만 따로 그림 귀에 맞춤 (그림 귀가 3D 귀보다 앞 → 안 맞추면 귀·헤드셋·옆머리가 뺨에 그려짐)
+    ce, re_ = None, None
+    if name == "side":
+        ce = sim(pe)
+        re_ = jd["head"] - (ce + warp(ce[None])[0])
+        se = 0.11 * (mj["sole"] - mj["top"]) / 6.5          # 머리 높이의 약 1/9
+
     def to_img(P):
         q = sim(proj(P))
-        return q + warp(q.reshape(-1, 2)).reshape(q.shape)
+        q2 = q.reshape(-1, 2)
+        out = q2 + warp(q2)
+        if ce is not None:
+            out = out + re_ * np.exp(-((q2 - ce) ** 2).sum(1, keepdims=True) / (2 * se * se))
+        return out.reshape(q.shape)
+    if ce is not None:
+        print(f"  귀 맞춤 {name}: {re_.round(1)}px")
     return to_img, s_, res
 
 
@@ -155,7 +175,8 @@ def load_views(sheet, rigdir):
 
 def extend(img, m):
     """그림 바깥을 가장 가까운 그림 색으로 채움 (윤곽이 조금 어긋나도 바탕색을 읽지 않게)."""
-    _, ind = distance_transform_edt(~m, return_indices=True)
+    core = cv2.erode(m.astype(np.uint8), np.ones((7, 7), np.uint8)) > 0     # 테두리 3px(바탕과 섞인 옅은 색)은 버림
+    _, ind = distance_transform_edt(~core, return_indices=True)
     return img[ind[0], ind[1]]
 
 
@@ -234,6 +255,7 @@ def main():
         ext = extend(crop, m)
         inside = distance_transform_edt(m)
         VD.append(dict(name=name, phi=phi, to_img=to_img, vdir=vdir, zbuf=zbuf, flow=flow, img=ext, lab=labd,
+                       in_skin=distance_transform_edt(labd == 1),
                        inside=inside, H=H, W=W))
         if dbg:
             yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
@@ -260,11 +282,12 @@ def main():
         powv = np.where(is_head, POW_HEAD, POW)
         #   머리는 면 방향 대신 '머리 가운데에서 본 방향'으로 그림을 고름 (코·볼 굴곡에 따라 그림이 바뀌지 않게)
         ec = (J3["eye_l"] + J3["eye_r"]) / 2
-        hc = ec + np.array([0, 0.085, 0])
+        hc = ec + np.array([0, EAR_BACK, 0])
         Dh = (P - hc) * np.array([1, 1, 0.35])
         Dh /= np.linalg.norm(Dh, axis=1, keepdims=True) + 1e-9
         Nsel = np.where(is_head[:, None], Dh, N)
-        cs, ws, cols = [], [], []
+        az_ = np.degrees(np.arccos(np.clip(-Dh[:, 1], -1, 1)))       # 머리 가운데에서 본 정면과의 각도
+        cs, ws, cols, angs, sks = [], [], [], [], []
         for v in VD:
             q = v["to_img"](P)
             xi, yi = np.round(q[:, 0]).astype(int), np.round(q[:, 1]).astype(int)
@@ -275,32 +298,100 @@ def main():
             f = v["flow"][yi_, xi_]
             qx, qy = q[:, 0] + f[:, 0], q[:, 1] + f[:, 1]
             edge = np.clip(v["inside"][np.clip(np.round(qy).astype(int), 0, v["H"] - 1),
-                                       np.clip(np.round(qx).astype(int), 0, v["W"] - 1)] / 5.0, 0.05, 1.0)
+                                       np.clip(np.round(qx).astype(int), 0, v["W"] - 1)] / 8.0 - 0.25, 0.0, 1.0)
+            # ↑ 그림 바깥·테두리 2px 안은 무게 0 (3D 귀·턱이 그림보다 튀어나온 곳에 옅은 테두리 색이 묻지 않게 → 다른 방향 그림이나 가까운 피부색으로)
+            col_ = np.stack([map_coordinates(v["img"][..., c], [qy, qx], order=1, mode="nearest") for c in range(3)], -1)
             c_ = np.abs(Nsel @ v["vdir"]) * vis
             L_ = LABEL.get(on, 0)
             if L_:                                        # 부위 맞춤: 피부색은 피부에만, 초록은 재킷에만, 검정은 머리·바지에만
                 ls = v["lab"][np.clip(np.round(qy).astype(int), 0, v["H"] - 1), np.clip(np.round(qx).astype(int), 0, v["W"] - 1)]
-                c_ = c_ * ((ls == 0) | (ls == L_))
+                ok = (ls == 0) | (ls == L_) | is_head        # 머리는 그림 색 그대로
+                sks.append(ls == 1)
+                if on == "body":
+                    #   얼굴 옆 피부(정면에서 45° 바깥, 눈썹 아래)엔 어두운 색(구레나룻·헤드셋 띠·머리 테두리)을 안 받음:
+                    #   그림체는 귀가 앞에 있고 얼굴이 좁아 3D 에선 뺨·관자놀이에 얼룩이 됨 → 둘레 피부색으로 고르게 메움
+                    lum_ = col_ @ np.array([0.3, 0.59, 0.11])
+                    side_face = is_head & (az_ > 45) & (az_ < 140) & (P[:, 2] < ec[2] + 0.07)   # 머리선(3D 머리카락)까지
+                    #   그림 마이크(입꼬리 옆 동그라미·줄)도 빼고 3D 마이크를 씀 (어느 방향에서도 이어져 보이게)
+                    mic_zone = is_head & (az_ > 24) & (az_ < 140) & (P[:, 2] < ec[2] - 0.04) & (P[:, 0] > 0)   # 마이크는 왼쪽(+x)에만
+                    ok = ok & ~(side_face & (lum_ < 0.42)) & ~(mic_zone & (lum_ < 0.45))
+                    #   얼굴 옆에선 그림 피부 테두리 가까이(10px 안)는 덜 믿음: 얼굴 윤곽선이 뺨에 가는 줄로 남지 않게
+                    dsk = v["in_skin"][np.clip(np.round(qy).astype(int), 0, v["H"] - 1), np.clip(np.round(qx).astype(int), 0, v["W"] - 1)]
+                    c_ = c_ * np.where(is_head & (az_ > 35) & (P[:, 2] < ec[2] + 0.03) & (dsk > 0),
+                                       np.clip(dsk / 10.0 - 0.2, 0, 1), 1.0)
+                c_ = c_ * ok
             if v["name"] == "three_quarter":              # 머리엔 3/4 그림을 안 씀 (앞 그림과 눈·코 자리가 달라 겹침)
                 c_ = np.where(is_head, 0.0, c_)
-            cs.append(c_)        # 양면 (두께 준 옷·머리는 면 방향이 뒤집혀 있음; 가려짐은 깊이로 거름)
+            cs.append(c_)
+            #   머리: 정해진 각도 구간으로 나눔 (앞 그림 ±57°, 옆 57~127°, 뒤 그 너머, 경계 ±6° 섞기)
+            th = np.degrees(np.arccos(np.clip(-(Dh @ v["vdir"]), -1, 1)))
+            angs.append(np.clip((HEAD_SPAN.get(v["name"], 0) - th) / 30.0 + 0.5, 0, 1) * (c_ > 0))   # 경계 30° 에 걸쳐 섞음 (그림마다 피부 톤이 조금 달라 이음매가 줄로 보이지 않게)        # 양면 (두께 준 옷·머리는 면 방향이 뒤집혀 있음; 가려짐은 깊이로 거름)
             ws.append(edge)
-            cols.append(np.stack([map_coordinates(v["img"][..., c], [qy, qx], order=1, mode="nearest")
-                                  for c in range(3)], -1))
+            cols.append(col_)
         cs = np.array(cs)
         cmax = cs.max(0)
         wv = (cs / (cmax + 1e-9)) ** powv * np.array(ws) * (cs > 0.02)   # 가장 정면인 그림 기준 상대 무게
+        wh = np.array(angs) * np.array(ws)
+        use_ang = is_head & (wh.sum(0) > 1e-3)
+        wv = np.where(use_ang[None], wh, wv)
         wsum = wv.sum(0)
         acc = (wv[..., None] * np.array(cols)).sum(0)
         seen = wsum > 1e-3
         col = np.zeros((len(P), 3))
         col[seen] = acc[seen] / wsum[seen, None]
-        if (~seen).any() and seen.any():               # 안 보인 곳: 3D 로 가장 가까운 칠한 점
-            _, idx = cKDTree(P[seen]).query(P[~seen], k=4)
-            col[~seen] = col[seen][idx].mean(1)
+        alpha = None
+        if on == "hair" and sks:
+            #   머리카락 껍질은 3D 두피 전체를 덮어 뺨·관자놀이까지 내려옴 → 그림에서 피부인 곳은 투명 (아래 몸 피부가 보이게)
+            skf = (wv * np.array(sks)).sum(0) / (wsum + 1e-9)
+            skf[~seen] = np.nan
+            if (~seen).any():
+                _, idx = cKDTree(P[seen]).query(P[~seen], k=1)
+                skf[~seen] = skf[seen][idx]
+            #   옆·뒤(정면에서 50° 바깥)는 그림 대신 3D 기준 머리선: 귀 윗선 위와 귀 뒤는 머리카락, 귀 앞 아래만 피부
+            #   (그림체 귀가 앞쪽이라 그림 판정을 따르면 옆머리가 귀 위에서 잘려 보임)
+            ear_r = np.hypot(P[:, 1] - hc[1], P[:, 2] - (ec[2] - 0.019))       # 귀 둘레(옆에서 본 거리)는 비움
+            geo = (((P[:, 2] < ec[2] + 0.012) & (P[:, 1] < hc[1] - 0.004)) | (ear_r < 0.032)).astype(np.float64)
+            gm = np.clip((az_ - 45) / 10.0, 0, 1)
+            draw_skin = skf.copy()
+            skf = skf * (1 - gm) + geo * gm
+            _, nb = cKDTree(P).query(P, k=16)              # 경계를 둥글게 (톱니·얼룩 방지)
+            for _ in range(6):
+                skf = skf[nb].mean(1)
+            alpha = (skf < 0.5).astype(np.float64)
+            #   새로 머리카락이 된 곳(그림에선 피부)은 머리카락 색으로
+            hair_tone = np.median(col[seen & (draw_skin < 0.1)], 0)
+            fix = (alpha > 0.5) & (draw_skin > 0.3)
+            col[fix] = hair_tone
+        if on == "body":
+            #   머리 옆(정면에서 35° 바깥)은 그림 대신 고른 피부색: 옆 그림의 옆얼굴 윤곽(코·입선)이
+            #   3D 뺨에 겹친 줄로 남고, 그림 얼굴이 3D 보다 좁아 앞 그림 테두리가 번짐 → 피부색 + 3D 음영으로 둥글게.
+            lum = col @ np.array([0.3, 0.59, 0.11])
+            skin = seen & is_head & (az_ < 30) & (col[:, 0] > 0.5) & (col[:, 0] > col[:, 1]) & (col[:, 1] > col[:, 2]) \
+                & (col[:, 0] - col[:, 2] > 0.12) & (lum > 0.55)
+            tone = np.median(col[skin], 0) if skin.sum() > 50 else col[seen & is_head].mean(0)
+            #   머리 위쪽도 옆면은 피부색: 머리카락이 있는 곳은 머리카락 껍질이 덮고, 투명한 곳(그림의 피부)만 이 색이 보임.
+            #   귀도 피부색 (그림의 귀는 헤드셋이 겹쳐 어두운 얼룩이 됨 → 3D 귀 모양과 음영, 3D 헤드셋으로)
+            t = np.clip((az_ - 35) / 12.0, 0, 1) * (az_ < 150)
+            #   목 옆도 같은 색 (머리/목 경계에서 턱 밑에 가로줄이 생기지 않게), 옷깃 쪽으로 4cm 에 걸쳐 그림 색으로 돌아감
+            neck_w = np.clip((P[:, 2] - (zneck - 0.04)) / 0.04, 0, 1)
+            t = np.where(is_head, t, t * neck_w)
+            col = col * (1 - t[:, None]) + tone * t[:, None]
+            seen = seen | (t > 0.5)
+            print(f"  얼굴 옆 피부색 {np.round(tone * 255).astype(int)}", flush=True)
+        if (~seen).any() and seen.any():               # 안 보인 곳: 가장 가까운 칠한 점에서 시작해 이웃끼리 고르게 퍼뜨림 (얼룩 방지)
+            _, idx = cKDTree(P[seen]).query(P[~seen], k=1)
+            col[~seen] = col[seen][idx]
+            un = np.where(~seen)[0]
+            if len(un) < 400000:
+                _, nb = cKDTree(P).query(P[un], k=9)
+                for _ in range(40):
+                    col[un] = col[nb].mean(1)
         elif not seen.any():
             col[:] = o["tcol"].mean(0)
-        tex = np.zeros((S, S, 3), np.float32)
+        if alpha is not None:
+            col = np.concatenate([col, alpha[:, None]], 1)
+            print(f"  머리카락 투명 {100 * (1 - alpha.mean()):.0f}%", flush=True)
+        tex = np.zeros((S, S, col.shape[1]), np.float32)
         tex[cov] = col
         _, ind = distance_transform_edt(~cov, return_indices=True)  # 섬 바깥 여백도 채움 (이음새 방지)
         tex = tex[ind[0], ind[1]]
