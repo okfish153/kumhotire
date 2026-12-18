@@ -663,6 +663,11 @@ def _clean_body(img, lab, vis, arm_occ, P, rad, neck, hip_mid, view="front", nea
         cut = np.ones(W, bool)
         cut[L:R + 1] = False
         row[cut & ~vis[y]] = False                        # 윤곽 밖 + 원래 그림에 없던 것 = 버림
+        # 손·팔에 가려졌던 줄은 보이던 그림이라도 매끈한 윤곽 밖 삐죽한 조각을 버림 (손 자리 바지 턱)
+        if not okl[i]:
+            row[:max(0, L - 1)] = False
+        if not okr[i]:
+            row[R + 2:] = False
     # 어깨: 어깨 관절 둘레 원호 → 겨드랑이 기준점까지 부드럽게 들어오는 선 (각진 'T'자 날개 방지)
     if view != "side":
         for k_, (_, j_, nm) in enumerate(sh):
@@ -714,16 +719,53 @@ def _clean_body(img, lab, vis, arm_occ, P, rad, neck, hip_mid, view="front", nea
         src = vis & a & ~whiteish & ~skin
         # 몸통 줄은 재킷 초록에서만 채움 (그늘·머리카락·끈·옷깃 안쪽 색 번짐 방지). 다리 줄은 그대로(바지 검정)
         jacket = (c_[..., 1] > c_[..., 0] + 12) & (c_[..., 1] > c_[..., 2] - 4) & (c_.mean(2) > 45) & (c_.mean(2) < 150)
+        dark = (c_.mean(2) < 70) & ~jacket
+        # 재킷 밑단 높이: 몸통 가운데 열들에서 보이는 재킷의 가장 아래 줄(중앙값)
+        rr_ = max(rad["thigh_l"], rad["thigh_r"])
+        x0_ = int(min(P[L_HIP][0], P[R_HIP][0]) - 0.5 * rr_)
+        x1_ = int(max(P[L_HIP][0], P[R_HIP][0]) + 0.5 * rr_) + 1
+        hems = []
+        xs_a = np.where(a[min(H - 1, crotch_y)])[0]
+        if len(xs_a):
+            x0_, x1_ = min(x0_, xs_a.min()), max(x1_, xs_a.max() + 1)
+        for x in range(max(0, x0_), min(W, x1_)):
+            col = np.where(jacket[:crotch_y + 40, x] & vis[:crotch_y + 40, x])[0]
+            # 진짜 밑단 = 재킷 바로 아래가 보이는 바지 검정인 곳 (팔에 가려 끊긴 곳은 빼기)
+            if len(col) and col.max() + 4 < H and dark[col.max() + 4, x] and vis[col.max() + 4, x]:
+                hems.append(col.max())
+        hem_y = int(np.median(hems)) if hems else crotch_y
         rows = np.zeros_like(src)
-        rows[:crotch_y] = True
-        src &= ~rows | jacket
-        filled = _fill_from(np.ascontiguousarray(rgb), src if src.sum() > 100 else a)
-        soft = cv2.GaussianBlur(filled, (0, 0), 3)
-        # 새 윤곽 가장자리 6px은 조금 어둡게 (그림의 옆면 그늘처럼)
+        rows[:hem_y + 1] = True
+        repl = new_a & ~vis                              # 팔에 가려졌던 자리는 모두 다시 칠함
+        # 팔 경계 바로 옆(팔·손 색이 번진 테두리)도 다시 칠함. 초시계 등 흰 소품 덩어리는 지킴
+        rim = (cv2.dilate(arm_occ.astype(np.uint8), np.ones((15, 15), np.uint8)) > 0) & new_a
+        keep = np.zeros_like(rim)
+        n_, cc_, st_, _ = cv2.connectedComponentsWithStats((whiteish & vis & a).astype(np.uint8), 8)
+        for k_ in range(1, n_):
+            comp = cc_ == k_
+            if st_[k_, cv2.CC_STAT_AREA] > 0.25 * rad["upper_arm_l"] ** 2:
+                core = comp & (c_.mean(2) > 185)              # 밝은 알맹이(초시계 판)만, 번진 회색 테두리는 버림
+                if core.sum() > 0.1 * rad["upper_arm_l"] ** 2:
+                    hull = cv2.convexHull(np.argwhere(core)[:, ::-1].astype(np.int32))
+                    m2 = np.zeros(core.shape, np.uint8)
+                    cv2.fillConvexPoly(m2, hull, 1)
+                    keep |= cv2.dilate(m2, np.ones((7, 7), np.uint8)) > 0
+        repl |= rim & ~keep
         dist = cv2.distanceTransform(new_a.astype(np.uint8), cv2.DIST_L2, 3)
         shade = np.clip(0.82 + 0.18 * dist / 6.0, 0.82, 1.0)[..., None]
-        repl = new_a & ~vis                              # 팔에 가려졌던 자리는 모두 다시 칠함
-        rgb = np.where(repl[..., None], np.clip(soft * shade, 0, 255), rgb).astype(np.uint8)
+        out_rgb = rgb.astype(np.float32)
+        # 밑단 위 = 재킷 초록에서, 밑단 아래 = 바지 검정에서 채우고 크게 흐려 줄무늬 없이 (손 자리 초록 덩어리 방지)
+        for cls_rows, cls_src in ((rows, src & jacket), (~rows, src & dark)):
+            m_ = repl & cls_rows
+            if not m_.any():
+                continue
+            sr = cls_src if cls_src.sum() > 100 else (src if src.sum() > 100 else a)
+            inner = cv2.distanceTransform(a.astype(np.uint8), cv2.DIST_L2, 3) > 8    # 윤곽 그늘색은 빼고
+            sr_in = sr & inner
+            filled = _fill_rows(rgb, sr_in if sr_in.sum() > 100 else sr, m_)
+            soft = cv2.GaussianBlur(filled, (0, 0), 4)
+            out_rgb[m_] = (soft * shade)[m_]
+        rgb = np.clip(out_rgb, 0, 255).astype(np.uint8)
         img = img.copy()
         img[..., :3] = rgb
         # 라벨: 가장 가까운 라벨
@@ -734,13 +776,29 @@ def _clean_body(img, lab, vis, arm_occ, P, rad, neck, hip_mid, view="front", nea
         idm[near_[yy0, xx0]] = np.arange(len(yy0))
         nn = idm[near_]
         lab = lab.copy()
-        if added.any():
-            lab[added] = lab[yy0[nn[added]], xx0[nn[added]]]
+        need = added | (new_a & ~has)                   # 새로 생긴 자리 + 윤곽 안인데 라벨이 빈 자리(메시에서 빠져 틈이 생김)
+        if need.any():
+            lab[need] = lab[yy0[nn[need]], xx0[nn[need]]]
     alpha = cv2.GaussianBlur(new_a.astype(np.float32), (3, 3), 0)
     img = img.copy()
     img[..., 3] = (alpha * 255).astype(np.uint8)
     lab = np.where(new_a | (lab != 255) & (alpha > 0.1), lab, 255).astype(np.uint8)
     return img, lab
+
+
+def _fill_rows(rgb, own, need):
+    """need 자리 색을 같은 줄 양옆 own 픽셀 색으로 선형 보간 (그늘이 이어지게). 줄에 own이 없으면 가장 가까운 색."""
+    out = _fill_from(np.ascontiguousarray(rgb), own).astype(np.float32)
+    soft_src = cv2.GaussianBlur(rgb.astype(np.float32), (0, 0), 2)
+    xs_all = np.arange(rgb.shape[1])
+    for y in np.where(need.any(1))[0]:
+        xs = np.where(own[y])[0]
+        if len(xs) < 2:
+            continue
+        nx = np.where(need[y])[0]
+        for c in range(3):
+            out[y, nx, c] = np.interp(nx, xs, soft_src[y, xs, c])
+    return out
 
 
 def _fill_from(rgb, own):
