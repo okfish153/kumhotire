@@ -27,6 +27,7 @@ YELLOW = (0.95, 0.65, 0.02)
 BLACK = (0.012, 0.012, 0.014)
 WHITE = (0.85, 0.85, 0.83)
 SKIN = (0.80, 0.52, 0.40)
+EYE_W = 4.8                     # 그림 눈 판 너비 = 눈알 반지름 × EYE_W
 HAIR = (0.045, 0.022, 0.012)
 
 
@@ -50,7 +51,7 @@ M = {"skin": mat("skin", SKIN, 0.5, sss=0.25), "green": mat("jacket", GREEN, 0.7
      "yellow": mat("trim", YELLOW, 0.5), "black": mat("pants", BLACK, 0.8, sheen=0.2),
      "white": mat("shoe", WHITE, 0.55), "sole": mat("sole", (0.02, 0.12, 0.06), 0.6),
      "hair": mat("hair", HAIR, 0.45), "shirt": mat("shirt", (0.9, 0.9, 0.88), 0.7),
-     "metal": mat("metal", (0.8, 0.8, 0.8), 0.25, metal=1.0), "lip": mat("lip", (0.72, 0.38, 0.34), 0.4),
+     "metal": mat("metal", (0.8, 0.8, 0.8), 0.25, metal=1.0), "lip": mat("lip", (0.78, 0.33, 0.33), 0.4),
      "brow": mat("brow", (0.06, 0.03, 0.02), 0.7), "dark": mat("dark", (0.02, 0.02, 0.02), 0.4)}
 
 # 눈: MakeHuman 갈색 눈 그림
@@ -487,6 +488,101 @@ if eyes_obj:
         bpy.context.scene.collection.objects.link(lash)
         lash.data.materials.append(mat("lashline", (0.03, 0.018, 0.012), 0.6))
         iris_objs.append(lash)
+    # ── 그림체 눈·볼터치: 그림(anime_eye.py)을 얼굴 겉면에 붙인 얇은 판. 3D 눈꺼풀 구멍보다 크게 그려 2D처럼 큰 눈 ──
+    adir = Path(__file__).resolve().parent / "assets"
+    face_v = V[(V[:, 1] < 0) & (V[:, 2] > ecl[2] - 0.07) & (V[:, 2] < ecl[2] + 0.05)]
+
+    def decal_mat(name, png):
+        em_ = bpy.data.materials.new(name)
+        em_.use_nodes = True
+        nt_ = em_.node_tree
+        for n_ in list(nt_.nodes):
+            if n_.type != "OUTPUT_MATERIAL":
+                nt_.nodes.remove(n_)
+        tx_ = nt_.nodes.new("ShaderNodeTexImage")
+        tx_.image = bpy.data.images.load(str(png))
+        tx_.interpolation = "Cubic"
+        tx_.extension = "CLIP"
+        es_ = nt_.nodes.new("ShaderNodeEmission")
+        tr_ = nt_.nodes.new("ShaderNodeBsdfTransparent")
+        mx_ = nt_.nodes.new("ShaderNodeMixShader")
+        nt_.links.new(tx_.outputs["Color"], es_.inputs["Color"])
+        nt_.links.new(tx_.outputs["Alpha"], mx_.inputs[0])
+        nt_.links.new(tr_.outputs[0], mx_.inputs[1])
+        nt_.links.new(es_.outputs[0], mx_.inputs[2])
+        nt_.links.new(mx_.outputs[0], nt_.nodes["Material Output"].inputs["Surface"])
+        em_.blend_method = "BLEND"
+        em_.shadow_method = "NONE"
+        em_.show_transparent_back = False
+        em_["toon"] = 1                                             # 툰 변환에서 빼기 (그림 색 그대로)
+        return em_
+
+    def decal(name, em_, cxm, czm, Wm, Hm, sgn, vc=0.5, ec=None, r=0.0, lift=0.0010, nx=24, nz=18):
+        """(cxm, czm) 가운데, 너비 Wm·높이 Hm 판을 얼굴(그리고 눈알) 겉면에 맞춰 붙임. sgn<0 이면 좌우 뒤집기."""
+        verts, uvs = [], []
+        for j in range(nz + 1):
+            for i in range(nx + 1):
+                u, v = i / nx, j / nz
+                x_ = cxm + (u - 0.5) * Wm * sgn
+                z_ = czm + (vc - v) * Hm
+                near_ = face_v[(np.abs(face_v[:, 0] - x_) < 0.0035) & (np.abs(face_v[:, 2] - z_) < 0.0035)]
+                y_ = near_[:, 1].min() if len(near_) else 1.0
+                if ec is not None:
+                    dd = r * r - (x_ - ec[0]) ** 2 - (z_ - ec[2]) ** 2
+                    if dd > 0:
+                        y_ = min(y_, ec[1] - math.sqrt(dd))
+                verts.append([x_, y_ if y_ < 0.9 else np.nan, z_])
+                uvs.append((u, 1 - v))
+        G_ = np.array(verts, float).reshape(nz + 1, nx + 1, 3)
+        yy_ = G_[..., 1]
+        for _ in range(40):                                         # 빈 곳(구멍) 메우기
+            if not np.isnan(yy_).any():
+                break
+            pad = np.pad(yy_, 1, mode="edge")
+            avg = np.nanmean(np.stack([pad[:-2, 1:-1], pad[2:, 1:-1], pad[1:-1, :-2], pad[1:-1, 2:]]), 0)
+            yy_ = np.where(np.isnan(yy_), avg, yy_)
+        for _ in range(3):                                          # 부드럽게 (겉면 밖으로만)
+            pad = np.pad(yy_, 1, mode="edge")
+            yy_ = np.minimum(yy_, 0.5 * yy_ + 0.125 * (pad[:-2, 1:-1] + pad[2:, 1:-1] + pad[1:-1, :-2] + pad[1:-1, 2:]))
+        G_[..., 1] = yy_ - lift
+        me_ = bpy.data.meshes.new(name)
+        faces_ = [[j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i]
+                  for j in range(nz) for i in range(nx)]
+        if sgn < 0:
+            faces_ = [f_[::-1] for f_ in faces_]
+        me_.from_pydata([tuple(p_) for p_ in G_.reshape(-1, 3)], [], faces_)
+        uvl = me_.uv_layers.new(name="UV")
+        for poly in me_.polygons:
+            for li_, vi_ in zip(poly.loop_indices, poly.vertices):
+                uvl.data[li_].uv = uvs[vi_]
+        ob_ = bpy.data.objects.new(name, me_)
+        bpy.context.scene.collection.objects.link(ob_)
+        me_.materials.append(em_)
+        return ob_
+
+    if (adir / "eye_anime.png").exists():
+        for o_ in iris_objs:                                       # 예전 홍채 원판·속눈썹 선은 그림이 대신함
+            bpy.data.objects.remove(o_, do_unlink=True)
+        iris_objs = []
+        em_eye = decal_mat("eye_decal", adir / "eye_anime.png")
+        em_blush = decal_mat("blush_decal", adir / "blush.png") if (adir / "blush.png").exists() else None
+        for ec, sgn in ((ecl, 1), (ecr, -1)):
+            side = ev[(ev[:, 0] > 0) == (sgn > 0)]
+            r = np.abs(side[:, 1] - ec[1]).max()
+            Wm = r * EYE_W                                          # 눈알 지름의 약 2배 너비 (2D처럼 큰 눈)
+            iris_objs.append(decal("iris_decal", em_eye, ec[0] + sgn * r * 0.12, ec[2] + r * 0.05,
+                                   Wm, Wm * 0.75, sgn, vc=0.52, ec=ec, r=r))
+            if em_blush is not None:                               # 볼터치: 눈 아래 바깥쪽 뺨
+                iris_objs.append(decal("iris_blush", em_blush, ec[0] + sgn * r * 0.55, ec[2] - r * 2.3,
+                                       r * 2.6, r * 1.6, sgn, lift=0.0006))
+    # 코 둘레는 외곽선을 빼기 (그림체 코는 작은 그늘뿐: 콧구멍 테두리가 진하면 3D 티가 남)
+    sel_ = (np.abs(V[:, 0]) < 0.03) & (V[:, 2] < ecl[2] - 0.005) & (V[:, 2] > ecl[2] - 0.07)
+    tip = V[np.where(sel_)[0][np.argmin(V[sel_, 1])]]
+    d_ = np.sqrt((V[:, 0] - tip[0]) ** 2 + ((V[:, 2] - tip[2]) * 1.3) ** 2 + ((V[:, 1] - tip[1]) * 0.5) ** 2)
+    w_ = np.clip((d_ - 0.016) / 0.010, 0, 1)
+    vg_ = body.vertex_groups.new(name="outline_w")
+    for vi_, wv_ in enumerate(w_):
+        vg_.add([vi_], float(wv_), "REPLACE")
 else:
     ecl = ecr = None
 teeth = bpy.data.objects.get("teeth")

@@ -129,7 +129,10 @@ def apply(scene=None, width=0.0032):
                 if b_ is not None and not b_.inputs["Base Color"].is_linked:
                     b_.inputs["Base Color"].default_value = (0.94, 0.86, 0.72, 1)
                 k_ = 0.25
-            toon_material(m, lo=amb, hi=amb + key * k_)
+            if m.name in ("skin", "lip"):                 # 그림체 피부: 그늘을 옅게 (얼굴이 칙칙해지지 않게)
+                toon_material(m, lo=amb, hi=amb + key * k_, shadow=0.80, mid=0.90)
+            else:
+                toon_material(m, lo=amb, hi=amb + key * k_)
     olm = outline_material()
     for ob in scene.objects:
         if ob.type != "MESH" or any(k in ob.name.lower() for k in NO_OUTLINE):
@@ -147,6 +150,9 @@ def apply(scene=None, width=0.0032):
         mod.use_rim = False
         mod.material_offset = idx
         mod.material_offset_rim = idx
+        if "outline_w" in ob.vertex_groups:            # 정점 무게로 외곽선 굵기 조절 (0 = 선 없음)
+            mod.vertex_group = "outline_w"
+            mod.thickness_vertex_group = 0.0
     # 툰은 그림자 경계가 딱 떨어져야 그림 같음
     try:
         scene.eevee.use_soft_shadows = False

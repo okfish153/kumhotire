@@ -95,6 +95,11 @@ def build(mh: Path, out: Path):
                    ("cheek/l-cheek-volume-incr", 0.3), ("cheek/r-cheek-volume-incr", 0.3),
                    ("nose/nose-hump-decr", 0.5), ("nose/nose-point-up", 0.3), ("nose/nose-greek-decr", 0.3),
                    ("nose/nose-trans-backward", 0.25),
+                   # 갸름한 V라인·작은 코 (그림체 얼굴)
+                   ("head/head-invertedtriangular", 0.4), ("chin/chin-triangle", 0.3),
+                   ("chin/chin-bones-decr", 0.3), ("head/head-fat-decr", 0.3),
+                   ("nose/nose-flaring-decr", 0.5), ("nose/nose-nostrils-width-decr", 0.5),
+                   ("nose/nose-volume-decr", 0.3),
                    ("mouth/mouth-scale-horiz-decr", 0.2), ("mouth/mouth-angles-up", 0.5),
                    ("eyes/l-eye-corner1-up", 0.2), ("eyes/r-eye-corner1-up", 0.2),
                    ("forehead/forehead-scale-vert-decr", 0.2)):
