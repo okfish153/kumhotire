@@ -108,6 +108,7 @@ def track_from_clean(clean: dict, faces: dict | None = None, allow_jump: bool = 
     facing_all = clean.get("facing_deg")             # project: 인물이 돌아선 각도 → 방향별 그림 고르기
     head_all = clean.get("head_angle")               # project: 3D에서 구한 고개 기울기 (옆모습에도 정확)
     depth_all = clean.get("bone_depth") or {}        # project: 그리는 순서용 깊이
+    bend_all = clean.get("trunk_bend")               # project: 허리 휨 (도) → 두 마디 몸통
     hip_all = clean.get("hip_height")                # project: 엉덩이 높이 (서 있을 때 대비) → 디딘 발 IK
 
     fl = (faces or {}).get("face") or []
@@ -169,6 +170,8 @@ def track_from_clean(clean: dict, faces: dict | None = None, allow_jump: bool = 
             fr["contact"] = {k: bool(c[i]) for k, c in zip(("l", "r"), contacts) if i < len(c)}
         if facing_all is not None and i < len(facing_all):
             fr["facing"] = facing_all[i]
+        if bend_all is not None and i < len(bend_all):
+            fr["bend"] = bend_all[i]
         if hip_all is not None and i < len(hip_all):
             fr["hip_h"] = hip_all[i]
         if depth_all:
@@ -214,6 +217,8 @@ def sample(track: list[dict], t: float) -> dict:
         out["depth"] = near["depth"]
     if "contact" in near:
         out["contact"] = near["contact"]
+    if "bend" in a and "bend" in b:
+        out["bend"] = lerp(a["bend"], b["bend"])
     if "hip_h" in a and "hip_h" in b:
         out["hip_h"] = lerp(a["hip_h"], b["hip_h"])
     return out

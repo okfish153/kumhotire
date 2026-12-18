@@ -20,28 +20,30 @@ import numpy as np
 import skia
 from PIL import Image
 
-BONES = ["torso", "head", "thigh_l", "shin_l", "thigh_r", "shin_r",
+BONES = ["torso", "chest", "head", "thigh_l", "shin_l", "thigh_r", "shin_r",
          "upper_arm_l", "forearm_l", "upper_arm_r", "forearm_r", "foot_l", "foot_r"]
 BI = {b: i for i, b in enumerate(BONES)}
 # 뼈: (시작 관절, 끝 관절, 부모 뼈, 부모에 붙는 관절)
 BONE_DEF = {
-    "torso": ("pelvis", "chest", None, None),
-    "head": ("neck", "head", "torso", "neck"),
+    "torso": ("pelvis", "chest", None, None),          # 아랫몸통(골반~허리), 방향은 골반→가슴
+    "chest": ("waist", "chest", "torso", "waist"),      # 윗몸통(허리~가슴): 허리에서 휨
+    "head": ("neck", "head", "chest", "neck"),
     "thigh_l": ("hip_l", "knee_l", "torso", "hip_l"), "shin_l": ("knee_l", "ankle_l", "thigh_l", "knee_l"),
     "thigh_r": ("hip_r", "knee_r", "torso", "hip_r"), "shin_r": ("knee_r", "ankle_r", "thigh_r", "knee_r"),
-    "upper_arm_l": ("shoulder_l", "elbow_l", "torso", "shoulder_l"),
+    "upper_arm_l": ("shoulder_l", "elbow_l", "chest", "shoulder_l"),
     "forearm_l": ("elbow_l", "wrist_l", "upper_arm_l", "elbow_l"),
-    "upper_arm_r": ("shoulder_r", "elbow_r", "torso", "shoulder_r"),
+    "upper_arm_r": ("shoulder_r", "elbow_r", "chest", "shoulder_r"),
     "forearm_r": ("elbow_r", "wrist_r", "upper_arm_r", "elbow_r"),
     # 발: 방향은 뒤꿈치→발끝(발바닥 선), 도는 중심은 발목
     "foot_l": ("heel_l", "toe_l", "shin_l", "ankle_l"), "foot_r": ("heel_r", "toe_r", "shin_r", "ankle_r"),
 }
-ORDER = ["torso", "head", "thigh_l", "thigh_r", "upper_arm_l", "upper_arm_r",
+ORDER = ["torso", "chest", "head", "thigh_l", "thigh_r", "upper_arm_l", "upper_arm_r",
          "shin_l", "shin_r", "forearm_l", "forearm_r", "foot_l", "foot_r"]
 # 픽셀 라벨(뼈)마다 함께 따라갈 수 있는 뼈와 그 몫 (1 = 경계에서 반반)
 NEIGHBORS = {
-    "torso": {"head": 0.35, "thigh_l": 0.55, "thigh_r": 0.55},
-    "head": {"torso": 1.0},
+    "torso": {"chest": 1.0, "thigh_l": 0.55, "thigh_r": 0.55},
+    "chest": {"torso": 1.0, "head": 0.35},
+    "head": {"chest": 1.0},
     "thigh_l": {"torso": 1.0, "shin_l": 1.0}, "thigh_r": {"torso": 1.0, "shin_r": 1.0},
     "shin_l": {"thigh_l": 1.0, "foot_l": 1.0}, "shin_r": {"thigh_r": 1.0, "foot_r": 1.0},
     "foot_l": {"shin_l": 1.0}, "foot_r": {"shin_r": 1.0},
@@ -88,6 +90,7 @@ class MeshRig:
         if mirror:
             J = {_swap(k): np.array([W0 - v[0], v[1]]) for k, v in J.items()}
             rad = {_swap(k): v for k, v in rad.items()}
+        J["waist"] = J["pelvis"] + 0.45 * (J["chest"] - J["pelvis"])
         self.J = J
         self.rad = rad
         # 쉬는 자세(시트) 뼈 각도
@@ -129,6 +132,7 @@ class MeshRig:
             img, lab = imgs[k], labs[k]
             bones = [(_swap(b) if mirror else b) for b in L["bones"]]
             lab, bones = self._split_feet(lab, bones)
+            lab, bones = self._split_chest(lab, bones)
             v, uv, w, t, sole = self._build_layer(img, lab, bones, k * H0, grid)
             V.append(v); UV.append(uv); Wt.append(w); T.append(t + off)
             SH.append(np.full(len(v), float(L.get("shade", 1.0))))
@@ -147,6 +151,24 @@ class MeshRig:
         self.has_shade = bool((shade < 1).any())
         self.texs = [skia.Point(float(x), float(y)) for x, y in self.UV]
         self.root = "torso"
+
+    def _split_chest(self, lab, bones):
+        """몸통 라벨 중 허리 위 = 윗몸통(chest). 무게는 _build_layer에서 허리 둘레로 넓게 섞음."""
+        if "torso" not in bones:
+            return lab, bones
+        lab = lab.copy()
+        bones = list(bones)
+        i = bones.index("torso")
+        H, W = lab.shape
+        yy, xx = np.mgrid[0:H, 0:W]
+        pv, ch = self.J["pelvis"], self.J["chest"]
+        u = ch - pv
+        t = ((xx - pv[0]) * u[0] + (yy - pv[1]) * u[1]) / (float(u @ u) + 1e-9)
+        m = (lab == i) & (t > 0.45)
+        if m.sum() > 30:
+            bones.append("chest")
+            lab[m] = len(bones) - 1
+        return lab, bones
 
     def _split_feet(self, lab, bones):
         """정강이 라벨 중 발목 아래(정강이 방향으로 발목을 지난 부분) = 발. 발목에서 꺾이게."""
@@ -216,7 +238,16 @@ class MeshRig:
                 r = max(10.0, self.rad.get(ua, 30.0))
                 wt = 1 - _smooth(t / r)
                 sel = np.isin(vbone, [ua])
-                Wt[sel, BI["torso"]] = wt[sel] * Wt[sel, BI[ua]] * 1.0
+                Wt[sel, BI["chest"]] = wt[sel] * Wt[sel, BI[ua]] * 1.0
+        # 허리: 아랫몸통·윗몸통 무게를 허리 둘레(몸통 길이의 ±25%)로 부드럽게 나눔 → 막대처럼 꺾이지 않고 휨
+        if "chest" in bones:
+            pv, ch = self.J["pelvis"], self.J["chest"]
+            u = ch - pv
+            tt = ((P - pv) @ u) / (float(u @ u) + 1e-9)
+            wc = _smooth((tt - 0.45) / 0.25)
+            tot = Wt[:, BI["torso"]] + Wt[:, BI["chest"]]
+            Wt[:, BI["chest"]] = tot * wc
+            Wt[:, BI["torso"]] = tot * (1 - wc)
         Wt /= Wt.sum(1, keepdims=True)
         # 삼각형 (칸마다 둘), 그림 없는 칸·서로 다른 다리를 잇는 칸은 버림
         tris = []
@@ -228,7 +259,7 @@ class MeshRig:
                 a, b, c, d = j * nx + i, j * nx + i + 1, (j + 1) * nx + i, (j + 1) * nx + i + 1
                 sides = {SIDE(vbone[q]) for q in (a, b, c, d)} - {None}
                 lim = {vbone[q] for q in (a, b, c, d)}
-                if len(sides) > 1 and not (lim & {"torso"}):
+                if len(sides) > 1 and not (lim & {"torso", "chest"}):
                     continue
                 tris += [(a, b, c), (b, d, c)]
         tris = np.array(tris, np.int64).reshape(-1, 3)
@@ -262,9 +293,11 @@ class MeshRig:
             if b == "head":
                 rel = angs.get("head_rel")
                 if rel is not None:                      # 몸통을 따라가고 고개 움직임만 더함
-                    d = delta["torso"] + rel
+                    d = delta["chest"] + rel
                 else:
-                    d = (ang - self.head_rest_tilt) if ang is not None else delta["torso"]
+                    d = (ang - self.head_rest_tilt) if ang is not None else delta["chest"]
+            elif b == "chest":                           # 허리 휨: 윗몸통 +반, 아랫몸통 -반 (골반→어깨 방향은 그대로)
+                d = delta["torso"] + float(pose.get("bend") or 0.0)
             else:
                 d = (ang - self.rest[b]) if ang is not None else (delta[par] if par else 0.0)
                 if b.startswith("foot") and ang is not None:
@@ -272,6 +305,8 @@ class MeshRig:
                     vis = st.get(b)
                     w = 1.0 if vis is None else float(np.clip((vis - 0.45) / 0.3, 0, 1))
                     d = delta[par] + w * _wrap(d - delta[par])
+            if b == "torso" and pose.get("bend"):
+                d -= 0.5 * float(pose["bend"])
             delta[b] = d
             sv = st.get(b)
             scl[b] = 1.0 if (sv is None or b == "head" or b.startswith("foot")) else max(0.35, min(1.0, float(sv)))
@@ -372,10 +407,20 @@ class MeshRig:
         depth = pose.get("depth") or {}
         if depth and depth.get("torso") is not None:
             zt = depth["torso"]
-            dv = np.array([depth.get(b, zt) if depth.get(b) is not None else zt for b in BONES], float)
+            dget = lambda b: depth.get(b) if depth.get(b) is not None else (
+                depth.get("shin" + b[4:]) if b.startswith("foot") and depth.get("shin" + b[4:]) is not None else zt)
+            dv = np.array([dget(b) for b in BONES], float)
             dv = zt + (dv - zt)                          # 몸 기준 상대 깊이
             vd = self.Wt @ dv
             vd = np.where(self.is_arm, vd - 0.05, zt + 0.6 * (vd - zt))
+            # 먼 쪽 팔: 어깨 쪽 끝(몸통 무게가 섞인 곳)은 몸 뒤로 → 어깨 덮개가 몸 앞으로 들려 보이지 않음
+            wt_t = self.Wt[:, BI["torso"]]
+            for s_ in "lr":
+                du = depth.get(f"upper_arm_{s_}")
+                if du is not None and du > zt + 0.02:
+                    ws = self.Wt[:, BI[f"upper_arm_{s_}"]] + self.Wt[:, BI[f"forearm_{s_}"]]
+                    sel = self.is_arm & (ws > 0.05)
+                    vd = np.where(sel, vd + np.clip(wt_t * 2.5, 0, 1) * 0.2, vd)
             td = vd[self.T].mean(1)
             order = np.argsort(-td, kind="stable")
             tris = self.T[order]
