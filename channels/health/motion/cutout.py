@@ -234,11 +234,16 @@ class RigSet:
         base = Path(views_json).parent
         self.facing = cfg["facing"]                 # 그림의 방향 각도 (오른쪽을 보는 쪽 +)
         self.rigs = {}
+        ref = None                                   # 색 기준: 정면 몸 그림의 피부·재킷·검정 가운데 색
+        fdir = (base / cfg["views"]["front"]).parent if "front" in cfg["views"] else None
+        if fdir is not None and (fdir / "mesh_body.png").exists():
+            from .mesh_rig import class_medians
+            ref = class_medians(np.array(Image.open(fdir / "mesh_body.png").convert("RGBA")))
         for v, rel in cfg["views"].items():
             vdir = (base / rel).parent
             if (vdir / "mesh.json").exists():          # 이어진 메시 리그가 있으면 그것 (관절에서 갈라지지 않음)
                 from .mesh_rig import MeshRig
-                mk = lambda m: MeshRig(vdir, size, mirror=m)
+                mk = lambda m, vd=vdir, r=(ref if v != "front" else None): MeshRig(vd, size, mirror=m, color_ref=r)
             else:
                 mk = lambda m, p=str(base / rel): Rig(p, size, mirror=m).prepare()
             self.rigs[(v, False)] = mk(False)
@@ -248,6 +253,8 @@ class RigSet:
         self.prev = None          # 방향이 바뀔 때 앞 그림에서 천천히 넘어가기 (뚝 끊기지 않게)
         self.fade = 0
         self.FADE_N = 2
+        self.MORPH_N = 3          # 방향 바뀜 앞뒤 3프레임씩 (30fps 에서 0.2초) 모핑
+        self.morphs = {}
         self.sched = None
 
     def choose(self, facing: float | None):
@@ -299,10 +306,35 @@ class RigSet:
             for j in range(lo, hi + 1):
                 sched[j] = a if j < best else b
         self.sched = sched
+        # 바뀌는 순간 앞뒤 MORPH_N 프레임은 두 그림을 윤곽 맞춰 서서히 변형 (motion/morph.py)
+        self.morphs = {}
+        M = self.MORPH_N
+        sw2 = [i for i in range(1, len(sched)) if sched[i] != sched[i - 1]]
+        for n, s in enumerate(sw2):
+            lo = max(0, s - M, (sw2[n - 1] + sw2[n]) // 2 if n else 0)
+            hi = min(len(sched), s + M, (sw2[n] + sw2[n + 1]) // 2 if n + 1 < len(sw2) else len(sched))
+            for j in range(lo, hi):
+                k = (j - lo + 0.5) / (hi - lo)
+                self.morphs[j] = (sched[s - 1], sched[s], k * k * (3 - 2 * k))
         self.frame = 0
         return sched
 
     def render(self, pose, canvas):
+        mo = self.morphs.get(getattr(self, "frame", -1)) if getattr(self, "sched", None) is not None else None
+        if mo is not None:                          # 윤곽 맞춘 모핑으로 그림 바꾸기
+            from .morph import morph
+            a_key, b_key, k = mo
+            la = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+            lb = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+            self.rigs[a_key].render(pose, la)
+            self.rigs[b_key].render(pose, lb)
+            mixed = morph(np.asarray(la), np.asarray(lb), k)
+            canvas.alpha_composite(Image.fromarray(mixed)) if canvas.mode == "RGBA" else canvas.paste(
+                Image.fromarray(mixed[..., :3]), (0, 0), Image.fromarray(mixed[..., 3]))
+            self.cur = self.sched[self.frame]
+            self.frame += 1
+            self.prev, self.fade = None, 0
+            return None
         before = self.cur
         sched = getattr(self, "sched", None)
         if sched is not None and self.frame < len(sched):

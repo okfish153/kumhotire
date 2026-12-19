@@ -74,8 +74,23 @@ def _wrap_rad(a):
     return (a + math.pi) % (2 * math.pi) - math.pi
 
 
+def class_masks(im: np.ndarray):
+    """RGBA uint8 → (피부, 초록 재킷, 검정 머리·바지) 마스크."""
+    a = im[..., 3] > 128
+    c = im[..., :3].astype(np.float32) / 255
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    lum = c @ np.array([0.3, 0.59, 0.11], np.float32)
+    return (a & (r > 0.5) & (r > g) & (g > b) & (r - b > 0.12),
+            a & (g - r > 0.05) & (g > b),
+            a & (lum < 0.22))
+
+
+def class_medians(im: np.ndarray):
+    return [np.median(im[m][:, :3].astype(np.float32), 0) if m.sum() > 200 else None for m in class_masks(im)]
+
+
 class MeshRig:
-    def __init__(self, view_dir, canvas_size=(1080, 1920), mirror=False, grid=8):
+    def __init__(self, view_dir, canvas_size=(1080, 1920), mirror=False, grid=8, color_ref=None):
         view_dir = Path(view_dir)
         cfg = json.loads((view_dir / "mesh.json").read_text(encoding="utf-8"))
         self.cfg = cfg
@@ -102,6 +117,9 @@ class MeshRig:
         self.head_rest_tilt = _wrap(math.degrees(math.atan2(hv[1], hv[0])) + 90)
         self.torso_px = float(np.linalg.norm(J["neck"] - J["pelvis"])) * self.scale
 
+        own_ref = None
+        if color_ref is not None and (view_dir / "mesh_body.png").exists():
+            own_ref = class_medians(np.array(Image.open(view_dir / "mesh_body.png").convert("RGBA")))
         # 층 이미지 → 한 장의 아틀라스(세로로 쌓음)
         imgs, labs, keys = [], [], {}
         for L in cfg["layers"]:
@@ -110,6 +128,16 @@ class MeshRig:
                 lb = np.array(Image.open(view_dir / L["labels"]))
                 if mirror:
                     im, lb = im[:, ::-1].copy(), lb[:, ::-1].copy()
+                if color_ref is not None:               # 방향마다 피부·재킷·검정 색을 기준(정면) 그림에 맞춤 → 돌 때 색이 툭 바뀌지 않게
+                    #   옮길 양은 이 방향 몸 그림 한 장에서 재고 팔 그림에도 똑같이 (팔만 따로 재면 팔이 어두워짐)
+                    own = own_ref if own_ref is not None else class_medians(im)
+                    out = im[..., :3].astype(np.float32)
+                    for m, mo, mr in zip(class_masks(im), own, color_ref):
+                        if mo is None or mr is None:
+                            continue
+                        soft = cv2.GaussianBlur(m.astype(np.float32), (0, 0), 1.5)[..., None]
+                        out = out + soft * (mr - mo)[None, None, :]
+                    im[..., :3] = np.clip(out, 0, 255).astype(np.uint8)
                 # 투명한 픽셀의 색을 이웃 그림 색으로 (선형 보간 때 흰 테두리·줄이 비치지 않게)
                 a = im[..., 3:4].astype(np.float32) / 255
                 pm = cv2.GaussianBlur(im[..., :3].astype(np.float32) * a, (0, 0), 4)
