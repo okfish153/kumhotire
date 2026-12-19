@@ -108,7 +108,24 @@
 - https://www.nhs.uk/live-well/exercise/balance-exercises/ (2026-12-19 직접 열어 확인)
 - 원문: "Use a step, preferably with a railing or near a wall, to use as support." / "Step up with your right leg. Bring your left leg up to join it. Step down again and return to the start position." / "The key for building balance is to step up and down slowly and in a controlled manner. Perform up to 5 steps with each leg."
 
+## 비교로 보여 주기 (2026-12-19 사용자: 칼로리 숫자 대신)
+
+- 중심 = **다른 운동과 비교**, 그림 = **몸무게·쌀 포대**, 음식 = 반전 한 번
+
+| 번호 | 화면 말 | 근거 | 표현 |
+|---|---|---|---|
+| D1 | 계단 한 칸 = **한 발 스쿼트 한 번**(한쪽 다리가 몸무게 전체를 밀어 올림). 180계단 = 양쪽 90번씩 | 비유(동작 구조). 뒷받침: Kipp 2022 JSCR(PMID 32569122, 대학생 남성 9명) — 무게를 더할수록 엉덩이 큰 근육·허벅지 앞 근육 힘이 스쿼트보다 스텝업에서 더 크게 늘었다 | "비유하면", Kipp은 "젊은 남성 9명 실험" 밝힘 |
+| D2 | 무릎에 실리는 힘: 무릎 굽히기 253% < 계단 오르기 316% | C6 Kutzner 2010 | 확실 |
+| D3 | 계단 1분 = 걷기(중강도) 2분 몫 | A3(계단 8.6~9.6 METs = 고강도) + WHO 2020 권장량(중강도 150~300분 = 고강도 75~150분) | "WHO 기준으로 치면" |
+| D4 | 계단 한 칸 = 내 몸무게를 한 뼘(15cm) 들어 올리는 일. 60kg인 분이 50계단 = 쌀 20kg 포대 세 개를 7.5m 들어 올린 일의 양 | 물리 계산(15cm = A1 연구의 계단 높이) | 화면에 "들어 올린 일의 양으로 치면"(몸이 쓰는 에너지와 다름). 우리 집 계단 높이는 "자로 재 보기" 놀이로. '쌀 한 가마니 80kg'은 출처 확인 전 쓰지 않음 |
+| D5 | 반전: "칼로리로 치면 계단은 손해. 진짜 값은 다리 근육과 강도" | A1·A2 + 음식 칼로리(식약처 식품영양성분 DB) | **음식 숫자 확인할 것**(공공데이터 API 응답 없음, 2026-12-19). 못 찾으면 음식 이름 없이 "칼로리로는 손해"만 |
+
 ## 근육 설명 (지식 베이스에서, 대본 B3)
+
+- 화면(2026-12-19 사용자): **근육 위치를 그림으로 보여 주고 트레이너가 직접 설명** → "그래서 계단이 근력에 좋다"를 눈으로
+- 쓸 그림(한국어 라벨, OpenStax CC BY 4.0, 출처 `assets/expert/commons/CREDITS.md`): 엉덩이·허벅지 `assets/expert/kb1/kb1_a03_hip_thigh.png` · 종아리 `kb1_a04_lower_leg.png` · 온몸 앞·뒤 `kb1_a01_body_front.png`·`kb1_a02_body_back.png`. 오를 때 일하는 근육만 노랑 테두리로 차례로 켜기
+- 설명 순서: 위치 → 하는 일 → 계단이 왜 그 근육을 키우나(D1·C7) → 바른 자세(C8·C9)
+
 
 | 근육 | 쉬운 이름 | 계단에서 하는 일 | KB 위치 |
 |---|---|---|---|
