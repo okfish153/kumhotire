@@ -382,11 +382,17 @@ for p in polys:
     c = fc[p.index]
     if not hd[p.index] and c[2] < head_b.z:
         continue
-    above_brow = c[2] > head_b.z + 0.105 - 0.35 * abs(c[0])   # 이마는 드러나고 관자놀이 쪽으로 내려오는 머리선                 # 이마 위
-    back = c[1] > face_front_y + 0.075                  # 귀 뒤쪽
-    side_low = c[2] > head_b.z + 0.03 and c[1] > face_front_y + 0.05
+    #   머리선을 낮추고 관자놀이를 더 덮음 (2026-12-19: 얼굴이 머리카락보다 너무 많이 드러나 보임)
+    above_brow = c[2] > head_b.z + 0.088 - 0.45 * abs(c[0])   # 이마는 드러나고 관자놀이 쪽으로 내려오는 머리선                 # 이마 위
+    back = c[1] > face_front_y + 0.065                  # 귀 뒤쪽
+    side_low = c[2] > head_b.z + 0.025 and c[1] > face_front_y + 0.042
     hair_sel[p.index] = (c[2] > head_b.z - 0.02) and (above_brow or back or side_low) and c[2] > neck_b.z + 0.04
-hair = shell(body, "hair", hair_sel, 0.010, M["hair"])
+hair = shell(body, "hair", hair_sel, 0.008, M["hair"])
+#   머리 숱(볼륨): 머리선 가장자리는 얇게, 정수리·뒤통수로 갈수록 두피에서 더 띄움 (그림처럼 위가 봉긋하게)
+hair.data.update()
+for v in hair.data.vertices:
+    up = min(max((v.co.z - (head_b.z + 0.075)) / 0.07, 0.0), 1.0)
+    v.co += v.normal * (0.012 * up)
 # 머리선: 면 단위로 고르면 톱니 모양 → 한 번 쪼갠 뒤 다듬어 매끈한 곡선 (뼈 변형 전에)
 for kind, nm in (("SUBSURF", "쪼개기"), ("SMOOTH", "다듬기")):
     md = hair.modifiers.new(nm, kind)

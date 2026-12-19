@@ -29,7 +29,8 @@ VIEWS = [("front", 0, False), ("three_quarter", 40, False), ("three_quarter", -4
 PAIRS = ["shoulder", "elbow", "wrist", "hip", "knee", "ankle"]
 POW = 6.0                       # 정면일수록 무게 (클수록 한 방향 그림을 또렷이)
 HEAD_SPAN = {"front": 57.0, "side": 37.0, "back": 55.0}   # 머리: 그림마다 맡는 각도(정면에서 벌어진 정도)
-EAR_BACK = 0.085                # 눈 → 귀 가운데: 뒤로 (m)
+EAR_BACK = 0.085                # 눈 → 귀 가운데: 뒤로 (m, 눈 사이 반폭 0.036m 머리 기준)
+KH = 1.0                        # 머리 크기 배율 = 눈 반폭 / 0.036 (main 에서 정함; 아래 머리 길이 상수에 곱함)
 POW_HEAD = 16.0                 # 머리: 가장 정면인 그림 위주 (이음매는 부드럽게)
 EPS = 0.006                     # 가려짐 판정 여유 (m)
 
@@ -116,7 +117,7 @@ def fit_view(name, right, jd, mj, J3, jraw, H, W):
     #   (예전엔 3D 눈 ↔ 그림 귀로 짝지어 옆모습 머리가 8cm 앞으로 밀렸음)
     #   머리 꼭대기: 3D 눈 위 ↔ 그림 귀 위 (이렇게 해야 머리 윤곽이 그림과 맞음 — 그림체 귀는 3D 보다 앞에 붙어 있음)
     hx = proj((J3["eye_l"] + J3["eye_r"]) / 2)[0]
-    ear3 = (J3["eye_l"] + J3["eye_r"]) / 2 + np.array([0, EAR_BACK, -0.02])
+    ear3 = (J3["eye_l"] + J3["eye_r"]) / 2 + np.array([0, EAR_BACK, -0.02]) * KH
     pe = proj(ear3)
     src += [np.array([hx, jraw["top_z"]]), np.array([proj(J3["pelvis"])[0], jraw["sole_z"]])]
     dst += [np.array([jd["head"][0], mj["top"]]), np.array([jd["pelvis"][0], mj["sole"]])]
@@ -152,7 +153,17 @@ def fit_view(name, right, jd, mj, J3, jraw, H, W):
         return out.reshape(q.shape)
     if ce is not None:
         print(f"  귀 맞춤 {name}: {re_.round(1)}px")
-    return to_img, s_, res
+    # 머리만 따로: 그림 머리(귀 → 꼭대기 높이)를 3D 머리 크기에 맞춰 줄이거나 키움, 귀 자리를 기준점으로.
+    #   (3D 머리를 실제 사람 비율로 작게 했으므로, 몸 관절로만 맞추면 그림 얼굴이 커서 입·턱이 목으로 내려감)
+    E3 = sim(pe)
+    T3 = sim(np.array([pe[0], jraw["top_z"]]))
+    kh = (jd["head"][1] - mj["top"]) / max(E3[1] - T3[1], 1.0)
+
+    def to_head(P):
+        q = sim(proj(P))
+        return jd["head"] + kh * (q - E3)
+    print(f"  머리 배율 {name}: 그림 머리 = 3D 머리 × {kh:.2f}")
+    return to_img, to_head, s_, res
 
 
 def load_views(sheet, rigdir):
@@ -190,6 +201,9 @@ def main():
     data = Path(a.data)
     prep = json.loads((data / "prep.json").read_text())
     J3 = {k: np.array(v) for k, v in prep["joints"].items() if isinstance(v, list)}
+    global KH
+    KH = abs(J3["eye_l"][0] - J3["eye_r"][0]) / 2 / 0.036
+    print(f"머리 크기 배율 {KH:.2f}", flush=True)
     objs = {n: dict(np.load(data / f"{n}.npz")) for n in prep["objects"]}
     allP = np.vstack([o["P"] for o in objs.values()])
     views = load_views(a.sheet, a.rigdir)
@@ -208,7 +222,7 @@ def main():
             jd = {(k[:-1] + ("r" if k.endswith("l") else "l")) if k[-2:] in ("_l", "_r") else k:
                   np.array([W - 1 - v[0], v[1]]) for k, v in jd.items()}
         right, vdir = view_axes(phi)
-        to_img, s_, res = fit_view(name, right, jd, mj, J3, prep["joints"], H, W)
+        to_img, to_head, s_, res = fit_view(name, right, jd, mj, J3, prep["joints"], H, W)
         # 3D 를 그림 위에 평면색으로 + 깊이 버퍼
         flat = np.ones((H, W, 3), np.float32) * np.array([251, 243, 222]) / 255
         lab3 = np.zeros((H, W), np.uint8)
@@ -254,7 +268,7 @@ def main():
         flow *= np.clip((yy_ - neck_y) / 40.0, 0, 1)[..., None]
         ext = extend(crop, m)
         inside = distance_transform_edt(m)
-        VD.append(dict(name=name, phi=phi, to_img=to_img, vdir=vdir, zbuf=zbuf, flow=flow, img=ext, lab=labd,
+        VD.append(dict(name=name, phi=phi, to_img=to_img, to_head=to_head, vdir=vdir, zbuf=zbuf, flow=flow, img=ext, lab=labd,
                        in_skin=distance_transform_edt(labd == 1),
                        inside=inside, H=H, W=W))
         if dbg:
@@ -282,7 +296,7 @@ def main():
         powv = np.where(is_head, POW_HEAD, POW)
         #   머리는 면 방향 대신 '머리 가운데에서 본 방향'으로 그림을 고름 (코·볼 굴곡에 따라 그림이 바뀌지 않게)
         ec = (J3["eye_l"] + J3["eye_r"]) / 2
-        hc = ec + np.array([0, EAR_BACK, 0])
+        hc = ec + np.array([0, EAR_BACK, 0]) * KH
         Dh = (P - hc) * np.array([1, 1, 0.35])
         Dh /= np.linalg.norm(Dh, axis=1, keepdims=True) + 1e-9
         Nsel = np.where(is_head[:, None], Dh, N)
@@ -297,6 +311,9 @@ def main():
             vis = inb & (d <= v["zbuf"][yi_, xi_] + EPS)
             f = v["flow"][yi_, xi_]
             qx, qy = q[:, 0] + f[:, 0], q[:, 1] + f[:, 1]
+            qh = v["to_head"](P)                          # 머리는 머리 배율 맞춘 자리에서 색을 가져옴 (목에서 3cm 에 걸쳐 바뀜)
+            hw = np.clip((P[:, 2] - zneck) / (0.03 * KH), 0, 1)
+            qx, qy = qx * (1 - hw) + qh[:, 0] * hw, qy * (1 - hw) + qh[:, 1] * hw
             edge = np.clip(v["inside"][np.clip(np.round(qy).astype(int), 0, v["H"] - 1),
                                        np.clip(np.round(qx).astype(int), 0, v["W"] - 1)] / 8.0 - 0.25, 0.0, 1.0)
             # ↑ 그림 바깥·테두리 2px 안은 무게 0 (3D 귀·턱이 그림보다 튀어나온 곳에 옅은 테두리 색이 묻지 않게 → 다른 방향 그림이나 가까운 피부색으로)
@@ -311,13 +328,13 @@ def main():
                     #   얼굴 옆 피부(정면에서 45° 바깥, 눈썹 아래)엔 어두운 색(구레나룻·헤드셋 띠·머리 테두리)을 안 받음:
                     #   그림체는 귀가 앞에 있고 얼굴이 좁아 3D 에선 뺨·관자놀이에 얼룩이 됨 → 둘레 피부색으로 고르게 메움
                     lum_ = col_ @ np.array([0.3, 0.59, 0.11])
-                    side_face = is_head & (az_ > 45) & (az_ < 140) & (P[:, 2] < ec[2] + 0.07)   # 머리선(3D 머리카락)까지
+                    side_face = is_head & (az_ > 45) & (az_ < 140) & (P[:, 2] < ec[2] + 0.07 * KH)   # 머리선(3D 머리카락)까지
                     #   그림 마이크(입꼬리 옆 동그라미·줄)도 빼고 3D 마이크를 씀 (어느 방향에서도 이어져 보이게)
-                    mic_zone = is_head & (az_ > 24) & (az_ < 140) & (P[:, 2] < ec[2] - 0.04) & (P[:, 0] > 0)   # 마이크는 왼쪽(+x)에만
+                    mic_zone = is_head & (az_ > 24) & (az_ < 140) & (P[:, 2] < ec[2] - 0.04 * KH) & (P[:, 0] > 0)   # 마이크는 왼쪽(+x)에만
                     ok = ok & ~(side_face & (lum_ < 0.42)) & ~(mic_zone & (lum_ < 0.45))
                     #   얼굴 옆에선 그림 피부 테두리 가까이(10px 안)는 덜 믿음: 얼굴 윤곽선이 뺨에 가는 줄로 남지 않게
                     dsk = v["in_skin"][np.clip(np.round(qy).astype(int), 0, v["H"] - 1), np.clip(np.round(qx).astype(int), 0, v["W"] - 1)]
-                    c_ = c_ * np.where(is_head & (az_ > 35) & (P[:, 2] < ec[2] + 0.03) & (dsk > 0),
+                    c_ = c_ * np.where(is_head & (az_ > 35) & (P[:, 2] < ec[2] + 0.03 * KH) & (dsk > 0),
                                        np.clip(dsk / 10.0 - 0.2, 0, 1), 1.0)
                 c_ = c_ * ok
             if v["name"] == "three_quarter":              # 머리엔 3/4 그림을 안 씀 (앞 그림과 눈·코 자리가 달라 겹침)
@@ -349,8 +366,8 @@ def main():
                 skf[~seen] = skf[seen][idx]
             #   옆·뒤(정면에서 50° 바깥)는 그림 대신 3D 기준 머리선: 귀 윗선 위와 귀 뒤는 머리카락, 귀 앞 아래만 피부
             #   (그림체 귀가 앞쪽이라 그림 판정을 따르면 옆머리가 귀 위에서 잘려 보임)
-            ear_r = np.hypot(P[:, 1] - hc[1], P[:, 2] - (ec[2] - 0.019))       # 귀 둘레(옆에서 본 거리)는 비움
-            geo = (((P[:, 2] < ec[2] + 0.012) & (P[:, 1] < hc[1] - 0.004)) | (ear_r < 0.032)).astype(np.float64)
+            ear_r = np.hypot(P[:, 1] - hc[1], P[:, 2] - (ec[2] - 0.019 * KH))       # 귀 둘레(옆에서 본 거리)는 비움
+            geo = (((P[:, 2] < ec[2] + 0.012 * KH) & (P[:, 1] < hc[1] - 0.004 * KH)) | (ear_r < 0.032 * KH)).astype(np.float64)
             gm = np.clip((az_ - 45) / 10.0, 0, 1)
             draw_skin = skf.copy()
             skf = skf * (1 - gm) + geo * gm
@@ -373,7 +390,7 @@ def main():
             #   귀도 피부색 (그림의 귀는 헤드셋이 겹쳐 어두운 얼룩이 됨 → 3D 귀 모양과 음영, 3D 헤드셋으로)
             t = np.clip((az_ - 35) / 12.0, 0, 1) * (az_ < 150)
             #   목 옆도 같은 색 (머리/목 경계에서 턱 밑에 가로줄이 생기지 않게), 옷깃 쪽으로 4cm 에 걸쳐 그림 색으로 돌아감
-            neck_w = np.clip((P[:, 2] - (zneck - 0.04)) / 0.04, 0, 1)
+            neck_w = np.clip((P[:, 2] - (zneck - 0.04 * KH)) / (0.04 * KH), 0, 1)
             t = np.where(is_head, t, t * neck_w)
             col = col * (1 - t[:, None]) + tone * t[:, None]
             seen = seen | (t > 0.5)

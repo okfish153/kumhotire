@@ -70,13 +70,15 @@ def build(mh: Path, out: Path):
     prop = T / "proportions/female-young-averagemuscle-averageweight-idealproportions.target"
     if prop.exists():
         apply_target(V, prop, 0.5)
-    # 애니메이션 느낌: 큰 눈·조금 큰 머리·작은 코 (기준 그림처럼)
+    # 애니메이션 느낌: 큰 눈·작은 코 (기준 그림처럼)
     TG = mh / "targets"
     for rel, w in (("eyes/l-eye-scale-incr", 0.9), ("eyes/r-eye-scale-incr", 0.9),
                    ("eyes/l-eye-height2-incr", 0.6), ("eyes/r-eye-height2-incr", 0.6),
                    ("eyes/l-eye-epicanthus-out", 0.5), ("eyes/r-eye-epicanthus-out", 0.5),
-                   ("head/head-scale-vert-incr", 0.8), ("head/head-scale-horiz-incr", 0.7),
-                   ("head/head-scale-depth-incr", 0.6), ("head/head-oval", 0.5),
+                   # 머리: 실제 사람 비율 쪽으로 작고 날씬하게 (2026-12-19 사용자: 얼굴 통이 커서 두꺼워 보임)
+                   #   키우는 타깃을 빼면 너비/두께 지수가 0.84~0.89 안 (국가기술표준원 인체치수조사, 한국인 단두형)
+                   ("head/head-oval", 0.5),
+                   ("forehead/forehead-temple-decr", 0.3),
                    ("head/head-age-decr", 0.5),
                    ("nose/nose-scale-horiz-decr", 0.4), ("nose/nose-scale-vert-decr", 0.3),
                    ("nose/nose-scale-depth-decr", 0.3), ("neck/neck-scale-horiz-decr", 0.3),
@@ -89,15 +91,15 @@ def build(mh: Path, out: Path):
                    ("armslegs/l-upperarm-fat-decr", 0.4), ("armslegs/r-upperarm-fat-decr", 0.4),
                    ("torso/torso-scale-horiz-decr", 0.15), ("torso/torso-scale-depth-decr", 0.2),
                    ("stomach/stomach-pregnant-decr", 0.3),
-                   # 얼굴: 동글고 갸름한 턱(V선), 낮고 작은 코, 도톰한 볼, 순한 눈매
+                   # 얼굴: 갸름한 턱(V선), 낮고 작은 코, 얇은 볼, 순한 눈매
                    ("chin/chin-width-decr", 0.35), ("chin/chin-prominent-decr", 0.3), ("chin/chin-height-decr", 0.2),
                    ("cheek/l-cheek-bones-decr", 0.35), ("cheek/r-cheek-bones-decr", 0.35),
-                   ("cheek/l-cheek-volume-incr", 0.3), ("cheek/r-cheek-volume-incr", 0.3),
+                   ("cheek/l-cheek-volume-decr", 0.25), ("cheek/r-cheek-volume-decr", 0.25),
                    ("nose/nose-hump-decr", 0.5), ("nose/nose-point-up", 0.3), ("nose/nose-greek-decr", 0.3),
                    ("nose/nose-trans-backward", 0.25),
                    # 갸름한 V라인·작은 코 (그림체 얼굴)
                    ("head/head-invertedtriangular", 0.4), ("chin/chin-triangle", 0.3),
-                   ("chin/chin-bones-decr", 0.3), ("head/head-fat-decr", 0.3),
+                   ("chin/chin-bones-decr", 0.3), ("head/head-fat-decr", 0.6),
                    ("nose/nose-flaring-decr", 0.5), ("nose/nose-nostrils-width-decr", 0.5),
                    ("nose/nose-volume-decr", 0.3),
                    ("mouth/mouth-scale-horiz-decr", 0.2), ("mouth/mouth-angles-up", 0.5),
