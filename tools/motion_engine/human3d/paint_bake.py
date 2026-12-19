@@ -191,6 +191,41 @@ def extend(img, m):
     return img[ind[0], ind[1]]
 
 
+def make_features(crop, labd, mj):
+    """정면 그림에서 눈·눈썹·코·입만 오린 투명 그림(RGBA)과 두 눈동자 자리(그림 좌표).
+    피부색과 다른 곳만 남기고(색 차이 → 투명도), 자리는 두 눈동자에서 잰 상자 안으로 한정."""
+    H, W = labd.shape
+    lum = crop @ np.array([0.3, 0.59, 0.11])
+    hx, hy = mj["joints"]["head"]
+    yy, xx = np.mgrid[0:H, 0:W]
+    #   눈동자: 얼굴 피부 영역(구멍 메운 것) 안, 귀 높이 위의 아주 어두운 점 → 왼쪽·오른쪽 무게중심
+    dark = (labd == 1) & (lum < 0.15) & (yy < hy) & (yy > mj["top"])
+    el, er = [np.array([xx[dark & sd].mean(), yy[dark & sd].mean()]) for sd in (xx < hx, xx >= hx)]
+    d = np.linalg.norm(er - el)
+    mid = (el + er) / 2
+    #   상자 (눈 사이 거리 d 기준): (가운데, 반폭, 위, 아래, 진하기) 눈, 눈썹, 코(옅게: 모양은 3D 코), 입
+    boxes = [(el, 0.45, -0.28, 0.25, 1.0), (er, 0.45, -0.28, 0.25, 1.0),
+             (el, 0.50, -0.60, -0.28, 1.0), (er, 0.50, -0.60, -0.28, 1.0),
+             (mid, 0.25, 0.36, 0.68, 0.7), (mid, 0.58, 0.70, 1.14, 1.0)]
+    box = np.zeros((H, W))
+    gain = np.zeros((H, W))
+    for c, hw, y0, y1, g in boxes:
+        bx = np.clip((hw * d - np.abs(xx - c[0])) / 3.0, 0, 1)
+        by = np.clip((yy - (c[1] + y0 * d)) / 3.0, 0, 1) * np.clip(((c[1] + y1 * d) - yy) / 3.0, 0, 1)
+        gain = np.maximum(gain, bx * by * g)
+        box = np.maximum(box, bx * by)
+    #   그림 피부 기준색: 상자 밖 얼굴 피부의 가운데 값
+    ref = (labd == 1) & (box == 0) & (lum > 0.55) & (yy > el[1] - d) & (yy < mid[1] + 1.2 * d)
+    tone_d = np.median(crop[ref], 0)
+    diff = np.linalg.norm(crop - tone_d, axis=-1)
+    a = np.clip((diff - 0.07) / 0.15, 0, 1) * gain
+    #   그림 마이크(입 오른쪽 아래 검은 덩어리)는 뺌 (3D 마이크가 있음)
+    a = np.where((lum < 0.2) & (yy > mid[1] + 0.9 * d) & (xx > mid[0] + 0.15 * d), 0, a)
+    a = cv2.GaussianBlur(a.astype(np.float32), (0, 0), 0.8)
+    print(f"  이목구비: 눈동자 {el.round(1)} {er.round(1)}, 눈 사이 {d:.1f}px, 그림 피부 {np.round(tone_d * 255).astype(int)}", flush=True)
+    return np.concatenate([crop, a[..., None]], -1).astype(np.float32), el, er, tone_d
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("sheet")
@@ -267,6 +302,8 @@ def main():
         yy_ = np.arange(H, dtype=np.float32)[:, None]
         flow *= np.clip((yy_ - neck_y) / 40.0, 0, 1)[..., None]
         ext = extend(crop, m)
+        if name == "front":
+            FEAT = make_features(crop, labd, mj)
         inside = distance_transform_edt(m)
         VD.append(dict(name=name, phi=phi, to_img=to_img, to_head=to_head, vdir=vdir, zbuf=zbuf, flow=flow, img=ext, lab=labd,
                        in_skin=distance_transform_edt(labd == 1),
@@ -388,12 +425,34 @@ def main():
             tone = np.median(col[skin], 0) if skin.sum() > 50 else col[seen & is_head].mean(0)
             #   머리 위쪽도 옆면은 피부색: 머리카락이 있는 곳은 머리카락 껍질이 덮고, 투명한 곳(그림의 피부)만 이 색이 보임.
             #   귀도 피부색 (그림의 귀는 헤드셋이 겹쳐 어두운 얼룩이 됨 → 3D 귀 모양과 음영, 3D 헤드셋으로)
-            t = np.clip((az_ - 35) / 12.0, 0, 1) * (az_ < 150)
+            #   (2026-12-19) 앞얼굴도 고른 피부색, 눈·눈썹·코·입은 아래에서 정면 그림 오린 것을 따로 붙임
+            #   (그림 네 장이 서로 딱 맞지 않아 얼굴을 그림째 입히면 어느 각도에선가 겹침·이음매가 생김)
+            t = (az_ < 150).astype(np.float64)
             #   목 옆도 같은 색 (머리/목 경계에서 턱 밑에 가로줄이 생기지 않게), 옷깃 쪽으로 4cm 에 걸쳐 그림 색으로 돌아감
             neck_w = np.clip((P[:, 2] - (zneck - 0.04 * KH)) / (0.04 * KH), 0, 1)
             t = np.where(is_head, t, t * neck_w)
             col = col * (1 - t[:, None]) + tone * t[:, None]
             seen = seen | (t > 0.5)
+            #   이목구비 붙이기: 그림 두 눈동자 ↔ 3D 두 눈 (배율 = 눈 사이 거리), 앞에서 똑바로 비춤 → 어느 각도에서도 한 벌
+            rgba, el, er, tone_d = FEAT
+            sF = np.linalg.norm(er - el) / abs(J3["eye_l"][0] - J3["eye_r"][0])
+            cF = (el + er) / 2
+            fx = cF[0] + sF * (P[:, 0] - (J3["eye_l"][0] + J3["eye_r"][0]) / 2)
+            fy = cF[1] - sF * (P[:, 2] - ec[2])
+            front = (is_head & (az_ < 75) & (P[:, 1] < hc[1])).astype(np.float64)
+            fa = np.stack([map_coordinates(rgba[..., c], [fy, fx], order=1, mode="constant", cval=0.0)
+                           for c in range(4)], -1)
+            fa[:, 3] *= front
+            #   그림 피부와 3D 피부색 차이만큼 옮겨 가장자리가 튀지 않게
+            frgb = np.clip(fa[:, :3] + (tone - tone_d), 0, 1)
+            col = col * (1 - fa[:, 3:4]) + frgb * fa[:, 3:4]
+            #   볼 홍조: 눈 아래 바깥쪽에 옅은 분홍 (그림처럼)
+            for sx in (1, -1):
+                bc = np.array([sx * abs(J3["eye_l"][0]) * 1.15, 0, ec[2] - 0.028 * KH])
+                r2 = ((P[:, 0] - bc[0]) / (0.016 * KH)) ** 2 + ((P[:, 2] - bc[2]) / (0.010 * KH)) ** 2
+                ba = 0.28 * np.exp(-r2) * front
+                col = col * (1 - ba[:, None]) + np.array([0.94, 0.52, 0.52]) * ba[:, None]
+            print(f"  이목구비 붙임: 배율 {sF:.0f}px/m, 붙은 점 {(fa[:, 3] > 0.5).sum()}", flush=True)
             print(f"  얼굴 옆 피부색 {np.round(tone * 255).astype(int)}", flush=True)
         if (~seen).any() and seen.any():               # 안 보인 곳: 가장 가까운 칠한 점에서 시작해 이웃끼리 고르게 퍼뜨림 (얼룩 방지)
             _, idx = cKDTree(P[seen]).query(P[~seen], k=1)
