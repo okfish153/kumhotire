@@ -3,7 +3,7 @@ H001,롱폼,"겨울에 집에만 계시면 더 넘어집니다, 일자로 서기
 H001-S1,쇼츠,"TV 광고 시간에 하는 운동법, 의자 앉았다 일어나기",-,NHS Strength exercises (sit-to-stand),다섯 번 · 앉을 땐 셋 · 힘들면 일자로 서기로,H001,확정(업로드 대기),2026-12-17,output/h001s1_tv_ad_chair.mp4
 H001-S2,쇼츠,"TV 광고 시간에 하는 운동법, 일자로 서기 10초",-,CDC STEADI 4단계 균형 검사,일자로 서기 10초 × 발 바꿔 2번 · 힘들면 세 칸 순서로,H001,확정(업로드 대기),2026-12-17,output/h001s2_tv_ad_tandem.mp4
 H001-S3,쇼츠,"TV 광고 시간에 하는 운동법, 10초 어렵다면 이 순서로",-,CDC STEADI 4단계 균형 검사,나란히 → 반 일자 → 일자 칸마다 10초,H001,확정(업로드 대기),2026-12-17,output/h001s3_tv_ad_ladder.mp4
-H002,롱폼,"60세 넘으면 만 보 안 걸어도 됩니다, 연구가 찾은 진짜 숫자와 따라 하는 운동 2가지",하루 만 보는 걸어야 한다,"Paluch 2022 Lancet Public Health, Lee 2019 JAMA Intern Med, Ding 2025 Lancet Public Health, WHO 2020, Cochrane 2019, NHS·HSE","60세 이상 6천~8천 보에서 평평, 2,700→4,400보 차이, 7천 보 47% 낮음, 낙상 23% 감소",-,완성(사용자 확인 전),2026-12-18,output/h002_steps_long.mp4
-H002-S1,쇼츠,"TV 광고 시간에 하는 운동법, 광고 나오면 발뒤꿈치 다섯 번",-,NHS Strength exercises (calf raises),다섯 번 · 올라갈 땐 둘·내려올 땐 셋 · 힘들면 앉아서,H002,완성(사용자 확인 전),2026-12-18,output/h002s1_tv_ad_heel.mp4
-H002-S2,쇼츠,"TV 광고 시간에 하는 운동법, 의자 잡고 한 발로 몇 초 서 계세요?",-,"NHS·HSE Balance exercises, CDC STEADI 4단계",열까지 양쪽 · 다섯까지만 돼도 · 힘들면 일자로 서기로,H002,완성(사용자 확인 전),2026-12-18,output/h002s2_tv_ad_onefoot.mp4
-H002-S3,쇼츠,"60세 넘으면 만 보 안 채워도 돼요, 연구가 찾은 숫자",하루 만 보는 걸어야 한다,"Paluch 2022 Lancet Public Health, Lee 2019 JAMA Intern Med","60세 이상 6천~8천 보 · 2,700→4,400보",H002,완성(사용자 확인 전),2026-12-18,output/h002s3_steps_60.mp4
+H002,롱폼,"60세 넘으면 만 보 안 걸어도 됩니다, 연구가 찾은 진짜 숫자와 따라 하는 운동 2가지",하루 만 보는 걸어야 한다,"Paluch 2022 Lancet Public Health, Lee 2019 JAMA Intern Med, Ding 2025 Lancet Public Health, WHO 2020, Cochrane 2019, NHS·HSE","60세 이상 6천~8천 보에서 평평, 2,700→4,400보 차이, 7천 보 47% 낮음, 낙상 23% 감소",-,확정(업로드 대기),2026-12-18,output/h002_steps_long.mp4
+H002-S1,쇼츠,"TV 광고 시간에 하는 운동법, 광고 나오면 발뒤꿈치 다섯 번",-,NHS Strength exercises (calf raises),다섯 번 · 올라갈 땐 둘·내려올 땐 셋 · 힘들면 앉아서,H002,확정(업로드 대기),2026-12-18,output/h002s1_tv_ad_heel.mp4
+H002-S2,쇼츠,"TV 광고 시간에 하는 운동법, 의자 잡고 한 발로 몇 초 서 계세요?",-,"NHS·HSE Balance exercises, CDC STEADI 4단계",열까지 양쪽 · 다섯까지만 돼도 · 힘들면 일자로 서기로,H002,확정(업로드 대기),2026-12-18,output/h002s2_tv_ad_onefoot.mp4
+H002-S3,쇼츠,"60세 넘으면 만 보 안 채워도 돼요, 연구가 찾은 숫자",하루 만 보는 걸어야 한다,"Paluch 2022 Lancet Public Health, Lee 2019 JAMA Intern Med","60세 이상 6천~8천 보 · 2,700→4,400보",H002,확정(업로드 대기),2026-12-18,output/h002s3_steps_60.mp4
