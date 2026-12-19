@@ -18,7 +18,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 from PIL import Image
-from scipy.ndimage import binary_fill_holes, distance_transform_edt, map_coordinates
+from scipy.ndimage import label as ndi_label, binary_fill_holes, distance_transform_edt, map_coordinates
 from scipy.spatial import cKDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -198,9 +198,17 @@ def make_features(crop, labd, mj):
     lum = crop @ np.array([0.3, 0.59, 0.11])
     hx, hy = mj["joints"]["head"]
     yy, xx = np.mgrid[0:H, 0:W]
-    #   눈동자: 얼굴 피부 영역(구멍 메운 것) 안, 귀 높이 위의 아주 어두운 점 → 왼쪽·오른쪽 무게중심
-    dark = (labd == 1) & (lum < 0.15) & (yy < hy) & (yy > mj["top"])
-    el, er = [np.array([xx[dark & sd].mean(), yy[dark & sd].mean()]) for sd in (xx < hx, xx >= hx)]
+    #   눈동자: 얼굴 피부 영역(구멍 메운 것) 안, 귀 높이 위의 아주 어두운 '동그란' 덩어리 (눈썹·속눈썹 선은 납작, 헤드셋 띠는 길쭉해서 빠짐)
+    dark = (labd == 1) & (lum < 0.07) & (yy < hy) & (yy > mj["top"])
+    lab_, n_ = ndi_label(dark)
+    cand = []
+    for i in range(1, n_ + 1):
+        sel = lab_ == i
+        w_ = np.ptp(xx[sel]) + 1
+        h_ = np.ptp(yy[sel]) + 1
+        if h_ >= 6 and 0.6 * h_ <= w_ <= 1.6 * h_ and sel.sum() >= 30:
+            cand.append((sel.sum(), xx[sel].mean(), yy[sel].mean()))
+    el, er = [np.array(max((c for c in cand if (c[1] < hx) == lf), key=lambda c: c[0])[1:]) for lf in (True, False)]
     d = np.linalg.norm(er - el)
     mid = (el + er) / 2
     #   상자 (눈 사이 거리 d 기준): (가운데, 반폭, 위, 아래, 진하기) 눈, 눈썹, 코(옅게: 모양은 3D 코), 입
@@ -210,17 +218,27 @@ def make_features(crop, labd, mj):
     box = np.zeros((H, W))
     gain = np.zeros((H, W))
     for c, hw, y0, y1, g in boxes:
-        bx = np.clip((hw * d - np.abs(xx - c[0])) / 3.0, 0, 1)
-        by = np.clip((yy - (c[1] + y0 * d)) / 3.0, 0, 1) * np.clip(((c[1] + y1 * d) - yy) / 3.0, 0, 1)
+        bx = np.clip((hw * d - np.abs(xx - c[0])) / 6.0, 0, 1)
+        by = np.clip((yy - (c[1] + y0 * d)) / 6.0, 0, 1) * np.clip(((c[1] + y1 * d) - yy) / 6.0, 0, 1)
         gain = np.maximum(gain, bx * by * g)
         box = np.maximum(box, bx * by)
     #   그림 피부 기준색: 상자 밖 얼굴 피부의 가운데 값
     ref = (labd == 1) & (box == 0) & (lum > 0.55) & (yy > el[1] - d) & (yy < mid[1] + 1.2 * d)
     tone_d = np.median(crop[ref], 0)
-    diff = np.linalg.norm(crop - tone_d, axis=-1)
-    a = np.clip((diff - 0.07) / 0.15, 0, 1) * gain
+    #   그 자리의 피부색: 상자 안을 둘레 피부로 메워 추정 (그림엔 빛·그늘이 있어 한 가지 피부색과 비교하면 상자째 남음)
+    hole = cv2.dilate((box > 0).astype(np.uint8), np.ones((5, 5), np.uint8))
+    local = cv2.inpaint((np.clip(crop, 0, 1) * 255).astype(np.uint8), hole, 7, cv2.INPAINT_TELEA).astype(np.float32) / 255
+    local = cv2.GaussianBlur(local, (0, 0), 4)
+    #   빛·그늘은 밝기만 바꾸고 색조는 거의 그대로 → 색조가 다른 곳(흰자·입술·이)과 둘레보다 확 어두운 곳(선·눈썹·눈동자)만
+    chroma = lambda c: c / (c.sum(-1, keepdims=True) + 1e-6)
+    cd = np.linalg.norm(chroma(crop) - chroma(local), axis=-1)
+    dk = 1 - lum / (local @ np.array([0.3, 0.59, 0.11]) + 1e-6)
+    a = np.maximum(np.clip((cd - 0.03) / 0.04, 0, 1), np.clip((dk - 0.18) / 0.2, 0, 1)) * gain
+    crop = np.clip(crop - local + tone_d, 0, 1)          # 그림의 빛·그늘을 빼고 고른 피부 기준 색으로
     #   그림 마이크(입 오른쪽 아래 검은 덩어리)는 뺌 (3D 마이크가 있음)
-    a = np.where((lum < 0.2) & (yy > mid[1] + 0.9 * d) & (xx > mid[0] + 0.15 * d), 0, a)
+    sat = crop.max(-1) - crop.min(-1)
+    a = np.where(((lum < 0.2) | ((sat < 0.12) & (lum < 0.6))) & (yy > mid[1] + 0.9 * d) & (xx > mid[0] + 0.15 * d), 0, a)
+    a = np.where((yy > mid[1] + 1.0 * d) & (xx > mid[0] + 0.3 * d), 0, a)   # 마이크 끝 동그라미 자리
     a = cv2.GaussianBlur(a.astype(np.float32), (0, 0), 0.8)
     print(f"  이목구비: 눈동자 {el.round(1)} {er.round(1)}, 눈 사이 {d:.1f}px, 그림 피부 {np.round(tone_d * 255).astype(int)}", flush=True)
     return np.concatenate([crop, a[..., None]], -1).astype(np.float32), el, er, tone_d
