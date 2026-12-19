@@ -187,7 +187,72 @@ def lesson_scene(t):
     c, xy = MOD.char_layer(t, cam)
     im.alpha_composite(c, xy)
     im.alpha_composite(front_leg)
+    foot_mag(im, cam, t)
     return im.crop(S.CROP).resize((W, S.SCN_H), Image.LANCZOS), seg, lt
+
+
+# 발 돋보기(2026-12-19 사용자: "트레이너 뒤 여유 공간에 발을 확대해서 보여 주면 좋겠다")
+# 수업판 1920x1080 장면 좌표에서 그림(그 뒤에 쇼츠 장면으로 잘라 1.15배 커짐). 트레이너 뒤(왼쪽) 빈 곳.
+MAG_C, MAG_R = (318, 400), 128
+
+
+def foot_mag(im, cam, t):
+    to = MOD.to_screen
+    S0, X0, AY, FLOOR0 = MOD.S0, MOD.X0, MOD.AY, MOD.FLOOR0
+    if CFG["kind"] == "heel":
+        lo, hi = X0 - 70 * S0, X0 + 160 * S0
+        cy_w = AY - 10 * S0
+    else:
+        lo, hi = X0 - 145 * S0, X0 + 150 * S0
+        cy_w = AY - 46 * S0
+    z = cam[0]
+    k = (2 * MAG_R - 34) / ((hi - lo) * z)
+    c = to(cam, ((lo + hi) / 2, cy_w))
+    half = MAG_R / k
+    box = (int(c[0] - half), int(c[1] - half), int(c[0] + half), int(c[1] + half))
+    src = im.crop(box).resize((2 * MAG_R, 2 * MAG_R), Image.LANCZOS)
+    mask = Image.new("L", src.size, 0)
+    ImageDraw.Draw(mask).ellipse([0, 0, 2 * MAG_R - 1, 2 * MAG_R - 1], fill=255)
+    lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    x, y = MAG_C
+    d.ellipse([x - MAG_R + 6, y - MAG_R + 10, x + MAG_R + 6, y + MAG_R + 10], fill=(0, 0, 0, 30))
+    lay.paste(src, (x - MAG_R, y - MAG_R), mask)
+    d = ImageDraw.Draw(lay)
+    d.ellipse([x - MAG_R, y - MAG_R, x + MAG_R, y + MAG_R], outline=GREEN + (255,), width=8)
+    d.line([(x + MAG_R * 0.55, y + MAG_R * 0.85), (box[0] + 4, box[1] + 4)], fill=GREEN + (140,), width=3)
+    d.rectangle(box, outline=GREEN + (140,), width=3)
+    m = lambda wx, wy: (x + (to(cam, (wx, wy))[0] - c[0]) * k, y + (to(cam, (wx, wy))[1] - c[1]) * k)
+    red = (230, 0, 18, 255)
+    if CFG["kind"] == "heel":
+        phi = MOD.heel_at(t)[0]
+        bx, by = m(MOD.BALL_X, FLOOR0)
+        d.ellipse([bx - 12, by - 12, bx + 12, by + 12], fill=GREEN + (255,), outline=(255, 255, 255, 255), width=3)
+        if phi > 2:
+            r = math.radians(phi)
+            hxw = MOD.BALL_X - (MOD.BALL[0] + 50) * math.cos(r) * S0
+            hyw = FLOOR0 - (MOD.BALL[0] + 50) * math.sin(r) * S0
+            hx_, hy_ = m(hxw, hyw)
+            fy = m(hxw, FLOOR0)[1]
+            if fy - hy_ > 14:
+                L.arrow(d, (hx_ - 24, fy - 4), (hx_ - 24, hy_ + 2), 1.0, w=8, head=18)
+        pill(d, (x, y + MAG_R + 6), "발볼은 바닥에")
+    else:
+        leg, kk = MOD.lift_at(t)
+        if kk > 0.5:
+            ay = m(X0, AY)[1]
+            for xx in range(int(x - MAG_R + 30), int(x + MAG_R - 30), 20):
+                d.line([(xx, ay), (xx + 10, ay)], fill=red, width=4)
+        pill(d, (x, y + MAG_R + 6), "발목 높이만")
+    pill(d, (x, y - MAG_R - 6), "발 돋보기")
+    im.alpha_composite(lay)
+
+
+def pill(d, xy, s):
+    f = F(PX, 29)
+    w = f.getlength(s)
+    d.rounded_rectangle([xy[0] - w / 2 - 18, xy[1] - 24, xy[0] + w / 2 + 18, xy[1] + 24], 24, fill=GREEN + (255,))
+    d.text(xy, s, font=f, fill=(255, 255, 255, 255), anchor="mm")
 
 
 def phone_v(d, cx, cy, steps, k=1.0, label="오늘 걸음"):
