@@ -40,9 +40,14 @@ def lesson_cues(mod_name, t0):
     cues = []
     for s in m.TL:
         for k, off in s["voice"]:
-            txt = m.LINES[k]
+            txt = re.sub(r"\s+", " ", m.LINES[k])
             st = t0 + s["t0"] + off
-            cues.append((st, st + m.dur_of(k), re.sub(r"\s+", " ", txt)))
+            dd = m.dur_of(k)
+            pg = pages(txt)                      # 긴 대사는 화면 자막처럼 두 줄씩 나눔
+            tot = sum(n for _, n in pg) or 1
+            for text, n in pg:
+                cues.append((st, st + dd * n / tot, text))
+                st += dd * n / tot
     return cues
 
 
