@@ -350,42 +350,6 @@ def sc_manpo(im, d, t, info):
         text_c(d, (1340, 450), "정답", F(BHS, 140), fill=INK)
 
 
-def graph(d, box, curves, xmax=12000, a=1.0, marks=(), band=None):
-    """설명용 곡선 그림(눈금 숫자 없음, 모양만): curves = [(점들 [(걸음, 0~1 높이)], 색, 이름)]."""
-    x0, y0, x1, y1 = box
-    d.line([(x0, y1), (x1, y1)], fill=INK, width=5)
-    d.line([(x0, y0), (x0, y1)], fill=INK, width=5)
-    text_c(d, (x1 - 10, y1 + 40), "하루 걸음 →", F(PX, 34), fill=INK, anchor="rm")
-    text_c(d, (x0 - 10, y0 - 30), "위험 ↓", F(PX, 34), fill=INK, anchor="lm")
-    for st in (2000, 4000, 6000, 8000, 10000):
-        x = x0 + (x1 - x0) * st / xmax
-        d.line([(x, y1), (x, y1 + 12)], fill=INK, width=3)
-        text_c(d, (x, y1 + 40), f"{st // 1000}천" if st < 10000 else "1만", F(PX, 30), fill=GRAY)
-    if band:
-        bx0 = x0 + (x1 - x0) * band[0] / xmax
-        bx1 = x0 + (x1 - x0) * band[1] / xmax
-        d.rectangle([bx0, y0 + 10, bx1, y1 - 3], fill=(255, 240, 170))
-        text_c(d, ((bx0 + bx1) / 2, y0 + 40), band[2], F(BHS, 40), fill=RED)
-    for pts, col, name in curves:
-        xy = [(x0 + (x1 - x0) * s / xmax, y0 + (y1 - y0) * (1 - v)) for s, v in pts]
-        d.line(xy, fill=col, width=10, joint="curve")
-        if name:
-            text_c(d, (xy[-1][0] + 14, xy[-1][1]), name, F(PX, 34), fill=col, anchor="lm")
-    for st, lab, col in marks:
-        x = x0 + (x1 - x0) * st / xmax
-        d.line([(x, y0 + 40), (x, y1)], fill=col, width=5)
-        chip(d, (x, y0 + 80), lab, F(PX, 30), fg=WHITE, bg=col, pad=(14, 8))
-
-
-def bend_curve(knee, xmax=12000, start=1500):
-    """모양 설명용: 왼쪽에서 가파르게 내려와 knee 근처부터 평평(숫자 값 아님)."""
-    out = []
-    for s in np.linspace(start, xmax - 1500, 40):
-        v = 0.12 + 0.78 * math.exp(-max(0.0, s - start) / (knee / 2.6))
-        out.append((float(s), v))
-    return out
-
-
 def sc_paluch(im, d, t, info):
     no = no_of(info)
     lt = info["lt"]
@@ -400,20 +364,21 @@ def sc_paluch(im, d, t, info):
                 text_c(d, (960, 500), "약 7년 뒤 건강을 살펴봄", F(BHS, 68), fill=GREEN)
             text_c(d, (960, 630), "15개 연구 집단 · 47,471명", F(PX, 44), fill=GRAY)
     else:
-        box = (240, 260, 1500, 720)
-        curves = [(bend_curve(6500), RED, "60세 이상")]
-        band = (6000, 8000, "6천~8천")
+        # 숫자 카드(2026-12-19: 수치 없는 개념 곡선은 쓰지 않는다 — 교훈 17)
+        k = pop(lt / 0.4) if no == 38 else 1.0
+        d.rounded_rectangle([160, 250, 930, 700], 40, fill=YELLOW, outline=INK, width=8)
+        text_c(d, (545, 330), "60세 이상", F(BHS, 72), fill=INK)
+        text_c(d, (545, 470), "6천~8천 보", F(BHS, int(120 * k + 1)), fill=RED)
+        text_c(d, (545, 610), "근처에서 거의 평평", F(BHS, 56), fill=INK)
         if no >= 39:
-            curves.append((bend_curve(8800), (90, 120, 200), "60세 아래"))
-        graph(d, box, curves, band=band, marks=((5649, "60세 이상 가운데 값 약 5,600", GREEN),) if no == 40 else ())
-        card(d, [1560, 260, 1870, 720], outline=INK)
-        text_c(d, (1715, 330), "평평해진 곳", F(PX, 36), fill=GRAY)
-        text_c(d, (1715, 420), "60세 이상", F(BHS, 46), fill=RED)
-        text_c(d, (1715, 490), "6천~8천 보", F(BHS, 52), fill=RED)
-        if no >= 39:
-            text_c(d, (1715, 590), "60세 아래", F(BHS, 46), fill=(90, 120, 200))
-            text_c(d, (1715, 660), "8천~1만 보", F(BHS, 52), fill=(90, 120, 200))
-        text_c(d, (870, 790), "곡선은 모양을 보여 주는 설명 그림입니다(숫자는 오른쪽 칸)", F(PX, 30), fill=GRAY)
+            card(d, [990, 250, 1760, 700], outline=INK)
+            text_c(d, (1375, 330), "60세 아래", F(BHS, 72), fill=INK)
+            text_c(d, (1375, 470), "8천~1만 보", F(BHS, 120), fill=(60, 90, 170))
+            text_c(d, (1375, 610), "근처에서 거의 평평", F(BHS, 56), fill=INK)
+        if no == 40:
+            chip(d, (545, 770), "60세 이상이 실제로 걸은 가운데 값 약 5,600보", F(BHS, 40), fg=WHITE, bg=GREEN)
+        else:
+            text_c(d, (960, 770), "나이에 따라 평평해지는 곳이 달랐어요", F(PX, 40), fill=GRAY)
     source(d, "Paluch 외, Lancet Public Health 2022;7(3):e219–e228", y=830)
 
 
@@ -473,7 +438,11 @@ def sc_ding(im, d, t, info):
         text_c(d, (540, 540), "사망 위험 47% 낮음", F(BHS, 58), fill=RED)
         text_c(d, (540, 640), "(관련이 있었다 · 원인은 아님)", F(PX, 34), fill=GRAY)
         if no >= 48:
-            graph(d, (1020, 300, 1800, 690), [(bend_curve(5500), RED, "")], band=(5000, 7000, "5천~7천에서 꺾임"))
+            k = pop(lt / 0.4)
+            d.rounded_rectangle([1000, 240, 1760, 720], 40, fill=YELLOW, outline=INK, width=8)
+            text_c(d, (1380, 330), "효과가 꺾이는 곳", F(BHS, 60), fill=INK)
+            text_c(d, (1380, 480), "5천~7천 보", F(BHS, int(118 * k + 1)), fill=RED)
+            text_c(d, (1380, 620), "전체 사망·심혈관·치매·낙상", F(PX, 36), fill=GRAY)
     source(d, "Ding 외, Lancet Public Health 2025 (2,000보 대비 7,000보 위험비 0.53, 14개 연구)", y=830)
 
 

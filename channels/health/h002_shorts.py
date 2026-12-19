@@ -293,16 +293,9 @@ def cards_scene(t):
             d.text((cx, 640), "여러 나라 15개 연구 집단", font=F(PX, 54), fill=INK, anchor="mm")
             d.text((cx, 730), "4만 7천여 명", font=F(BHS, 80), fill=INK, anchor="mm")
         else:
-            # 모양 설명 그림: 내려오다 평평
-            x0, x1, y0, y1 = 140, W - 140, 600, 900
-            d.line([(x0, y1), (x1, y1)], fill=INK, width=5)
-            pts = [(x0 + (x1 - x0) * u, y0 + (y1 - y0 - 40) * (1 - math.exp(-u * 4.2)) * 0.95) for u in np.linspace(0, 1, 30)]
-            pts = [(x, y0 + (y1 - y0) - (y - y0)) for x, y in pts]
-            pts = [(x, y1 - 20 - (y1 - y0 - 60) * math.exp(-((x - x0) / (x1 - x0)) * 4.2)) for x, y in pts]
-            d.line(pts, fill=RED, width=10, joint="curve")
-            bx0, bx1 = x0 + (x1 - x0) * 0.5, x0 + (x1 - x0) * 0.67
-            d.text(((bx0 + bx1) / 2, y1 + 40), "6천~8천", font=F(PX, 40), fill=RED, anchor="mm")
-            d.text((x1, y0 + 10), "모양 설명 그림", font=F(PX, 32), fill=(130, 130, 130), anchor="rm")
+            d.rounded_rectangle([140, 600, W - 140, 900], 36, fill=WHT, outline=INK, width=6)
+            d.text((cx, 690), "사망 위험이 줄어드는 정도가", font=F(PX, 50), fill=INK, anchor="mm")
+            d.text((cx, 800), "거의 평평", font=F(BHS, 110), fill=RED, anchor="mm")
     elif n == "l3":
         d.text((cx, 120), "아주 적게 걷던 분은", font=F(BHS, 80), fill=GREEN, anchor="mm")
         d.rounded_rectangle([90, 230, 500, 560], 30, fill=WHT, outline=INK, width=6)
