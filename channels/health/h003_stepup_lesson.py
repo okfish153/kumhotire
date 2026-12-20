@@ -356,11 +356,14 @@ def leg_angles(A, Hp, on_ground):
     """다리 IK. 바닥(또는 계단)에 있는 발이 다 펴져도 닿지 않으면 뒤꿈치를 들어(발목이 엉덩이 쪽으로) 맞춤."""
     dist = math.dist(A, Hp)
     foot = 0.0
-    if on_ground and dist > REACH:
+    if dist > REACH:
+        # 다리가 다 펴져도 닿지 않으면 발목을 엉덩이 쪽으로 끌어옴(바닥 발 = 뒤꿈치 들기, 공중 발 = 발이 다리를 따라옴).
+        # 이걸 안 하면 IK가 짧은 다리로 무릎을 잡아 허벅지와 정강이가 무릎에서 떨어져 보임(2026-12-20 사용자 지적).
         over = dist - REACH
         ux, uy = (Hp[0] - A[0]) / dist, (Hp[1] - A[1]) / dist
         A = (A[0] + ux * over, A[1] + uy * over)
-        foot = min(28.0, over / (FL * 0.62) * 57.3)        # 발끝을 축으로 뒤꿈치가 든 만큼 발이 기욺
+        if on_ground:
+            foot = min(28.0, over / (FL * 0.62) * 57.3)    # 발끝을 축으로 뒤꿈치가 든 만큼 발이 기욺
     sh, th, K = T.ik_leg(A, Hp)
     return A, sh, th, foot
 
@@ -888,6 +891,15 @@ def check():
     print(f"난간 손: 어깨 → 손 거리 {math.dist(Sf, (hx, rail_y(hx))):.0f}px / 팔 길이 {LA1 + LA2:.0f}px")
     print(f"발이 디딤판 위를 지날 때 밑창 여유 최소 {min_clear / CM:.1f}cm (0 이상이면 뚫지 않음)")
     print(f"밀어 올리기 시작할 때 앞 무릎 굽힘 약 {max_knee:.0f}°")
+    gap = 0.0
+    for i in range(int(TOTAL * 30)):
+        pose, _ = base_pose(i / 30, nods=False)
+        Hn = R.side_points(dict(pose, near={"uarm": 0, "farm": 0}), pose["_An"], S0)["H"]
+        far = pose["_far"]
+        K = np.add(far["A"], R._vec(far["shank"], LS, up=True))
+        th = math.radians(far["thigh"])
+        gap = max(gap, math.dist(K, (Hn[0] + math.sin(th) * LT, Hn[1] + math.cos(th) * LT)))
+    print(f"먼 다리 무릎 틈(허벅지 끝 ↔ 정강이 위) 최대 {gap:.2f}px (0이면 붙어 있음)")
     print(f"계단 높이 {STEP_H / CM:.0f}cm, 한 번 {REP_D:.1f}초, 길이 {TOTAL:.1f}초")
 
 

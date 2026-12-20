@@ -125,9 +125,9 @@ LA1, LA2, LS, LT = T.LA1, T.LA2, T.LS, T.LT
 STAND = T.STAND
 HIP_DX0 = T.HIP_DX0
 LEG = LS + LT
-DROP = 0.155 * LEG           # 가장 깊을 때 엉덩관절이 내려가는 양(편한 만큼 = 무릎 약 55~60°)
-BACK = 0.20 * LT             # 엉덩이를 뒤로 빼는 양
-LEAN = 24.0                  # 상체 숙임(골반 각도 더하기)
+DROP = 0.145 * LEG           # 가장 깊을 때 엉덩관절이 내려가는 양(편한 만큼 = 무릎 약 60°)
+BACK = 0.34 * LT             # 엉덩이를 뒤로 빼는 양(2026-12-20 검토: 앉을 것처럼 뒤로 → 무게중심 발 가운데, 무릎은 엄지발가락 위)
+LEAN = 30.0                  # 상체 숙임: 엉덩관절에서만 접고 등은 곧게(정강이 각도와 비슷하게)
 DOWN_D, BOT_D, UP_D, TOP_D = 3.0, 0.35, 1.0, 1.15   # 내릴 땐 셋(3초) · 올릴 땐 하나(1초)
 REP_D = DOWN_D + BOT_D + UP_D + TOP_D
 
@@ -272,9 +272,9 @@ def base_pose(t, nods=True):
     pose["thigh"], pose["shank"], pose["foot"] = th, sh, 0.0
     far = dict(A=(X0 - 6 * S0, AY), shank=sh, thigh=th, foot=0.0)
     lean = LEAN * q
-    pose["pelvis"] = STAND["pelvis"] + lean * 0.82 + sway * 0.4
-    pose["spine"] = STAND["spine"] + lean * 0.18
-    pose["head"] = STAND["head"] - lean * 0.75          # 시선은 앞
+    pose["pelvis"] = STAND["pelvis"] + lean + sway * 0.4    # 숙임은 모두 엉덩관절에서(허리는 곧게)
+    pose["spine"] = STAND["spine"]
+    pose["head"] = STAND["head"] - lean * 0.4           # 목은 몸통과 거의 한 줄, 시선은 1~2m 앞 바닥 쪽
     pose["breath"] = 0.5 * math.sin(2 * math.pi * t / 4.2)
     if nods:
         e = env_at(t)
@@ -677,7 +677,7 @@ def draw_scene_marks(im, d, seg, lt, info, pose, cam):
         a = min(1.0, (info["q"] - 0.3) / 0.3)
         pts = points_screen(pose, cam)
         K = pts["K"]
-        toe = to_screen(cam, (X0 + FL * 0.95, AY))
+        toe = to_screen(cam, (M.heel_toe((X0, AY), S0)[1] - 4 * S0, AY))
         for y in range(int(K[1] - 10), int(toe[1]), 22):
             d.line([(toe[0], y), (toe[0], y + 11)], fill=rgba(GREEN, a), width=4)
         pill(d, (toe[0] + 20, K[1] - 40), "무릎 ≈ 엄지발가락 위", F(PX, 34), a=a, anchor="lm")
@@ -780,10 +780,17 @@ def check():
     pose, info = base_pose(tb, nods=False)
     knee = abs(pose["thigh"] + pose["shank"])
     p = R.side_points(pose, pose["_An"], S0)
-    over = (p["K"][0] - (X0 + FL * 0.95)) / S0 / 1430 * 165
+    over = (p["K"][0] - M.heel_toe(pose["_An"], S0)[1]) / S0 / 1430 * 165
     print(f"가장 깊을 때: 무릎 굽힘 {knee:.0f}°, 정강이 앞 기울기 {pose['shank']:.0f}°, 골반 각도 {pose['pelvis']:.0f}°")
     print(f"무릎 ↔ 발끝: {over:+.1f}cm (+ = 발끝보다 앞)")
     print(f"엉덩관절 내려간 양 {DROP / S0 / 1430 * 165:.1f}cm, 뒤로 {BACK / S0 / 1430 * 165:.1f}cm")
+    Hh, Sx = p["H"], p["S"]
+    trunk = math.degrees(math.atan2(Sx[0] - Hh[0], Hh[1] - Sx[1]))
+    cx = M.com_x(pose, pose["_An"], S0)
+    heel, toe = M.heel_toe(pose["_An"], S0)
+    print(f"몸통 앞기울기 {trunk:.0f}° (정강이 {pose['shank']:.0f}°와 비슷하면 좋음), 등 굽힘 {pose['spine'] - STAND['spine']:.1f}°, "
+          f"목 젖힘 {-(pose['head'] - STAND['head']):.0f}°")
+    print(f"무게중심 = 발 길이의 {(cx - heel) / (toe - heel) * 100:.0f}% (뒤꿈치 0 ~ 발끝 100, 팔을 등받이에 뻗은 채)")
     print(f"길이 {TOTAL:.1f}초")
 
 
