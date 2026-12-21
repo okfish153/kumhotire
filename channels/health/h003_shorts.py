@@ -677,6 +677,7 @@ def setup(sid, need_tl=True):
         TL, ev = tl_squat(Sq)
         Sq.TL, Sq.EV, Sq.TOTAL = TL, ev, sum(s["dur"] for s in TL)
         MOD = Sq
+        S.ALL_LINES.setdefault("c0", Sq.LINES["c0"])   # 같이 세기 전 '시작.' 자막
     else:
         MOD = CardsMod()
     S.MOD = MOD
