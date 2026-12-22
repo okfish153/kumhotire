@@ -1,6 +1,6 @@
 # H004 근거 카드 (초안): 등산, 미처 몰랐던 것과 바른 방법
 
-- 작성: 2026-12-19 · 상태: **초안**(H003 계단 다음 편). 계단 편과 완전히 따로 만들고, "계단 = 등산 준비"로 잇지 않는다(2026-12-19 사용자)
+- 작성: 2026-12-19, 보강 2026-12-22 · 상태: **초안**(H003 계단 다음 편). 계단 편과 완전히 따로 만들고, "계단 = 등산 준비"로 잇지 않는다(2026-12-19 사용자)
 - 대상: 50~60대 본인. 아래 사고 연구의 다친 분 평균 나이가 52~56세라 우리 시청자와 딱 맞는다
 - 확인 방법: PubMed 초록 원문은 eutils로 받아 옮겼다. 정정은 PubMed CommentsCorrections·PMC 정정문으로 확인
 
@@ -39,9 +39,49 @@
 - K5 Drexel H 외. Eccentric endurance exercise economically improves metabolic and inflammatory risk factors. Eur J Prev Cardiol 2013. PMID 22505055. 원문: "a significantly greater improvement of glucose tolerance per kilocalorie spent by eccentric than by concentric exercise (4-times more economical"
 - K6 Burtscher M 외. Sudden Cardiac Death Risk in Downhill Skiers and Mountain Hikers and Specific Prevention Strategies. Int J Environ Res Public Health 2021. PMID 33567725. 원문: "SCD is the leading cause of non-traumatic deaths during downhill skiing and mountain hiking" / hikers: "previous MI (10.9 …) and metabolic disorders like hypercholesterolemia (3.4 …) and diabetes (7.4 …)" / "larger amounts of mountain sports activities per year were protective in hikers (0.23"
 
+## 추가 근거 (2026-12-22 보강)
+
+확인 방법: 논문은 eutils efetch로 초록 원문을 받아 옮김(교훈 20), CommentsCorrections에 정정·철회 없음. NHS·CDC는 페이지를 직접 열어 문장을 옮김. **국내 기관(소방청·국립공원공단·산림청·korea.kr·data.go.kr·nhis.or.kr) 누리집은 이 환경 네트워크에서 막혀(403) 원문을 못 열었다** → 아래 K7·K8은 여러 언론 기사로 숫자를 교차 확인한 것. 대본에 쓰기 전 사용자 확인 또는 네트워크 허용 뒤 원문 확인 필요
+
+| 번호 | 주장 | 근거 | 등급 | 대상 | 표현 단계 |
+|---|---|---|---|---|---|
+| K7 | 2023~2025년 전국 산악사고 구조 3만 583건. 원인 1위 실족·추락 9,806건(32.1%), 조난·수색 8,954건(29.3%), 개인 질환 3,149건(10.3%), 탈진·탈수 1,502건(4.9%). 10월이 연간의 12.4%로 가장 많음 | 소방청 보도자료(2026-10, 통계연보) | 공공 통계 · **원문 미확인**(기사 5곳 이상 같은 숫자) | 전국 119 구조 | 원문 확인 뒤 확실. 한 기사(대경일보)는 다른 숫자(실족 29%) → 원문으로 가림 |
+| K8 | 국립공원 최근 10년(2014~2023) 사망 167건: 심장 돌연사 50%, 추락사 32%, 익사 9%. 심장 돌연사·추락사는 10월·주말, **50대 이상·남성** 비중이 높음 | 국립공원공단 발표(2024-08, AI 안전관리 보도) | 공공 통계 · **원문 미확인**(지디넷·아주경제 등) | 국립공원 | 원문 확인 뒤. 2011~2015년 자료도 심장 돌연사 51.9%·추락사 30.7%로 비슷(경향 2015) → 흐름은 일관 |
+| K9 | 엉덩이 옆 근육(벌림근)의 힘·파워·속도가 **중년(평균 51세)에서 이미 낮게** 나타났다. 이 근육은 좌우 균형·낙상 예방에 중요 | Gray 2026 Physiother Theory Pract, PMID 42153979 | B(단면 연구, 42명) | 27·51·74세 각 14명 | 가능성 ("작은 연구에서는 50대에서도 이미 낮게 나타났습니다") |
+| K10 | 엉덩이 옆 근육이 피로하면 걸음이 좌우로 고르지 않고 엉덩관절 위치 감각이 무뎌졌다 | Arvin 2015 Gait Posture, PMID 26386676 | A(실험, 작음) | 건강한 73세 17명 | 가능성, 나이 밝힘. "산길 내내 이 근육이 일한다" 설명의 보조 |
+| K11 | 엉덩이 옆 근육 힘이 셀수록 좌우 체중 옮기기 정확도가 높았다 / 8주 벌림·모음 운동(특히 빠르게)으로 힘 14~18% 늘고 옆으로 밀릴 때 한 걸음으로 버티는 경우가 43% 늘었다 | Arvin 2016 Clin Biomech PMID 27286555 / Inacio 2018 Clin Biomech PMID 30343209 | A(작은 실험·시험) | 노인 16명 / 71세 18명 | 가능성, "70대 18명 시험" 밝힘. 숫자는 쓰지 않거나 보조로 |
+| K12 | 처음 내리막을 걸은 뒤 근육통이 크고, **같은 운동을 다시 하면 근육통이 줄었다**(반복 효과). 내리막 걷기를 10→30→50→70분으로 **조금씩 늘린 쪽은 근육 손상 표시 없이** 같은 만큼 무릎 펴는 힘이 늘었다(편심 +19%) | Eston 2000 PMID 10898263(달리기) / Maeo 2016 J Sports Sci PMID 26920254 | A(시험) | 18명 / 젊은 남성 30명 | 가능성. "가끔 크게 가지 말고 조금씩 자주" 해설의 근거, K6(자주 가는 사람 위험 0.23)과 같은 방향 |
+| K13 | 저체온증은 아주 추울 때만이 아니라 **땀·비에 젖으면 4°C(40°F) 넘는 서늘한 날씨에도** 생길 수 있다. 성인 증상: 떨림, 탈진, 헷갈림, 손 서툴러짐, 말 어눌, 졸림 | CDC Winter Weather Prevention 페이지(2026-12-22 직접 열어 확인) | 공공 기관 | 일반 | 확실 ("미국 질병통제예방센터는") |
+| K14 | 저체온증 대처: 바람 피할 곳으로, **젖은 옷 벗기고** 담요로 머리까지, 깨어 있으면 따뜻한 무알코올 음료·단 음식. 팔다리 문지르기·술은 하지 않는다 | NHS Hypothermia(2026-12-22 직접 열어 확인) | 공공 기관 | 일반 | 확실 |
+| K15 | 스틱: 하체 부담·힘은 줄이지만 심폐 부담은 조금 는다. 짐이 무거울 때 근육 활동을 줄이고 균형·안정을 높일 수 있다 | Hawke 2020 Wilderness Environ Med 리뷰, PMID 32980249 | S(서술 리뷰) | — | 확실, K3·K4 보완("공짜는 아니고 숨은 조금 더 찹니다") |
+| K16 | 등산객 부상은 모든 연구에서 다리가 가장 많고, 흔한 것은 물집·발목 삠 | Braybrook 2023 PLoS One 체계적 문헌고찰, PMID 37647303 | S | 7편 17,757명 | 확실 |
+
+### 아직 약한 것 (솔직하게)
+
+- **하산 보폭 작게:** 공공 기관 문장은 언론 경유로만 확인("보폭은 평소보다 좁게", 국립공원·산림청 계열). 연구는 **내리막 달리기**뿐이고 결과도 엇갈림(Eston 2000 보폭 차이 영향 없음 / Rowlands 2001 젊은 남성 18명, 보폭 넓게 = 근육통 가장 큼). → 대본에서는 "기관들이 권하는 요령"으로만, 숫자 없이
+- **스틱 길이 '평지에서 팔꿈치 90도', 내려갈 땐 조금 길게:** 국립공원·건강보험 매체 문장으로 언론에 인용됨, 원문 미확인. 논문 근거 없음 → "흔히 권하는 맞추는 법"으로 표현하거나 원문 확인 뒤 기관 이름
+- **산림청 '하산 시 하중 4배', '스틱이 하중 20~30% 덜어 줌':** 검색 요약에만 보임, 원문 미확인 → **쓰지 않음**(K3 12~25%와도 다름, 교훈: 엇갈리면 쓰지 않는다)
+
+## 따라하기 동작 후보 (앞 편과 겹치지 않게)
+
+앞 편에서 쓴 것: 일자로 서기·의자 앉았다 일어나기(H001), 발뒤꿈치 들기·한 발 서기(H002), 미니 스쿼트·계단 한 칸(H003). → 이번은 **엉덩이 옆 근육(중간볼기근)**, 처음 다루는 근육. 산길은 울퉁불퉁하고 돌·뿌리를 디딜 때마다 한 발로 버티며 골반이 옆으로 무너지지 않게 잡아야 함(KB 근육표 "시소 옆에서 균형 잡아 주는 사람")
+
+| 동작 | 공공 근거(원문) | 쓰는 근육 | 쉬움 → 보통 → 도전 |
+|---|---|---|---|
+| D1 의자 잡고 다리 옆으로 들기 | NHS Strength exercises "Sideways leg lift": "Rest your hands on the back of a chair for stability. Raise your right leg to the side as far as is comfortable, keeping your back and hips straight. Avoid tilting to the right. … Raise and lower each leg 5 times." | 중간볼기근(+ 디딘 쪽도 골반 잡기) | 두 손 의자, 조금만 → 한 손 → 내릴 때 셋 세며 천천히 |
+| D2 옆으로 걷기(게걸음) | NHS Balance exercises "Sideways walking": "Stand with your feet together, knees slightly bent. Step sideways in a slow and controlled manner … Avoid dropping your hips as you step. Perform 10 steps each way or step from one side of the room to the other." | 중간볼기근, 균형 | 벽 짚고 → 손 떼고 → 거실 끝까지 무릎 살짝 굽힌 채 |
+| (대안) 엇갈려 옆으로 걷기 | NHS "Simple grapevine": "Attempt 5 cross-steps on each side … The smaller the step, the more you work on your balance." | 균형 | D2가 쉬우면 도전 단계로 |
+
+## 근육 설명 (모든 운동 편 원칙)
+
+| 근육 | 위치(그림) | 하는 일 | 왜 이 동작이 키우나 | 바른 자세 | 근거 |
+|---|---|---|---|---|---|
+| 중간볼기근(엉덩이 옆 근육) | `assets/expert/commons_ko/1122_Gluteal_Muscles_that_Move_the_Femur_ko.png`, 큰볼기근 옆 위쪽 | 다리를 옆으로 벌림, **한 발로 설 때 골반을 수평으로 잡음** | D1은 이 근육이 직접 다리를 들어 올림, D2는 발을 뗄 때마다 디딘 쪽 골반을 잡아야 함 | 허리·엉덩이 곧게, 몸이 옆으로 기울지 않게(NHS "Avoid tilting"), 엉덩이 처지지 않게("Avoid dropping your hips") | KB `kb_rx_part1_terms_anatomy_physiology.md` 5-2, `kb_part1_aging_muscle.md` 근육표 / K9~K11 |
+| 넙다리네갈래근(허벅지 앞) | `kb1_a03_hip_thigh.png` | 내리막에서 브레이크(늘어나며 버팀) | 이번 편은 '해설'로만(동작은 H003에서 함). 처음 내리막 뒤 근육통·반복 효과 설명 | — | K4·K12, H003 근육표 |
+
 ## 아직 찾을 것 (대본 전)
 
-- 우리나라 자료: 국립공원공단·소방청 산악 사고 통계(원인·하산 중 비율·계절) — 이 환경에서 아직 안 열어 봄
-- 바른 방법의 공식 출처: 스틱 길이 맞추기, 내려올 때 보폭 작게, 겨울 산행(저체온·빙판·해 짧음), 물 마시기
-- 따라하기 동작 1~2개(집에서 하는 '내려오는 힘' 연습 등)와 그 공공 근거
+- (2026-12-22 보강: K7~K16, 따라하기 D1·D2, 근육 설명 표 위에 추가)
+- 남음: K7·K8·스틱 길이·하산 보폭의 **국내 기관 원문**(소방청·국립공원공단·산림청 누리집이 이 환경에서 막힘) → 사용자 확인 또는 네트워크 허용
+- 국내 자료에 '하산 중 비율'은 못 찾음 → 하산 75%는 오스트리아 자료(K1)로만, 나라 밝힘
 - 겨울 산행 시기(12~2월)라 시기 점수는 높다. 대본은 H003 다음에
