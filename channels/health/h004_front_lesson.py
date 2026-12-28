@@ -492,6 +492,8 @@ def background(cam):
     if MODE == "sideleg":
         o = origin_of(cam, CFG["x"])
         bg.alpha_composite(ES.floor_shadow(W, H, o[0], o[1] + 30 * s, 300 * s * 1.1, alpha=60))
+    if len(_BG) > 24:                                  # 카메라가 움직이는 구간마다 새 배경이 쌓이지 않게(메모리)
+        _BG.clear()
     _BG[key] = bg
     return bg.copy()
 
