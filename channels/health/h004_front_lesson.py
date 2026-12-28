@@ -73,11 +73,12 @@ LINES_SIDELEG = {
     "s14": "몸이 옆으로 기울거나, 다리를 휙 던지듯 올리고 있다면, 높이를 낮추고 천천히 다시 해 보세요.",
     "s15": "엉덩이나 허리가 찌르듯 아프거나, 가슴이 답답하거나 어지러우면, 바로 멈추고 의자에 앉아 쉬세요. 계속 아프면 병원과 상의하시고요.",
     "s16": "양쪽 다섯 번씩, 내릴 땐 셋. 일주일에 이틀 이상. 텔레비전 광고 시간에 하시면 딱 좋아요.",
-    "s17": "단계는 이렇게 올라갑니다.",
-    "s18": "일 단계. 힘든 날은 조금만 들기. 의자에 앉아서 무릎을 바깥으로 벌렸다 모으기도 괜찮아요.",
-    "s19": "이 단계. 오늘 한 다리 옆으로 들기, 양쪽 다섯 번.",
-    "s20": "삼 단계. 한 손만 잡고, 내릴 때 셋 세며 천천히.",
-    "s21": "지금 단계가 사흘 연속 편하시면, 그때 한 칸만 올라가세요.",
+    "s21": "지금 강도가 사흘 연속 편하시면, 그때 한 칸 위 강도로 올라가세요.",
+    "s22": "강도는 세 가지예요. 내 몸에 맞는 걸 골라서 하시면 됩니다.",
+    "s23": "쉬움. 의자를 두 손으로 잡고, 다리를 조금만 드세요. 더 힘든 날은 의자에 앉아서 무릎을 벌렸다 모으기만 해도 됩니다.",
+    "s24": "보통. 두 손으로 잡고, 편한 만큼 옆으로. 양쪽 다섯 번씩, 오늘 같이 할 강도예요.",
+    "s25": "어려움. 의자를 한 손으로만 잡고, 반대쪽 다리를 들어서 내릴 때 셋 세며 천천히. 균형까지 함께 씁니다.",
+    "s26": "어느 강도든, 몸은 곧게, 골반은 수평이에요.",
 }
 SUB_SIDELEG = {
     "s02": "쓰는 근육부터 볼게요. 엉덩이 옆, 바지 옆주머니 조금 위. 【중간볼기근입니다.】",
@@ -228,6 +229,13 @@ def build_timeline():
         rep(s["t0"] + 0.5, "L", 1.0)
         s = line_seg("tempo", "s09", "tempo", cam=(DEMO, (1.1, 640, 478)), extra=0.8)
         rep(s["t0"] + 0.3 + key_frac("s09", "들 땐") * d("s09"), "R", 1.0)
+        line_seg("lv0", "s22", "level", level=None, extra=0.6)
+        for k, (line, side, depth, hands) in enumerate((("s23", "R", 0.6, "two"), ("s24", "R", 1.0, "two"),
+                                                         ("s25", "L", 1.0, "one"))):
+            s = line_seg(f"lv{k + 1}", line, "level", level=k, extra=0.8, minimum=REP_D + 1.0, hands=hands)
+            rep(s["t0"] + 0.9, side, depth)
+        s = line_seg("lv4", "s26", "level", level=None, extra=0.6, minimum=REP_D + 0.6)
+        rep(s["t0"] + 0.4, "L", 1.0)
         line_seg("joke", "s10", "joke")
         line_seg("invite", "s11", "invite", cam=(LOW, CLOSE), extra=0.5)
         for side, key in (("R", None), ("L", "s12")):
@@ -253,12 +261,7 @@ def build_timeline():
         rep(s["t0"] + 0.3 + REP_D, "R", 0.7, tilt=0.0)    # 다시: 낮게, 곧게
         line_seg("stop", "s15", "stop", cam=(DEMO, (1.1, 640, 475)))
         line_seg("dose", "s16", "dose", cam=(WIDE, (1.03, 640, 475)), extra=0.8)
-        line_seg("next0", "s17", "next", step=None, extra=0.5)
-        for k, line in enumerate(("s18", "s19", "s20")):
-            s = line_seg(f"next{k + 1}", line, "next", cam=(LOW, (1.1, 645, 492)), extra=0.7,
-                         minimum=REP_D + 0.6, step=k)
-            rep(s["t0"] + 0.5, "R", (0.45, 1.0, 1.0)[k])
-        line_seg("next4", "s21", "next", step=None, cam=(DEMO, (1.05, 640, 472)), extra=1.4)
+        line_seg("next4", "s21", "next", step=None, cam=(DEMO, (1.05, 640, 472)), extra=1.6)
     else:
         pos = [X_START]                                   # 현재 발 가운데 위치(월드 x)
 
@@ -446,10 +449,14 @@ def origin_of(cam, world_x):
     return to_screen(cam, (world_x, FLOOR0))
 
 
-def chair_drawer(cam, cv_off):
+CHAIR_ONE_DX = -190.0                 # 한 손만 잡을 때: 의자를 트레이너 오른쪽(화면 왼쪽)으로 옮김(기준 그림 px)
+
+
+def chair_drawer(cam, cv_off, dx=0.0):
     """앞에서 본 바퀴 없는 나무 의자(트레이너 앞). 기준 그림 좌표로 정하고 화면으로 옮김."""
     s = FS * cam[0]
     o = origin_of(cam, CFG["x"])
+    o = (o[0] + dx * s, o[1])
     to = lambda x, y: (o[0] + (x - TF.MID_X) * s - cv_off[0], o[1] + (y - TF.SOLE_Y) * s - cv_off[1])
 
     def draw(cv):
@@ -506,7 +513,7 @@ def char_box(cam, t):
     s = FS * cam[0]
     if MODE == "sideleg":
         o = origin_of(cam, CFG["x"])
-        return int(max(0, o[0] - 330 * s)), int(max(0, o[1] - 1500 * s)), int(min(W, o[0] + 330 * s)), int(min(H, o[1] + 70 * s))
+        return int(max(0, o[0] - 440 * s)), int(max(0, o[1] - 1500 * s)), int(min(W, o[0] + 330 * s)), int(min(H, o[1] + 70 * s))
     return 0, int(max(0, to_screen(cam, (0, FLOOR0))[1] - 1500 * s)), PANEL[0] - 10, H
 
 
@@ -526,8 +533,11 @@ def char_layer(t, cam, sub=5, shutter=0.5):
         tt = t + (shutter / FPS * (k / n - 0.5) if n > 1 else 0)
         pose, info = pose_at(tt)
         o = origin_of(cam, info["world_x"])
-        chair = chair_drawer(cam, (x0, y0)) if MODE == "sideleg" else None
-        cv = TF.render(pose, (o[0] - x0, o[1] - y0), s, (x1 - x0, y1 - y0), chair_fn=chair)
+        sg = seg_at(tt)
+        one = MODE == "sideleg" and sg.get("hands") == "one"
+        chair = chair_drawer(cam, (x0, y0), CHAIR_ONE_DX if one else 0.0) if MODE == "sideleg" else None
+        cv = TF.render(pose, (o[0] - x0, o[1] - y0), s, (x1 - x0, y1 - y0), chair_fn=chair,
+                       hands=("R",) if one else True)
         arr = np.asarray(cv).astype(np.float32) / 255.0
         arr[..., :3] *= arr[..., 3:4]
         acc = arr if acc is None else acc + arr
@@ -665,8 +675,8 @@ def texts():
             stop_key=("s15", "의자에"), stop2=("s15", "계속"),
             dose=[("안전하게", "등받이 두 손 · 바퀴 없는 의자"), ("얼마나", "양쪽 5번 · 내릴 땐 셋 · 주 2일"), ("습관으로", "TV 광고 시간")],
             dose_keys=(("s16", "양쪽"), ("s16", "텔레비전")),
-            next=["조금만 들기, 앉아서 무릎 벌리기", "양쪽 다섯 번", "한 손만 잡고, 내릴 때 셋"],
-            next_rule="지금 단계가 3일 연속 편하면 → 한 칸 위로", next_key=("s21", "사흘"), safe_key="s05")
+            next=["쉬움: 두 손, 조금만 들기", "보통: 두 손, 양쪽 5번", "어려움: 한 손, 내릴 때 셋"],
+            next_rule="지금 강도가 3일 연속 편하면 → 한 칸 위로", next_key=("s21", "사흘"), safe_key="s05")
     return dict(
         tag="따라하기 2", t1="거실", t2="게걸음",
         sub1="산길에서 옆으로 디딜 때", sub2="버티는 힘 기르기", subkey=("g01", "산길"),
@@ -834,7 +844,7 @@ def draw_panel(im, d, seg, lt, info, t):
         d.text((cx, 730), "단계는 →", font=F(PX, 52), fill=rgba(GREEN, a), anchor="mm")
     elif p == "next":
         panel_box(d)
-        panel_title(d, "단계" if MODE == "sideleg" else "강도 올리기")
+        panel_title(d, "강도 올리기")
         act = seg["step"]
         for i, txt in enumerate(X["next"]):
             y = 235 + i * 125
@@ -929,6 +939,15 @@ def draw_scene_marks(im, d, seg, lt, info, pose, cam):
         if name == "demo2" or (p == "count" and q > 0.1):
             a = (fade(lt, key_time("s08", "몸이", seg)) if name == "demo2" else 0.9) * min(1.0, q * 2 + 0.3)
             pelvis_line(d, pose, info, cam, a)
+        if p == "level" and side and q > 0.1:
+            pelvis_line(d, pose, info, cam, min(1.0, q * 2))
+            if seg.get("level") == 2:
+                a = fade(lt, 0.6)
+                s = FS * cam[0]
+                o = origin_of(cam, CFG["x"])
+                js, _ = TF.joints_screen(pose, o, s)
+                Hh = js["L"]["H"]
+                pill(d, (Hh[0] + 150, Hh[1] - 170), "한 손만", F(BHS, 40), fg=INK, bg=YELLOW, a=a, anchor="lm")
         if name == "faults" and side:
             bad = info.get("tilt", 0) > 0.5
             pelvis_line(d, pose, info, cam, min(1.0, q * 2), bad=bad)
@@ -1186,16 +1205,19 @@ def side_scene(im, seg, lt, t, cam):
     return flex
 
 
-LEVELS = [("쉬움", "벽에 손바닥", "무릎 아주 살짝 · 작은 걸음 다섯"),
-          ("보통", "손 떼고", "무릎 살짝 · 한쪽 10걸음"),
-          ("어려움", "손 떼고", "무릎 조금 더 · 거실 끝까지")]
+LEVELS_STEP = [("쉬움", "벽에 손바닥", "무릎 아주 살짝 · 작은 걸음 다섯"),
+               ("보통", "손 떼고", "무릎 살짝 · 한쪽 10걸음"),
+               ("어려움", "손 떼고", "무릎 조금 더 · 거실 끝까지")]
+LEVELS_LEG = [("쉬움", "두 손으로 잡고", "조금만 들기 · 힘든 날은 앉아서"),
+              ("보통", "두 손으로 잡고", "편한 만큼 · 양쪽 5번"),
+              ("어려움", "한 손만 잡고", "반대쪽 다리 · 내릴 때 셋")]
 
 
 def draw_levels(d, seg, lt, cx):
     panel_box(d)
     panel_title(d, "강도 세 가지")
     act = seg.get("level")
-    for i, (nm, hand, rest) in enumerate(LEVELS):
+    for i, (nm, hand, rest) in enumerate(LEVELS_LEG if MODE == "sideleg" else LEVELS_STEP):
         y = 240 + i * 150
         a = fade(lt, 0.3 + 0.3 * i) if seg["name"] == "lv0" else 1.0
         on = act == i
@@ -1207,9 +1229,11 @@ def draw_levels(d, seg, lt, cx):
     if seg["name"] == "lv4":
         a = fade(lt, 0.4)
         d.rounded_rectangle([PANEL[0] + 36, 690, PANEL[2] - 36, 780], 24, fill=rgba(YELLOW, a))
-        d.text((cx, 735), "무릎은 발끝 방향 · 허리 곧게 · 골반 수평", font=F(PX, 32), fill=rgba(INK, a), anchor="mm")
+        d.text((cx, 735), "몸은 곧게 · 골반은 수평" if MODE == "sideleg" else "무릎은 발끝 방향 · 허리 곧게 · 골반 수평",
+               font=F(PX, 32), fill=rgba(INK, a), anchor="mm")
     elif act is not None:
-        d.text((cx, 735), "굽힐수록 힘이 더 들어요" if act == 2 else ("오늘 같이 할 강도" if act == 1 else "처음이면 여기부터"),
+        hard = "균형까지 함께 써요" if MODE == "sideleg" else "굽힐수록 힘이 더 들어요"
+        d.text((cx, 735), hard if act == 2 else ("오늘 같이 할 강도" if act == 1 else "처음이면 여기부터"),
                font=F(PX, 38), fill=GREEN, anchor="mm")
 
 

@@ -153,7 +153,7 @@ def render(pose, origin, s, size, hands=True, chair_fn=None):
     if chair_fn:
         chair_fn(cv)
     if hands:
-        for k in ("R", "L"):
+        for k in (("R", "L") if hands is True else hands):
             piece = P["hand" + k]
             # 손은 몸통과 같이 움직임(기울기 포함)
             _place(cv, piece, PELVIS_C, to(pc), tilt, s)
