@@ -32,6 +32,7 @@ import h001_sts_lesson as L  # noqa: E402
 import h001_tandem_lesson as T  # noqa: E402
 import h001_tts as TTS  # noqa: E402
 import trainer_front as TF  # noqa: E402
+import trainer_rig as RG  # noqa: E402
 
 W, H, FPS = L.W, L.H, L.FPS
 CREAM, GREEN, YELLOW, INK, RED = L.CREAM, L.GREEN, L.YELLOW, L.INK, L.RED
@@ -90,24 +91,25 @@ LINES_SIDESTEP = {
     "g01": "두 번째는 거실 게걸음, 옆으로 걷기입니다. 산길에서 옆으로 한 발 디딜 때 버티는 힘을 길러요.",
     "g02": "이번에도 일하는 건 골반 옆 근육, 중간볼기근이에요.",
     "g03": "발을 옆으로 내딛는 쪽은 다리를 벌리고, 남은 쪽은 골반이 처지지 않게 잡아 줍니다.",
-    "g04": "준비할게요. 거실 바닥의 물건을 치우고, 처음엔 벽 옆에서 하세요. 발을 모으고, 무릎은 살짝 굽힙니다.",
+    "g04": "준비할게요. 거실 바닥의 물건을 치우고, 발을 모으고 서세요. 옆에서 보면 이렇게, 무릎은 살짝 굽힙니다.",
     "g05": "최근에 넘어지셨거나 자주 어지러우시면, 꼭 벽에 손을 대고 옆에 다른 사람이 있을 때 하세요.",
     "g06": "먼저 보여 드릴게요. 요점은 두 개예요.",
     "g07": "하나. 골반 높이 그대로. 엉덩이가 아래로 처지지 않게요.",
     "g08": "둘. 한 발을 옆으로 천천히, 다른 발은 따라와서 붙이기.",
     "g09": "박자는 한 걸음에 하나, 둘. 하나에 벌리고, 둘에 붙입니다.",
     "g10": "꽃게는 원래 옆으로 걷죠. 오늘은 우리도 꽃게가 되는 날입니다. 손주가 보면 분명 따라 할 거예요.",
-    "g11": "이제 같이 해 볼게요. 먼저 이쪽으로 열 걸음. 숨은 참지 말고, 소리 내어 세요.",
+    "g11": "이제 같이 해 볼게요. 저는 보통 강도로 할게요. 먼저 이쪽으로 열 걸음. 숨은 참지 말고, 소리 내어 세요.",
     "g12": "돌아오면서 열 걸음. 이번엔 반대쪽 발이 먼저 나갑니다.",
     "g13": "잘하셨어요. 딱 하나만 기억하세요. 골반 높이 그대로, 꽃게처럼.",
     "g14": "엉덩이가 아래로 처지거나, 발을 끌거나, 몸이 앞으로 숙여진다면, 걸음을 작게 하고 천천히 다시 해 보세요.",
     "g15": "엉덩이나 무릎이 찌르듯 아프거나, 가슴이 답답하거나 어지러우면, 바로 멈추고 의자에 앉아 쉬세요. 계속 아프면 병원과 상의하시고요.",
     "g16": "한쪽으로 열 걸음씩, 또는 거실 끝에서 끝까지. 일주일에 이틀 이상. 광고 시간에 거실 한 번 왕복이면 딱 좋아요.",
-    "g17": "단계는 이렇게 올라갑니다.",
-    "g18": "일 단계. 벽에 손바닥을 대고 다섯 걸음.",
-    "g19": "이 단계. 벽에 손끝만 대고, 한쪽으로 열 걸음씩.",
-    "g20": "삼 단계. 손을 떼고, 무릎 살짝 굽힌 채로 거실 끝에서 끝까지.",
-    "g21": "지금 단계가 사흘 연속 편하시면, 그때 한 칸만 올라가세요.",
+    "g17": "지금 강도가 사흘 연속 편하시면, 그때 한 칸 위 강도로 올라가세요.",
+    "g22": "강도는 세 가지예요. 내 몸에 맞는 걸 골라서 하시면 됩니다. 옆에서 보면 무릎 굽히는 정도가 잘 보여요.",
+    "g23": "쉬움. 벽을 마주 보고 손바닥을 대고, 무릎은 아주 살짝. 작은 걸음으로 다섯 걸음.",
+    "g24": "보통. 손을 떼고, 무릎을 살짝 굽혀서 한쪽으로 열 걸음. 오늘 같이 할 강도예요.",
+    "g25": "어려움. 무릎을 조금 더 굽혀서, 거실 끝에서 끝까지. 굽힐수록 힘이 더 듭니다.",
+    "g26": "어느 강도든, 무릎은 발끝 방향으로, 허리는 곧게, 골반 높이는 그대로예요.",
 }
 SUB_SIDESTEP = {
     "g02": "이번에도 일하는 건 골반 옆 근육, 【중간볼기근이에요.】",
@@ -130,7 +132,7 @@ def setup(mode):
     else:
         LINES = dict(LINES_SIDESTEP, **COUNTS)
         SUBTEXT = SUB_SIDESTEP
-        SAFETY = "바닥의 물건은 치우고 처음엔 벽 옆에서 · 아프거나 어지러우면 멈추세요"
+        SAFETY = "바닥의 물건은 치우고 · 힘들면 벽에 손을 대고 · 아프거나 어지러우면 멈추세요"
     VOICE = os.path.join(HERE, "assets", "voice", f"h004_{mode}")
     _DUR = None
     TL, TOTAL, EV = build_timeline()
@@ -269,7 +271,8 @@ def build_timeline():
         s = add(seg("muscle", 0.3 + d("g02") + 0.4 + d("g03") + 0.8, [("g02", 0.3), ("g03", 0.3 + d("g02") + 0.4)],
                     cam=(DEMO, DEMO), panel="muscle"))
         steps(s["t0"] + 0.3 + d("g02") + 0.5, 2, +1)
-        line_seg("prep", "g04", "prep", cam=((1.03, 640, 472), (1.06, 655, 480)))
+        s = line_seg("prep", "g04", "prep", cam=(WIDE, WIDE), view="side", knee0=0.0, knee=1.0, extra=1.2)
+        s["knee_at"] = 0.3 + key_frac("g04", "무릎은") * d("g04")
         line_seg("safe", "g05", "safe")
         steps(TL_[-1]["t0"] + 0.4, 2, -1)
         line_seg("points", "g06", "points", cam=(WIDE, DEMO), extra=0.5)
@@ -281,6 +284,13 @@ def build_timeline():
         k0 = s["t0"] + 0.3 + key_frac("g09", "하나에") * d("g09")
         steps(k0, 1, +1)
         steps(k0 + STEP_D, 1, -1)
+        line_seg("lv0", "g22", "level", cam=(WIDE, WIDE), view="side", knee=0.0, level=None, extra=0.6)
+        for k, (line, kn, wall) in enumerate((("g23", 0.3, True), ("g24", 1.0, False), ("g25", 2.4, False))):
+            line_seg(f"lv{k + 1}", line, "level", cam=(WIDE, WIDE), view="side", knee0=0.0, knee=kn, knee_at=0.4,
+                     wall=wall, side_steps=True, level=k, extra=1.0, minimum=4 * STEP_D)
+        s = line_seg("lv4", "g26", "level", cam=(DEMO, DEMO), level=None, extra=0.6, minimum=2 * STEP_D + 0.6)
+        steps(s["t0"] + 0.4, 1, +1)
+        steps(s["t0"] + 0.4 + STEP_D, 1, -1)
         s = line_seg("joke", "g10", "joke")
         steps(s["t0"] + 0.6, 2, +1)
         steps(s["t0"] + 0.6 + 2 * STEP_D, 2, -1)
@@ -304,13 +314,7 @@ def build_timeline():
         steps(s["t0"] + 0.3 + 2 * STEP_D, 2, -1)          # 다시: 작게, 골반 수평
         line_seg("stop", "g15", "stop", cam=(DEMO, (1.1, 640, 475)))
         line_seg("dose", "g16", "dose", cam=(WIDE, (1.03, 640, 475)), extra=0.8)
-        line_seg("next0", "g17", "next", step=None, extra=0.5)
-        for k, line in enumerate(("g18", "g19", "g20")):
-            s = line_seg(f"next{k + 1}", line, "next", cam=(LOW, (1.1, 645, 492)), extra=0.7,
-                         minimum=2 * STEP_D + 0.6, step=k)
-            steps(s["t0"] + 0.4, 1, +1 if k % 2 == 0 else -1)
-            steps(s["t0"] + 0.4 + STEP_D, 1, -1 if k % 2 == 0 else +1)
-        line_seg("next4", "g21", "next", step=None, cam=(DEMO, (1.05, 640, 472)), extra=1.4)
+        line_seg("next4", "g17", "next", step=None, cam=(DEMO, (1.05, 640, 472)), extra=1.6)
     tot = 0.0
     for sg in TL_:
         sg["t0"] = tot
@@ -668,7 +672,7 @@ def texts():
         sub1="산길에서 옆으로 디딜 때", sub2="버티는 힘 기르기", subkey=("g01", "산길"),
         m1=("내딛는 쪽은 다리를 벌리고", "g03", "발을"), m2=("남은 쪽은 골반을 잡고", "g03", "남은"),
         m3=("골반 옆 근육, 중간볼기근", "g02", "골반"),
-        prep=[("바닥의 물건 치우기", "g04", "물건"), ("처음엔 벽 옆에서", "g04", "벽"), ("발 모으고 무릎 살짝", "g04", "무릎")],
+        prep=[("바닥의 물건 치우기", "g04", "물건"), ("발 모으고 서기", "g04", "발을"), ("무릎은 살짝", "g04", "무릎은")],
         points=[("골반 높이 그대로", "엉덩이가 처지지 않게"), ("벌리고, 붙이고", "한 발 옆으로 → 따라 붙이기")],
         pkey=("g06", "두 개"), demo_keys=("g07", "g08"),
         tempo=[("↔", "하나에", "벌리고", "g09", "하나에"), ("→←", "둘에", "붙이기", "g09", "둘에")],
@@ -680,10 +684,10 @@ def texts():
         fault_fix=("→ 작게, 천천히", "작게"), fkey="g14",
         stop=[("엉덩이·무릎이 찌르듯 아플 때", "g15", "엉덩이나"), ("가슴 답답 · 어지러울 때", "g15", "가슴이")],
         stop_key=("g15", "의자에"), stop2=("g15", "계속"),
-        dose=[("안전하게", "물건 치우기 · 처음엔 벽 옆"), ("얼마나", "한쪽 10걸음씩 · 주 2일"), ("습관으로", "광고 시간 거실 왕복")],
+        dose=[("안전하게", "물건 치우기 · 힘들면 벽 짚기"), ("얼마나", "한쪽 10걸음씩 · 주 2일"), ("습관으로", "광고 시간 거실 왕복")],
         dose_keys=(("g16", "한쪽"), ("g16", "광고")),
-        next=["벽에 손바닥, 다섯 걸음", "벽에 손끝, 10걸음씩", "손 떼고 거실 끝까지"],
-        next_rule="지금 단계가 3일 연속 편하면 → 한 칸 위로", next_key=("g21", "사흘"), safe_key="g05")
+        next=["쉬움: 벽에 손바닥, 다섯 걸음", "보통: 손 떼고, 10걸음씩", "어려움: 무릎 조금 더, 끝까지"],
+        next_rule="지금 강도가 3일 연속 편하면 → 한 칸 위로", next_key=("g17", "사흘"), safe_key="g05")
 
 
 def draw_panel(im, d, seg, lt, info, t):
@@ -778,6 +782,8 @@ def draw_panel(im, d, seg, lt, info, t):
         d.text((cx, 650), small, font=F(PX, 42), fill=rgba(INK, a), anchor="mm")
     elif p == "count":
         draw_count(d, seg, lt, info, cx)
+    elif p == "level":
+        draw_levels(d, seg, lt, cx)
     elif p == "praise":
         panel_box(d)
         d.text((cx, 220), "잘하셨어요!", font=F(BHS, 90), fill=GREEN, anchor="mm")
@@ -828,7 +834,7 @@ def draw_panel(im, d, seg, lt, info, t):
         d.text((cx, 730), "단계는 →", font=F(PX, 52), fill=rgba(GREEN, a), anchor="mm")
     elif p == "next":
         panel_box(d)
-        panel_title(d, "단계")
+        panel_title(d, "단계" if MODE == "sideleg" else "강도 올리기")
         act = seg["step"]
         for i, txt in enumerate(X["next"]):
             y = 235 + i * 125
@@ -1029,12 +1035,17 @@ def frame(t):
         cam = (cam[0], 640.0, cam[2])                  # 게걸음은 좌우로 움직이니 카메라 가로 위치 고정
     im = background(cam)
     pose, info = pose_at(t)
-    feet_shadow(im, pose, info, cam)
-    c, xy = char_layer(t, cam)
-    im.alpha_composite(c, xy)
+    side = seg.get("view") == "side"
+    if side:
+        side_scene(im, seg, lt, t, cam)
+    else:
+        feet_shadow(im, pose, info, cam)
+        c, xy = char_layer(t, cam)
+        im.alpha_composite(c, xy)
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = SafeDraw(ImageDraw.Draw(lay))
-    draw_scene_marks(lay, d, seg, lt, info, pose, cam)
+    if not side:
+        draw_scene_marks(lay, d, seg, lt, info, pose, cam)
     d = SafeDraw(ImageDraw.Draw(lay))
     draw_panel(lay, d, seg, lt, info, t)
     d = SafeDraw(ImageDraw.Draw(lay))
@@ -1043,6 +1054,163 @@ def frame(t):
     draw_sub(d, seg, lt)
     im.alpha_composite(lay)
     return im.convert("RGB")
+
+
+
+# ───────────────────────── 옆모습(게걸음: 무릎 굽히는 정도 보여 주기) ─────────────────────────
+S0S = T.S0
+SX0, SAY = T.X0, T.AY
+LEG_S = T.LS + T.LT
+SIDE_DY = -62                       # 앞모습처럼 바닥을 올림(발이 자막 위로)
+KNEE_WORD = {0: "곧게", 1: "아주 살짝", 2: "살짝", 3: "조금 더"}
+_WALL_X = None
+
+
+def wall_x():
+    global _WALL_X
+    if _WALL_X is None:
+        p = RG.side_points(dict(T.STAND, near={"uarm": 0, "farm": 0}), (SX0, SAY), S0S)
+        _WALL_X = p["S"][0] + 0.86 * (T.LA1 + T.LA2)
+    return _WALL_X
+
+
+def knee_q(seg, lt):
+    k1 = seg.get("knee", 1.0)
+    k0 = seg.get("knee0", k1)
+    if k0 == k1:
+        return k1
+    return k0 + (k1 - k0) * smooth01((lt - seg.get("knee_at", 0.3)) / 1.2)
+
+
+def side_pose(t, seg):
+    lt = t - seg["t0"]
+    q = knee_q(seg, lt)
+    ln = lf = 0.0
+    if seg.get("side_steps"):
+        ts = lt - 1.8
+        if ts > 0:
+            u = (ts % STEP_D) / STEP_D
+            if u < 0.45:
+                ln = 7 * S0S * math.sin(math.pi * u / 0.45)
+            elif u > 0.55:
+                lf = 6 * S0S * math.sin(math.pi * (u - 0.55) / 0.45)
+    An, Af = (SX0, SAY - ln), (SX0 - 6 * S0S, SAY - lf)
+    drop = 0.035 * q * LEG_S                          # 앞모습과 같은 양(다리 길이의 3.5% × 강도)
+    back = 0.55 * drop                                # 엉덩이는 조금 뒤로(무릎이 발끝을 크게 넘지 않게)
+    sway = 0.25 * math.sin(2 * math.pi * t / 3.7)
+    hy0 = SAY - math.sqrt(max(1.0, (LEG_S * 0.9975) ** 2 - T.HIP_DX0 ** 2))
+    hx, hy = SX0 + T.HIP_DX0 - back + sway, hy0 + drop
+    sh, th, _ = T.ik_leg(An, (hx, hy))
+    shf, thf, _ = T.ik_leg(Af, (hx, hy))
+    pose = dict(T.STAND)
+    pose.update(thigh=th, shank=sh, foot=0.0)
+    lean = 9.0 * q
+    pose["pelvis"] = T.STAND["pelvis"] + lean
+    pose["spine"] = T.STAND["spine"]
+    pose["head"] = T.STAND["head"] - lean * 0.6
+    pose["breath"] = 0.5 * math.sin(2 * math.pi * t / 4.2)
+    pose["tail"] = 0.0
+    pose["_far"] = dict(A=Af, shank=shf, thigh=thf, foot=0.0)
+    pose["_An"] = An
+    p = RG.side_points(dict(pose, near={"uarm": 0, "farm": 0}), An, S0S)
+    S = p["S"]
+    Sf = (S[0] - 6 * S0S, S[1] - 2 * S0S)
+    tot = pose["pelvis"] + pose["spine"]
+    hang = dict(uarm=0.3 * tot + 1 + 0.6 * pose["breath"], farm=0.3 * tot + 8, hand=0.3 * tot + 10)
+    if seg.get("wall"):
+        for side, Sx in (("near", S), ("far", Sf)):
+            T_ = (wall_x() - 5 * S0S + (-6 * S0S if side == "far" else 0), S[1] + 46 * S0S)
+            uu, ff = L.ik2(Sx, T_, T.LA1, T.LA2)
+            pose[side] = dict(uarm=uu, farm=ff, hand=HAND_WALL)
+    else:
+        pose["near"], pose["far"] = dict(hang), dict(hang)
+    pose["far_vis"] = True
+    return pose, dict(q=q)
+
+
+HAND_WALL = -172.0                   # 손바닥을 벽에 세워 댄 각도(리그 기준, 그림 보고 맞춤)
+
+
+def side_layer(t, seg, cam):
+    s = S0S * cam[0]
+    A = to_screen(cam, (SX0, SAY))
+    x0, x1 = int(max(0, A[0] - 520 * s)), int(min(W, A[0] + 760 * s))
+    y0, y1 = int(max(0, A[1] - 1500 * s + SIDE_DY)), int(min(H, A[1] + 130 * s + SIDE_DY))
+    pose, _ = side_pose(t, seg)
+    c = np.zeros((y1 - y0, x1 - x0, 4), np.float32)
+    sc = lambda pt: (to_screen(cam, pt)[0] - x0, to_screen(cam, pt)[1] + SIDE_DY - y0)
+    An, Af = sc(pose["_An"]), sc(pose["_far"]["A"])
+    pp = RG.side_points(dict(pose, near={"uarm": 0, "farm": 0}), An, s)
+    T.draw_far_leg(c, pose["_far"], Af, pp["H"], s, T.FAR_TINT)
+    RG.draw_side(c, pose, An, s)
+    return RG.to_image(c), (x0, y0), pose
+
+
+def side_scene(im, seg, lt, t, cam):
+    s = S0S * cam[0]
+    floor = to_screen(cam, (0, L.FLOOR0))[1] + SIDE_DY
+    d = ImageDraw.Draw(im)
+    if seg.get("wall"):
+        wx = to_screen(cam, (wall_x(), 0))[0]
+        d.rectangle([wx, 0, W if wx > PANEL[0] else min(PANEL[0] - 20, wx + 70 * s), floor + 6], fill=(226, 214, 190, 255))
+        d.rectangle([wx, 0, wx + 6 * s, floor + 6], fill=(205, 190, 160, 255))
+        d.rectangle([wx, floor - 30 * s, min(PANEL[0] - 20, wx + 70 * s), floor + 6], fill=(214, 200, 172, 255))
+    A = to_screen(cam, (SX0, SAY))
+    im.alpha_composite(ES.floor_shadow(W, H, A[0] + 20 * s, floor + 4, 240 * s, alpha=55))
+    lay, xy, pose = side_layer(t, seg, cam)
+    im.alpha_composite(lay, xy)
+    # 무릎 각도 표시
+    sc = lambda pt: (to_screen(cam, pt)[0], to_screen(cam, pt)[1] + SIDE_DY)
+    pp = RG.side_points(dict(pose, near={"uarm": 0, "farm": 0}), sc(pose["_An"]), s)
+    Hh, K, Ak = pp["H"], pp["K"], pp["A"]
+    q = knee_q(seg, lt)
+    a = min(1.0, max(0.0, q / 0.3)) if seg.get("knee0") is not None or q > 0 else 0.0
+    dd = ImageDraw.Draw(im)
+    ang = math.degrees(math.acos(max(-1, min(1, ((Hh[0] - K[0]) * (Ak[0] - K[0]) + (Hh[1] - K[1]) * (Ak[1] - K[1]))
+                                         / (math.dist(Hh, K) * math.dist(Ak, K) + 1e-6)))))
+    flex = max(0.0, 180 - ang)
+    if a > 0:
+        a1 = math.degrees(math.atan2(Hh[1] - K[1], Hh[0] - K[0]))
+        a2 = math.degrees(math.atan2(Ak[1] - K[1], Ak[0] - K[0]))
+        r = 46 * cam[0]
+        lo, hi = sorted((a1, a2))
+        if hi - lo > 180:
+            lo, hi = hi, lo + 360
+        dd.arc([K[0] - r, K[1] - r, K[0] + r, K[1] + r], lo, hi, fill=rgba(YELLOW, a), width=7)
+        lvl = seg.get("level")
+        word = KNEE_WORD[lvl + 1] if lvl is not None else ("살짝" if q > 0.5 else "곧게")
+        pill(dd, (K[0] + 70, K[1] - 10), f"무릎 {word}", F(PX, 36), fg=INK, bg=YELLOW, a=a, anchor="lm")
+    pill(dd, (A[0] - 330, 120), "옆에서 본 모습", F(PX, 36), fg=WHITE, bg=GREEN, a=fade(lt, 0.1))
+    if seg.get("side_steps") and lt > 1.8:
+        dd.text((A[0] + 60, floor + 2), "↕ 제자리에서 옆으로 한 걸음씩", font=F(PX, 28), fill=(110, 100, 80), anchor="lm")
+    return flex
+
+
+LEVELS = [("쉬움", "벽에 손바닥", "무릎 아주 살짝 · 작은 걸음 다섯"),
+          ("보통", "손 떼고", "무릎 살짝 · 한쪽 10걸음"),
+          ("어려움", "손 떼고", "무릎 조금 더 · 거실 끝까지")]
+
+
+def draw_levels(d, seg, lt, cx):
+    panel_box(d)
+    panel_title(d, "강도 세 가지")
+    act = seg.get("level")
+    for i, (nm, hand, rest) in enumerate(LEVELS):
+        y = 240 + i * 150
+        a = fade(lt, 0.3 + 0.3 * i) if seg["name"] == "lv0" else 1.0
+        on = act == i
+        fill = GREEN if on else (LGREEN if act is None or (act is not None and i < act) else (243, 243, 243))
+        d.rounded_rectangle([PANEL[0] + 36, y - 62, PANEL[2] - 36, y + 62], 26, fill=rgba(fill, a))
+        d.text((PANEL[0] + 80, y), nm, font=F(BHS, 46), fill=rgba(YELLOW if on else GREEN, a), anchor="lm")
+        d.text((PANEL[0] + 250, y - 22), hand, font=F(PX, 38), fill=rgba(WHITE if on else INK, a), anchor="lm")
+        d.text((PANEL[0] + 250, y + 26), rest, font=F(PX, 30), fill=rgba(YELLOW if on else (80, 80, 80), a), anchor="lm")
+    if seg["name"] == "lv4":
+        a = fade(lt, 0.4)
+        d.rounded_rectangle([PANEL[0] + 36, 690, PANEL[2] - 36, 780], 24, fill=rgba(YELLOW, a))
+        d.text((cx, 735), "무릎은 발끝 방향 · 허리 곧게 · 골반 수평", font=F(PX, 32), fill=rgba(INK, a), anchor="mm")
+    elif act is not None:
+        d.text((cx, 735), "굽힐수록 힘이 더 들어요" if act == 2 else ("오늘 같이 할 강도" if act == 1 else "처음이면 여기부터"),
+               font=F(PX, 38), fill=GREEN, anchor="mm")
 
 
 # ───────────────────────── 검사 · 렌더 ─────────────────────────
