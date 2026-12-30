@@ -28,7 +28,7 @@
 | K3 | 스틱을 쓰고 내리막을 걸으면 지면 반발력·무릎 힘이 12~25% 줄었다 | Schwameder 1999 | A(실험, 작음) | 남성 8명, 25도 경사 | 확실, "남성 8명 실험" 밝힘 |
 | K4 | 스틱을 쓴 쪽은 오를 때 덜 힘들었고, 산행 뒤 24·48시간 근육통과 근력 저하가 덜했다 | Howatson 2011 | A(비교 시험) | 활동적인 성인 37명, 스노든산 | 확실 |
 | K5 | 오르막만 vs 내리막만(반대는 케이블카) 2달씩: 둘 다 혈당 조절 개선, 열량당 효과는 내리막이 약 4배. LDL도 열량당 내리막이 더 | Drexel 2013 | A(무작위 교차 시험) | 평소 운동 안 하던 45명 | 확실, 단 "건강한 사람 45명" 밝힘. "내려오기만 하세요"로 말하지 않음 |
-| K6 | 산에서 외상 아닌 사망 원인 1위 = 심장 돌연사. 등산객 위험 요인 예전 심근경색 OR 10.9, 당뇨 7.4, 고콜레스테롤 3.4 / 1년 산행이 많을수록 낮음 OR 0.23 | Burtscher 2021 | A(사례-대조 두 연구 자료) | 알프스 등산객 | 확실, "함께 나타났다" |
+| K6 | 산에서 외상 아닌 사망 원인 1위 = 심장 돌연사. 등산객 위험 요인 예전 심근경색 OR 10.9, 당뇨 7.4, 고콜레스테롤 3.4 / 1년 산행이 많을수록 낮음 OR 0.23 | Niebauer·Burtscher 2021 | A(사례-대조 두 연구 자료) | 알프스 등산객 | 확실, "함께 나타났다" |
 
 ## 출처
 
@@ -37,7 +37,7 @@
 - K3 Schwameder H 외. Knee joint forces during downhill walking with hiking poles. J Sports Sci 1999. PMID 10622357. 원문: "Significant differences … for peak and average magnitudes of ground reaction force, knee joint moment, and tibiofemoral compressive and shear forces (12-25%)"
 - K4 Howatson G 외. Trekking poles reduce exercise-induced muscle injury during mountain walking. Med Sci Sports Exerc 2011. PMID 20473229. 원문: "Trekking poles reduce RPE on mountain ascents, reduce indices of muscle damage, assist in maintaining muscle function in the days after a mountain trek"
 - K5 Drexel H 외. Eccentric endurance exercise economically improves metabolic and inflammatory risk factors. Eur J Prev Cardiol 2013. PMID 22505055. 원문: "a significantly greater improvement of glucose tolerance per kilocalorie spent by eccentric than by concentric exercise (4-times more economical"
-- K6 Burtscher M 외. Sudden Cardiac Death Risk in Downhill Skiers and Mountain Hikers and Specific Prevention Strategies. Int J Environ Res Public Health 2021. PMID 33567725. 원문: "SCD is the leading cause of non-traumatic deaths during downhill skiing and mountain hiking" / hikers: "previous MI (10.9 …) and metabolic disorders like hypercholesterolemia (3.4 …) and diabetes (7.4 …)" / "larger amounts of mountain sports activities per year were protective in hikers (0.23"
+- K6 Niebauer J, Burtscher M. Sudden Cardiac Death Risk in Downhill Skiers and Mountain Hikers and Specific Prevention Strategies. Int J Environ Res Public Health 2021. PMID 33567725. 원문: "SCD is the leading cause of non-traumatic deaths during downhill skiing and mountain hiking" / hikers: "previous MI (10.9 …) and metabolic disorders like hypercholesterolemia (3.4 …) and diabetes (7.4 …)" / "larger amounts of mountain sports activities per year were protective in hikers (0.23"
 
 ## 추가 근거 (2026-12-22 보강)
 
